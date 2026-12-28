@@ -74,6 +74,11 @@ try {
     const r=await call('/api/studio/'+f);assert.equal(r.status,200,f);assert.ok((await r.text()).length>50,f);
   }
   assert.equal((await call('/api/studio/gym-explainer/webgl/absent.html')).status,404);
+  const studio = await call('/api/studio/status').then(r=>r.json());
+  assert.equal(studio.edition,'community'); assert.ok(studio.styles.includes('crew-skills'));
+  const actors = await call('/api/studio/character-assets').then(r=>r.json());
+  for(const id of ['arc3d-classic','qclassic-male-hoodie','quaternius-female','vitruvian-male']) assert.ok(actors.find(a=>a.id===id)?.available,id);
+  for(const rel of ['/api/studio/crew-skills/scene.mjs','/api/studio/arc-lockin-assets/showcase-plan.mjs','/api/studio/gym-explainer/webgl/stage-palette.mjs','/api/retention']) assert.equal((await call(rel)).status,200,rel);
   if (process.argv.includes('--release-export-check')) await verifyCaptionExports(url,base);
   console.log('Verified isolated source startup, synthetic film, live preview response, audio, and bundled styles.');
 } finally {

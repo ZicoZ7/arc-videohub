@@ -1,6 +1,6 @@
 const fps = 30;
 
-// Frames are on the included synthetic picture track. A marker can be a cut, a reframe
+// Frames are on the supplied picture track. A marker can be a cut, a reframe
 // or a new visible action inside the same setup.
 function study(title, durationInFrames, beats) {
   const shots = beats.map(([frame, name, camera], index) => ({

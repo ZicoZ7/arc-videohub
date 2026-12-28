@@ -1,0 +1,31 @@
+{
+  "id": "male-athletic-shorts",
+  "label": "Tailored graphite shorts",
+  "sex": "male",
+  "validatedBodyPreset": "athletic",
+  "asset": "vitruvian-male-tailored-shorts.glb",
+  "sha256": "b06d65c364315738c3e3ba7fc983666e8d23089beb1ef4abb7e67cdbc3ee0ee1",
+  "bytes": 7895720,
+  "replaces": [
+    "Athletic shorts"
+  ],
+  "meshNames": [
+    "Source-fitted athletic shorts"
+  ],
+  "materialNames": [
+    "Source-fitted athletic shorts | CC0 source textile"
+  ],
+  "source": "MakeHuman system male_casualsuit04, CC0 1.0, native authored jeans pattern tailored above knee and graphite color treatment",
+  "sourceURL": "https://github.com/vidya-hub/makehuman-core/tree/master/data/clothes/male_casualsuit04",
+  "jointOrderMatchesOriginal": true,
+  "sourceJointCount": 52,
+  "maxInverseBindMatrixDifference": 8.52532684803009e-06,
+  "maskRequired": false,
+  "optionalCoverage": "male-coverage.json",
+  "bodyTextureCompatibility": [
+    "1K",
+    "4K"
+  ],
+  "garmentTextureNote": "Genuine source image maps retained; graphite source albedo 2048, no fake 4K upgrade",
+  "qa": "Neutral front/profile/back and two controlled bend/squat poses rendered; actual base garment triangle overlaps 0 in all three poses. No skin mask needed for raw geometry."
+}

@@ -94,3 +94,6 @@ Apply the [five-second pacing and spoken CTA gate](VIDEOHUB_WORKFLOW.md#short-fo
 ## Optional anatomical inserts
 
 Use [Anatomy Assets](ANATOMY_ASSETS.md) only when the scene needs authentic body structures: the static Open Anatomy male/female models and Écorché model support named selection and color overlays; do not replace a character or animated workout rig. Preserve license and credit requirements.
+
+## Optional reusable presenter
+See [the presenter guide](EXPLAINER_PRESENTER.md) for story-timed native 2D or Arc Classic 3D overlays, lip movement, expressions, gestures and scene-safe framing.

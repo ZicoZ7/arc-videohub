@@ -1,0 +1,8 @@
+{
+  "file": "arc-blue-hood.glb",
+  "bytes": 5263952,
+  "sha256": "440e0e32c45494b9399d42885543d422cb53f3b602a7b490f237cbfbe66c7f47",
+  "source": "arc-blue.glb",
+  "sourceSha256": "51f432ebfebc54844caa938744c4d5ceeaee74f5e4fba65031298cda71dd37ba",
+  "note": "True cloth shell and rolled opening around measured bone-space head geometry, exact 62 bones, head/neck/chest weights, open face, optional glasses"
+}

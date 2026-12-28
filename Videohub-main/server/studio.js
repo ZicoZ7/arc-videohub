@@ -11,6 +11,7 @@ import {transcript as filmTranscript} from './transcript.js';
 import {setupAlternativeStyles} from './alternative-styles.js';
 import {readStudioEdition} from './studio-edition.js';
 import {demoFolder,setupStudioDemos} from './studio-demos.js';
+import {setupCharacterAssets} from './character-assets.js';
 
 const modules = new Set(['cast.mjs','animals.mjs','neighborhood.mjs','support.mjs','performance.mjs']);
 const downloads = new Set(['transcript.txt','transcript.srt','transcript.vtt','transcript.json','words.json']);
@@ -94,14 +95,16 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
   const studioEdition=readStudioEdition(repo);
   setupAlternativeStyles(route,{workspace,eligible,readBody,community:studioEdition.edition==='community'});
   setupStudioDemos(route,repo);
+  setupCharacterAssets(route,repo);
   const motionStyles = {
-    'arc-lockin-assets': ['ARC_LOCKIN_ASSETS.md', ['scene.mjs','assets.mjs','app-art.mjs','chart-catalog.mjs','VT323-Regular.ttf','gps-studies.mjs','home-focus-studies.mjs','arena-studies.mjs']],
-    'diagram-motion': ['DIAGRAM_MOTION.md', ["bedding.mjs","boards.mjs","built-sound.mjs","built.mjs","draw.mjs","highway.mjs","kitchen.mjs","potatoes.mjs","references.mjs","stage.mjs"]],
-    'gym-explainer': ['GYM_EXPLAINER.md', []],
+    'crew-skills': ['CREW_SKILLS.md',['scene.mjs','breakdown.mjs']],
     'paper-systems': ['PAPER_SYSTEMS.md', []],
+    'arc-lockin-assets': ['ARC_LOCKIN_ASSETS.md', ['scene.mjs','assets.mjs','app-art.mjs','chart-catalog.mjs','VT323-Regular.ttf','gps-studies.mjs','home-focus-studies.mjs','arena-studies.mjs','showcase.mjs','showcase-plan.mjs']],
+    'gym-explainer': ['GYM_EXPLAINER.md', ['scene.mjs','arclogo.svg']],
     'glass-edit': ['GLASS_EDIT.md', ['scene.mjs','timing.mjs','optics.mjs','materials.mjs','sound.mjs']],
     'pixel-explain': ['PIXEL_EXPLAIN.md', ['scene.mjs','timing.mjs','sound.mjs']],
     'explainer-pro': ['EXPLAINER_PRO.md', ['scene.mjs','timing.mjs','sound.mjs']],
+    'diagram-motion': ['DIAGRAM_MOTION.md', ['built.mjs','built-sound.mjs','references.mjs','draw.mjs','stage.mjs','bedding.mjs','boards.mjs','kitchen.mjs','highway.mjs','potatoes.mjs','characters.mjs','turntable.mjs']],
     'vox': ['VOX.md', ['scene.mjs','files.mjs','greenwich.mjs','people.mjs','timing.mjs','sound.mjs','land.mjs']],
   };
   for (const [id, [guideFile, modules]] of Object.entries(motionStyles)) {
@@ -113,7 +116,7 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
       if(!modules.includes(name) && !(id==='arc-lockin-assets' && /^chart-[a-z0-9-]+[.]png$/.test(name))) throw fail(404,'Unknown motion study module.');
       const file=path.join(source,name);
       try { await access(file); } catch { throw fail(404,'Motion study preview is unavailable.'); }
-      streamFile(res,file,name.endsWith('.ttf')?'font/ttf':name.endsWith('.png')?'image/png':'text/javascript; charset=utf-8');
+      streamFile(res,file,name==='arclogo.svg'?'image/svg+xml':name.endsWith('.ttf')?'font/ttf':name.endsWith('.png')?'image/png':'text/javascript; charset=utf-8');
     });
   }
 
@@ -414,3 +417,4 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
 
   return {busy:() => active};
 }
+

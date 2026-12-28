@@ -1,0 +1,26 @@
+{
+  "id": "male-highrise-shorts",
+  "file": "male-highrise-shorts.glb",
+  "bytes": 8166256,
+  "sha256": "2a897d1a48939c700bd7b1ba4e87a7e9c3a81f839734dc5dd0d2cb44d32164c2",
+  "nativeJointCount": 52,
+  "nativeJointOrderExact": true,
+  "morphTargetNames": [
+    "lean",
+    "average",
+    "fuller"
+  ],
+  "compatibleBuilds": [
+    "athletic",
+    "lean",
+    "average"
+  ],
+  "rejectedBuilds": [
+    "fuller"
+  ],
+  "coverage": "male-highrise-shorts-coverage.json",
+  "maskedTriangles": 2136,
+  "maskRequired": true,
+  "sourceLicense": "CC0",
+  "sex": "male"
+}

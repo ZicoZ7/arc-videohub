@@ -428,8 +428,9 @@ async function runJob(chosen, missing) {
 
   const allowed = [...config().roots.map(r => r.path), TEMP];
   const projects = new Map(index().projects.map(p => [p.id, p]));
-  const recycleList = [], archiveList = [];
+  const recycleList = [], archiveList = [], retentionList = [];
   for (const c of pick) {
+    if(c.action==='retention' && typeof c.archiveRetention==='function'){retentionList.push(c);continue;}
     if (!allowed.some(a => isInside(c.path, a))) { res(c, 'error', { error: 'Outside the configured folders; left untouched.' }); continue; }
     if (!anyLeft(c)) { res(c, 'gone', { error: 'Already gone.' }); continue; }
     const p = c.project && projects.get(c.project), b = p && busyWhy(p);
@@ -458,6 +459,11 @@ async function runJob(chosen, missing) {
     job.current = c.path; emitJob(true);
     try { const to = await archiveOne(c); const f = c.freed ?? c.size; job.freed += f; res(c, 'ok', { freed: f, to, ...(c.binFallbackUsed ? { note: 'Too large for the Recycle Bin: moved to the archive instead.' } : {}) }); }
     catch (e) { res(c, 'error', { error: String(e.message || e) }); logLine({ action: 'archive', from: c.path, ok: false, error: String(e.message || e) }); }
+  }
+  for(const c of retentionList){
+    job.current=c.path;emitJob(true);
+    try{const to=await c.archiveRetention();job.freed+=c.freed;res(c,'ok',{freed:c.freed,to});logLine({action:'retention-archive',from:c.path,to,size:c.size,ok:true});}
+    catch(e){res(c,'error',{error:String(e.message||e)});logLine({action:'retention-archive',from:c.path,ok:false,error:String(e.message||e)});}
   }
   // the list on screen comes back at once: drop what is gone instead of measuring everything again
   if (cache) cache.list = cache.list.filter(c => anyLeft(c));

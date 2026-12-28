@@ -1,0 +1,216 @@
+[
+  {
+    "sex": "male",
+    "bytes": 4436633,
+    "sha256": "452e7401fcd9175fc8f4c098103260e9586f32b40e389039c951f827caefa073",
+    "presets": [
+      {
+        "id": "athletic",
+        "name": "Athletic",
+        "metrics": {
+          "chest": {
+            "width_m": 0.4785688625110197,
+            "depth_m": 0.2585760599590152
+          },
+          "waist": {
+            "width_m": 0.2963207362918183,
+            "depth_m": 0.1994695042303647
+          },
+          "hips": {
+            "width_m": 0.4120678024552763,
+            "depth_m": 0.2538279497623409
+          },
+          "thigh": {
+            "width_m": 0.21614245077129454,
+            "depth_m": 0.2048463523882674
+          }
+        },
+        "headStable": true,
+        "affectedSourceVertices": 0,
+        "maxBodyDeltaM": 0
+      },
+      {
+        "id": "lean",
+        "name": "Lean",
+        "metrics": {
+          "chest": {
+            "width_m": 0.47886147339595486,
+            "depth_m": 0.22421262613788884
+          },
+          "waist": {
+            "width_m": 0.2595292313117534,
+            "depth_m": 0.16598902562021978
+          },
+          "hips": {
+            "width_m": 0.34578494556830264,
+            "depth_m": 0.20542043698369583
+          },
+          "thigh": {
+            "width_m": 0.14825872603454626,
+            "depth_m": 0.16740149034354546
+          }
+        },
+        "headStable": true,
+        "affectedSourceVertices": 14700,
+        "maxBodyDeltaM": 0.04288865470814087
+      },
+      {
+        "id": "average",
+        "name": "Average",
+        "metrics": {
+          "chest": {
+            "width_m": 0.47890131882391873,
+            "depth_m": 0.23515320912381865
+          },
+          "waist": {
+            "width_m": 0.3093885723024141,
+            "depth_m": 0.20382814372751454
+          },
+          "hips": {
+            "width_m": 0.38071144093293696,
+            "depth_m": 0.2244687102069298
+          },
+          "thigh": {
+            "width_m": 0.17432850771700031,
+            "depth_m": 0.18755007997286155
+          }
+        },
+        "headStable": true,
+        "affectedSourceVertices": 15654,
+        "maxBodyDeltaM": 0.03145503649284602
+      },
+      {
+        "id": "fuller",
+        "name": "Fuller",
+        "metrics": {
+          "chest": {
+            "width_m": 0.47641757706878707,
+            "depth_m": 0.28278540701983856
+          },
+          "waist": {
+            "width_m": 0.369218682491919,
+            "depth_m": 0.27029923008347395
+          },
+          "hips": {
+            "width_m": 0.42385196141782217,
+            "depth_m": 0.2598125360568494
+          },
+          "thigh": {
+            "width_m": 0.21013158983783797,
+            "depth_m": 0.2237767583195091
+          }
+        },
+        "headStable": true,
+        "affectedSourceVertices": 15648,
+        "maxBodyDeltaM": 0.07126783865871233
+      }
+    ]
+  },
+  {
+    "sex": "female",
+    "bytes": 8793126,
+    "sha256": "de95dbb48f8141a45fe83042f12d9c75971e3c1c0892555852389ac4acd936e3",
+    "presets": [
+      {
+        "id": "athletic",
+        "name": "Athletic",
+        "metrics": {
+          "chest": {
+            "width_m": 0.4707256670133211,
+            "depth_m": 0.23574950807669667
+          },
+          "waist": {
+            "width_m": 0.3243531687218274,
+            "depth_m": 0.23291611356784245
+          },
+          "hips": {
+            "width_m": 0.40401704703690483,
+            "depth_m": 0.2004194569448009
+          },
+          "thigh": {
+            "width_m": 0.16154664318310097,
+            "depth_m": 0.175099005188531
+          }
+        },
+        "headStable": true,
+        "affectedSourceVertices": 0,
+        "maxBodyDeltaM": 0
+      },
+      {
+        "id": "lean",
+        "name": "Lean",
+        "metrics": {
+          "chest": {
+            "width_m": 0.4792943112389184,
+            "depth_m": 0.22476032645787203
+          },
+          "waist": {
+            "width_m": 0.29751968400949413,
+            "depth_m": 0.20366634280014806
+          },
+          "hips": {
+            "width_m": 0.35352083431527714,
+            "depth_m": 0.17247052042239375
+          },
+          "thigh": {
+            "width_m": 0.13009751208883244,
+            "depth_m": 0.14394083096804025
+          }
+        },
+        "headStable": true,
+        "affectedSourceVertices": 15850,
+        "maxBodyDeltaM": 0.030857968728388523
+      },
+      {
+        "id": "average",
+        "name": "Average",
+        "metrics": {
+          "chest": {
+            "width_m": 0.47549572794989214,
+            "depth_m": 0.2422765739231545
+          },
+          "waist": {
+            "width_m": 0.3424403578661077,
+            "depth_m": 0.25058862161010265
+          },
+          "hips": {
+            "width_m": 0.38978034884843504,
+            "depth_m": 0.1948157872626325
+          },
+          "thigh": {
+            "width_m": 0.14793243912892648,
+            "depth_m": 0.1691244467746219
+          }
+        },
+        "headStable": true,
+        "affectedSourceVertices": 16873,
+        "maxBodyDeltaM": 0.02513497824188437
+      },
+      {
+        "id": "fuller",
+        "name": "Fuller",
+        "metrics": {
+          "chest": {
+            "width_m": 0.4778080795344431,
+            "depth_m": 0.2815697513840859
+          },
+          "waist": {
+            "width_m": 0.38499079438057376,
+            "depth_m": 0.30281833156290305
+          },
+          "hips": {
+            "width_m": 0.42182227245066317,
+            "depth_m": 0.23103524275356901
+          },
+          "thigh": {
+            "width_m": 0.17678213629871603,
+            "depth_m": 0.2013797334429546
+          }
+        },
+        "headStable": true,
+        "affectedSourceVertices": 16859,
+        "maxBodyDeltaM": 0.07380065673566816
+      }
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "id": "male-performance-tank",
+  "file": "male-performance-tank.glb",
+  "bytes": 2679672,
+  "sha256": "a03b7c7b739a452cd735547df6de542cc030aab317ed0bc9e7dfee411238b22d",
+  "nativeJointCount": 52,
+  "nativeJointOrderExact": true,
+  "morphTargetNames": [
+    "lean",
+    "average",
+    "fuller"
+  ],
+  "compatibleBuilds": [
+    "athletic",
+    "lean",
+    "average"
+  ],
+  "rejectedBuilds": [
+    "fuller"
+  ],
+  "coverage": "male-performance-tank-coverage.json",
+  "maskedTriangles": 2980,
+  "maskRequired": true,
+  "sourceLicense": "CC0",
+  "sex": "male"
+}

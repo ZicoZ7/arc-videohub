@@ -43,3 +43,109 @@ export function setAthletePose(actor,joints){
    }else bone.quaternion.setFromUnitVectors(bo.d.clone().normalize(),axis);
  }
 }
+
+
+const cableProfileGeometry=new WeakMap();
+// Only cable attachment profile shots use this rest-shape variant.
+// Keep the front camera figure, hands and wardrobe on the original geometry.
+export function applyCableSideProfile(actor,amount=1){
+ const mesh=actor.mesh,base=mesh.userData.gymBaseGeometry??=mesh.geometry;
+ const level=Math.round(clamp(amount,0,1)*4);
+ if(!level){mesh.geometry=base;return;}
+ let variants=cableProfileGeometry.get(base);
+ if(!variants){variants=new Map();cableProfileGeometry.set(base,variants);}
+ let geometry=variants.get(level);
+ if(!geometry){
+  geometry=base.clone();
+  const a=geometry.getAttribute('position'), step=T.MathUtils.smoothstep;
+  for(let i=0;i<a.count;i++){
+   const x=a.getX(i),y=a.getY(i),z=a.getZ(i),ax=Math.abs(x);
+   const front=step(z,.044,.086), center=1-step(ax,.137,.218);
+   const band=step(y,1.085,1.164)*(1-step(y,1.477,1.531));
+   // Gentle sternum curve, with no shelf or abrupt point above the ribs.
+   const cage=.111+.022*Math.exp(-(((y-1.351)/.107)**2))-.033*step(y,1.419,1.527);
+   const sweep=cage-.036*Math.pow(Math.min(1,ax/.22),2.4);
+   a.setZ(i,lerp(z,sweep,(level/4)*band*front*center*.94));
+  }
+  // Smooth the shoulder-to-neck ridge without moving any of the bones.
+  const region=new Map(), rest=base.attributes.position, triangles=geometry.index.array;
+  for(let i=0;i<a.count;i++){
+   const x=Math.abs(rest.getX(i)),y=rest.getY(i);
+   const shoulder=step(y,1.365,1.442)*(1-step(y,1.554,1.594))*step(x,.047,.092)*(1-step(x,.208,.269));
+   const sternum=step(y,1.144,1.24)*(1-step(y,1.488,1.535))*step(rest.getZ(i),.042,.087)*(1-step(x,.102,.182));
+   const weight=Math.max(shoulder,sternum*.78);
+   if(weight>.04)region.set(i,{weight,neighbors:new Set()});
+  }
+  for(let i=0;i<triangles.length;i+=3)for(let j=0;j<3;j++){
+   const v=region.get(triangles[i+j]);
+   if(v){v.neighbors.add(triangles[i+(j+1)%3]);v.neighbors.add(triangles[i+(j+2)%3]);}
+  }
+  for(let pass=0;pass<3;pass++){
+   const p=a.array.slice();
+   for(const [i,v] of region){
+    if(!v.neighbors.size)continue;
+    for(let k=0;k<3;k++){
+     let sum=0;for(const j of v.neighbors)sum+=p[j*3+k];
+     a.array[i*3+k]=lerp(p[i*3+k],sum/v.neighbors.size,v.weight*.46*(level/4));
+    }
+   }
+  }
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  variants.set(level,geometry);
+ }
+ mesh.geometry=geometry;
+}
+
+const sideProfileGeometry=new WeakMap();
+// Use this alternate torso only from a side view.
+// Keep the front camera figure, hands and wardrobe on the original geometry.
+export function applyGymSideProfile(actor,amount=1){
+ const mesh=actor.mesh,base=mesh.userData.gymBaseGeometry??=mesh.geometry;
+ const level=Math.round(clamp(amount,0,1)*4);
+ if(!level){mesh.geometry=base;return;}
+ let variants=sideProfileGeometry.get(base);
+ if(!variants){variants=new Map();sideProfileGeometry.set(base,variants);}
+ let geometry=variants.get(level);
+ if(!geometry){
+  geometry=base.clone();
+  geometry.userData={...geometry.userData,gymSideProfile:true};
+  const a=geometry.getAttribute('position'), step=T.MathUtils.smoothstep;
+  for(let i=0;i<a.count;i++){
+   const x=a.getX(i),y=a.getY(i),z=a.getZ(i),ax=Math.abs(x);
+   const front=step(z,.044,.086), center=1-step(ax,.157,.224);
+   const band=step(y,1.085,1.164)*(1-step(y,1.477,1.531));
+   // Gentle sternum curve, with no shelf or abrupt point above the ribs.
+   const cage=.111+.023*Math.exp(-(((y-1.338)/.113)**2))-.034*step(y,1.403,1.532);
+   const sweep=cage-.036*Math.pow(Math.min(1,ax/.22),2.4);
+   a.setZ(i,lerp(z,sweep,(level/4)*band*front*center*.94));
+  }
+  // Smooth the shoulder-to-neck ridge without moving any of the bones.
+  const region=new Map(), rest=base.attributes.position, triangles=geometry.index.array;
+  for(let i=0;i<a.count;i++){
+   const x=Math.abs(rest.getX(i)),y=rest.getY(i);
+   const shoulder=step(y,1.365,1.442)*(1-step(y,1.554,1.594))*step(x,.047,.092)*(1-step(x,.208,.269));
+   const sternum=step(y,1.144,1.24)*(1-step(y,1.488,1.535))*step(rest.getZ(i),.042,.087)*(1-step(x,.102,.182));
+   const weight=Math.max(shoulder,sternum*.96);
+   if(weight>.04)region.set(i,{weight,neighbors:new Set()});
+  }
+  for(let i=0;i<triangles.length;i+=3)for(let j=0;j<3;j++){
+   const v=region.get(triangles[i+j]);
+   if(v){v.neighbors.add(triangles[i+(j+1)%3]);v.neighbors.add(triangles[i+(j+2)%3]);}
+  }
+  for(let pass=0;pass<3;pass++){
+   const p=a.array.slice();
+   for(const [i,v] of region){
+    if(!v.neighbors.size)continue;
+    for(let k=0;k<3;k++){
+     let sum=0;for(const j of v.neighbors)sum+=p[j*3+k];
+     a.array[i*3+k]=lerp(p[i*3+k],sum/v.neighbors.size,v.weight*.46*(level/4));
+    }
+   }
+  }
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  variants.set(level,geometry);
+ }
+ mesh.geometry=geometry;
+}

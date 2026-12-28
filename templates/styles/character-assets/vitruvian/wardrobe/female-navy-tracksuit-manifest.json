@@ -1,0 +1,270 @@
+{
+  "id": "female-navy-tracksuit",
+  "name": "Navy zip track jacket + tapered joggers",
+  "sex": "female",
+  "compatibleBodyPresets": [
+    "athletic"
+  ],
+  "attachments": [
+    "vitruvian-female-track-jacket.glb",
+    "vitruvian-female-track-joggers.glb"
+  ],
+  "defaultQuality": "native garment with 1K fabric normal",
+  "supportsOriginalBodyQuality": [
+    "1K",
+    "4K"
+  ],
+  "not4KGarmentTexture": true,
+  "maskRequired": false,
+  "replacesNativeGarments": true,
+  "qa": {
+    "track-jacket": {
+      "file": "vitruvian-female-track-jacket.glb",
+      "bytes": 3812864,
+      "sha256": "a12c14632166c0e6f701dd8d21976ac008a9f3476cc1c9b587875dce8d5b2f17",
+      "sameJointOrder": true,
+      "joints": 52,
+      "inverseBindMaxDelta": 6.0051679611206055e-06,
+      "meshes": [
+        {
+          "mesh": "Shirt.001",
+          "vertices": 28469,
+          "triangles": 54309,
+          "weightError": 1.7881393432617188e-07
+        },
+        {
+          "mesh": "Shirt.001",
+          "vertices": 1685,
+          "triangles": 2501,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Real central zip tape and teeth",
+          "vertices": 328,
+          "triangles": 404,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Real central zip tape and teeth",
+          "vertices": 164,
+          "triangles": 82,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Tailored Left long sleeve",
+          "vertices": 1288,
+          "triangles": 2376,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Tailored Left long sleeve",
+          "vertices": 168,
+          "triangles": 216,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Tailored Left long sleeve",
+          "vertices": 192,
+          "triangles": 288,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Tailored Right long sleeve",
+          "vertices": 1288,
+          "triangles": 2376,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Tailored Right long sleeve",
+          "vertices": 168,
+          "triangles": 216,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Tailored Right long sleeve",
+          "vertices": 192,
+          "triangles": 288,
+          "weightError": 1.1920928955078125e-07
+        }
+      ],
+      "images": [
+        "denim_fabric_05_nor_gl_1k"
+      ]
+    },
+    "track-joggers": {
+      "file": "vitruvian-female-track-joggers.glb",
+      "bytes": 3557268,
+      "sha256": "73e53cb405163d31622637aa67c514596a701789bc9379abae4651d55df5a573",
+      "sameJointOrder": true,
+      "joints": 52,
+      "inverseBindMaxDelta": 6.0051679611206055e-06,
+      "meshes": [
+        {
+          "mesh": "Pants.001",
+          "vertices": 24452,
+          "triangles": 47070,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Pants.001",
+          "vertices": 2558,
+          "triangles": 4025,
+          "weightError": 1.1920928955078125e-07
+        },
+        {
+          "mesh": "Pants.001",
+          "vertices": 2972,
+          "triangles": 4938,
+          "weightError": 1.1920928955078125e-07
+        }
+      ],
+      "images": [
+        "denim_fabric_05_nor_gl_1k"
+      ]
+    }
+  },
+  "reimport": {
+    "poses": {
+      "neutral": {
+        "Tailored Right long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Real central zip tape and teeth": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native track jacket torso": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Tailored Left long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native tapered joggers": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        }
+      },
+      "bend": {
+        "Tailored Right long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Real central zip tape and teeth": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native track jacket torso": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Tailored Left long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native tapered joggers": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        }
+      },
+      "squat": {
+        "Tailored Right long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Real central zip tape and teeth": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native track jacket torso": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Tailored Left long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native tapered joggers": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        }
+      },
+      "arms": {
+        "Tailored Right long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Real central zip tape and teeth": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native track jacket torso": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Tailored Left long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native tapered joggers": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        }
+      },
+      "arms-raised": {
+        "Tailored Right long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Real central zip tape and teeth": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native track jacket torso": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Tailored Left long sleeve": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        },
+        "Native tapered joggers": {
+          "trianglePairs": 0,
+          "inside1mm": 0,
+          "minSigned": 0
+        }
+      }
+    },
+    "bodyUnmodified": true,
+    "nativeClothesRestorable": 3,
+    "garments": 5,
+    "maskRequired": false
+  },
+  "notes": "Separately rigged long sleeves, zip tape/teeth, source native torso and trousers; not an actor. Reversible optional attachments. Exact 52-joint order. Actual pose evaluations not a universal arbitrary animation guarantee."
+}

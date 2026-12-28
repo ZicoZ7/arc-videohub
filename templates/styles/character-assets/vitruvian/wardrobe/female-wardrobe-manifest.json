@@ -1,0 +1,33 @@
+{
+  "id": "female-sport-set",
+  "label": "Sports crop tee + leggings",
+  "sex": "female",
+  "validatedBodyPreset": "athletic",
+  "asset": "vitruvian-female-sport-set.glb",
+  "sha256": "3c90d62d418f25b17544fb519460b4751bebb06a6f927df8b199293bcd2bfbac",
+  "bytes": 2601104,
+  "replaces": [
+    "Athletic shirt",
+    "Athletic shorts"
+  ],
+  "meshNames": [
+    "Source-fitted athletic leggings",
+    "Source-fitted sports top"
+  ],
+  "materialNames": [
+    "Source-fitted athletic leggings | CC0 source textile",
+    "Source-fitted sports top | CC0 source textile"
+  ],
+  "source": "MakeHuman system female_sportsuit01, CC0 1.0, native authored garment + exact source textures, body-specific seam and drape relaxation",
+  "sourceURL": "https://github.com/vidya-hub/makehuman-core/tree/master/data/clothes/female_sportsuit01",
+  "jointOrderMatchesOriginal": true,
+  "sourceJointCount": 52,
+  "maxInverseBindMatrixDifference": 6.0051679611206055e-06,
+  "maskRequired": false,
+  "bodyTextureCompatibility": [
+    "1K",
+    "4K"
+  ],
+  "garmentTextureNote": "Source maps embedded unchanged; no fabricated 4K garment claim",
+  "qa": "Rendered front/profile/back, arm movement and squat on actual body. No body-triangle intersections on neutral, bend, squat and arm movement in authored scene; final exported GLB reimport neutral/bend/squat all 0. Leggings base self pairs 0; top local self-overlap pairs 57, no visible skin breach. Not validated for arbitrary extreme poses, physical cloth simulation or other body builds."
+}

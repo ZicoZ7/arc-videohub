@@ -11,6 +11,7 @@ import { scan, index, project, rescanProject, thumbnail, onScan, dropProject, hi
 import { findCandidates, startClean, startCleanItems, cleanStatus, onClean, busyProjects, RULES, invalidate, summary, recyclePaths, busyWhy, configure as configureJanitor, PROMPT_RULES } from './janitor.js';
 import { createLeftovers, AFTER_RENDER_MS, EVERY_MS } from './leftovers.js';
 import { createFinish, RULES as FINISH_RULES } from './finish.js';
+import { retentionPlan, publicPlan, archiveCandidate, restoreCandidate, defaultArchiveRoot, holdRetention, releaseRetention, retentionBusy } from './retention.js';
 import { guardState, guardHistory, guardCommand, snippRenders, guardSettings, saveGuardSettings, ensureGuard, quitGuard, guardExe } from './guard.js';
 import { HUB_DIR, DATA_DIR, TOOLS, isInside, readJson, writeJson, shortPath } from './util.js';
 import { readMeta, normalizeMeta } from './legacy.js';
@@ -493,6 +494,46 @@ route('POST', '/api/perf', async (req) => {
   return { ok: true };
 });
 route('GET', '/api/disk/clean', () => cleanStatus() || { state: 'none' });
+// Age-based archiving is a distinct review. The existing Cleanup job owns the
+// run lock and progress. Scanning/selection never touches source files.
+const retentionIdle = () => { if(jobs.busy() || (guardState().renders || []).length) throw Object.assign(new Error('Wait for all renders to finish.'),{code:409}); };
+const retentionRoot = v => {
+  const p = v || defaultArchiveRoot();
+  if(typeof p!=='string'||!path.isAbsolute(p)||path.normalize(p)===path.parse(p).root) throw Object.assign(new Error('Choose a full archive folder, not the drive root.'),{code:400});
+  return path.resolve(p);
+};
+let retentionCache = null, retentionScan = null;
+async function retentionReview(destination, fresh=false) {
+  const archiveRoot=retentionRoot(destination);
+  if(!fresh&&retentionCache?.archiveRoot===archiveRoot&&Date.now()-retentionCache.at<120000)return retentionCache.plan;
+  if(!fresh&&retentionScan?.archiveRoot===archiveRoot)return retentionScan.promise;
+  const promise=retentionPlan({projects:index().projects,workspace:baseDir(),archiveRoot,roots:config().roots.map(r=>r.path),busyWhy});
+  retentionScan={archiveRoot,promise};
+  try { const plan=await promise;retentionCache={archiveRoot,plan,at:Date.now()};return plan; }
+  finally {if(retentionScan?.promise===promise)retentionScan=null;}
+}
+route('GET','/api/retention',async(req,url)=>publicPlan(await retentionReview(url.searchParams.get('archive'),!!url.searchParams.get('fresh'))));
+route('POST','/api/retention',async(req)=>{
+  if(!req.headers.origin)throw Object.assign(new Error('Confirm the archive from the Cleanup page.'),{code:403});
+  retentionIdle();if(cleanStatus()?.state==='running'||retentionBusy())throw Object.assign(new Error('A cleanup is running.'),{code:409});
+  const body=await readBody(req),ids=Array.isArray(body.ids)?[...new Set(body.ids)]:[];
+  if(!ids.length)throw Object.assign(new Error('No archive items selected.'),{code:400});
+  const plan=await retentionReview(body.archive,true),picked=plan.results.filter(r=>ids.includes(r.id));
+  if(picked.length!==ids.length)throw Object.assign(new Error('The files changed since review. Refresh and choose again.'),{code:409});
+  if(!plan.crossVolume)throw Object.assign(new Error('Select an archive folder on another drive to recover space.'),{code:400});
+  if(plan.availableBytes!==null&&picked.reduce((s,x)=>s+x.size,0)+64*1048576>plan.availableBytes)throw Object.assign(new Error('Not enough space on archive drive.'),{code:409});
+  retentionIdle();holdRetention();
+  try { return startCleanItems(picked.map(r=>({id:r.id,path:r.path,project:r.projectId,projectName:r.title,rule:'retention',action:'retention',size:r.size,freed:r.freed,dir:true,archiveRetention:()=>archiveCandidate(r,{archiveRoot:plan.archiveRoot,workspace:baseDir(),assertIdle:retentionIdle})})),{kind:'retention',binFallback:false}); }
+  catch(e){releaseRetention();throw e;}
+});
+route('POST','/api/retention/restore',async(req)=>{
+  if(!req.headers.origin)throw Object.assign(new Error('Restore from the Cleanup page.'),{code:403});
+  retentionIdle();if(cleanStatus()?.state==='running'||retentionBusy())throw Object.assign(new Error('A cleanup is running.'),{code:409});
+  const {id}=await readBody(req),p=project(id);if(!p)throw Object.assign(new Error('Film not found.'),{code:404});
+  holdRetention();
+  try{return await restoreCandidate(p,{workspace:baseDir(),assertIdle:retentionIdle});}
+  finally{releaseRetention();retentionCache=null;scan().catch(()=>{});}
+});
 // ---------- render leftovers: VideoHub looks by itself and asks (server/leftovers.js; the banner is ui/leftovers.js).
 // Nothing moves before the user clicks "Clean now" (or cleans from the Cleanup page after "Review").
 configureJanitor({ linkGoes: ciktilar.linkGoes, skillDirs: () => skillRoots().map(r => r.dir) });   // honest freed sizes, never-list
@@ -514,7 +555,7 @@ route('GET', '/api/leftovers', (req, url) => url.searchParams.get('summary') ? l
 route('POST', '/api/leftovers/check', () => leftovers.check('manual', { fresh: true }));
 route('POST', '/api/leftovers/later', async (req) => { const { key } = await readBody(req); return leftovers.later(key); });
 route('POST', '/api/leftovers/clean', async (req) => { const { key } = await readBody(req); return leftovers.clean(key); });
-onClean(st => { broadcast('clean', st); if (st.state === 'done') { finish.invalidate(); finish.afterRun(st).catch(() => { }); ciktilar.afterClean(st.results).catch(() => { }); scan().catch(() => { }); } });
+onClean(st => { broadcast('clean', st); if (st.state === 'done') { if(st.kind==='retention'){releaseRetention();retentionCache=null;} finish.invalidate(); finish.afterRun(st).catch(() => { }); ciktilar.afterClean(st.results).catch(() => { }); scan().catch(() => { }); } });
 // ---------- "Finish film": what a finished film no longer needs (server/finish.js), reviewed in a dialog, then one cleanup run
 const finish = createFinish({
   projects: () => index().projects, project, busyWhy, roots: () => config().roots.map(r => r.path), skillDirs: () => skillRoots().map(r => r.dir),

@@ -12,7 +12,7 @@ preview.drawFrame(42);
 preview.dispose();
 ```
 
-The scene supports male (default) and female bodies. Gallery studies: chin-up, squat, push-up and crunch. Two repetitions each, 30fps. Choose cream or blueprint background with `background:'blueprint'`. A separately managed WebGL canvas is composed into the passed 2D canvas.
+The scene supports male (default) and female bodies. Gallery studies: chin-up, squat, push-up and crunch. Two repetitions each, 30fps. Milky white (#e4e5e5) is the default, matching Bodyweight Day. Choose optional `background:'cream'` or `background:'blueprint'`. A separately managed WebGL canvas is composed into the passed 2D canvas.
 
 For custom film integration, use `createGymProRig({sex:'male'})`; attach its `object` to a Three.js scene. `applyClip(name, seconds)` evaluates original skeletal tracks directly at the requested absolute time. Eight embedded clips: crunch, side_bend, jumping_jack, chin_up, push_up, handstand_push_up, pike_push_up, squat. `applyPose(name)` accepts the original metadata poses. `setHighlights({use:rig.clips.get(name).use})` recolors real muscle and applicable surface structures; alternatively provide `groups:[...]` or `structures:[...]`, by native metadata ID, or objects mapping IDs to strength. Gray/white unselected tissue, three red-only strengths. No circles, procedural muscles, or color blobs. No invented motions for unsupported exercises; validate authored motion with anatomical structure and support contacts.
 
@@ -27,3 +27,6 @@ Both source ZIP SHA-256 values were confirmed before extracting, and each retain
 The release data is CC BY 4.0, upstream code MIT. See the retained sex-specific NOTICE files, original license texts, and SHA256SUMS. Three.js MIT license included. Appropriate attribution is exported as `gymProAttribution`. Changes from release presentation: grayscale/red muscle palette, preview camera, floor, lighting, equipment recoloring only. The upstream release and [integration guide](https://github.com/robin38n/human-muscle-rig/blob/v1.1.1/docs/INTEGRATION.md) remain canonical for model/motion semantics.
 
 The local scene source uses installed Three.js and GLTFLoader. `scene.mjs` is its standalone browser bundle; rebuild via the existing remotion-film esbuild package rather than downloading another dependency copy.
+
+## Default stage palette
+Both 3D Basic and 3D Pro default to milky white (#E4E5E5), sampled from the approved Bodyweight Day stage. Cream remains an explicit alternate; blueprints are independent. Existing films and warm Paper Systems cards are unchanged.

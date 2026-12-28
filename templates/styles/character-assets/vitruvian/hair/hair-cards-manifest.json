@@ -1,0 +1,214 @@
+{
+  "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+  "download": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "license": "CC0 1.0 Universal",
+  "sourceArchiveSHA256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+  "sourceBaseSHA256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+  "defaults": {
+    "male": "male-short01",
+    "female": "female-ponytail01"
+  },
+  "styles": [
+    {
+      "sex": "male",
+      "style": "short01",
+      "vertices": 2984,
+      "faces": 1839,
+      "source": "Official MakeHuman system assets CC0, short01",
+      "sourceMHCLOAxisScale": [
+        0.8871837909123607,
+        0.8217699552044021,
+        0.8164556962025316
+      ],
+      "sourceScale": [
+        0.109,
+        0.10076228861824227,
+        0.106
+      ],
+      "center": [
+        0.0,
+        1.7101607418060303,
+        -0.03
+      ],
+      "scalpAdjustments": 2984,
+      "maxDisplacement": 0.015924684369564058,
+      "verticesBelowScalpMayBeIntentionalRoots": 0,
+      "material": {
+        "alphaMode": "MASK",
+        "alphaCutoff": 0.22,
+        "roughness": 0.82,
+        "specularFactor": 0.25,
+        "doubleSided": true,
+        "sourceAlpha": true
+      },
+      "id": "male-short01",
+      "name": "Textured short / dark",
+      "glbSHA256": "f39c187a3e7851f0b9420c98d2b0a6224a8d79b2e2f11ee8db8ee5429ca3ab0b",
+      "bytes": 2475408,
+      "sourceFilesSHA256": {
+        "short01_diffuse.png": "f34a0957184e3d1e911ed59245f874f8d4843f61ee44ff49f43edb4be0196949",
+        "short01.mhclo": "ae1ffaa98da5753b803b3a173bede4895d2215e6bb94763f3765a71f0e984f35",
+        "short01.obj": "d998d8416f9b5d5591f1d756f4d292288d000a6951bc0f4d2e8e72727bbc44fa",
+        "short01.mhmat": "01e2e12ce3f3d3c859225456660acadcdd27d4f4b4d888bcbd6f11998cadd975"
+      },
+      "qaViews": [
+        "front",
+        "side",
+        "back"
+      ],
+      "authenticTextureFiles": 1,
+      "runtimeMeshVertices": 3050
+    },
+    {
+      "sex": "male",
+      "style": "short02",
+      "vertices": 1755,
+      "faces": 1672,
+      "source": "Official MakeHuman system assets CC0, short02",
+      "sourceMHCLOAxisScale": [
+        1.0320781032078103,
+        0.9668022242509754,
+        0.9610019499025048
+      ],
+      "sourceScale": [
+        0.109,
+        0.10076228861824227,
+        0.106
+      ],
+      "center": [
+        0.0,
+        1.7101607418060303,
+        -0.03
+      ],
+      "scalpAdjustments": 1755,
+      "maxDisplacement": 0.01763315465450287,
+      "verticesBelowScalpMayBeIntentionalRoots": 6,
+      "material": {
+        "alphaMode": "MASK",
+        "alphaCutoff": 0.22,
+        "roughness": 0.82,
+        "specularFactor": 0.25,
+        "doubleSided": true,
+        "sourceAlpha": true
+      },
+      "id": "male-short02",
+      "name": "Natural crop / brown",
+      "glbSHA256": "0d5c15b638bd9480be7ffd0d6b227ac8660c7db0b0a1b6ae2e092cc7f6a8df91",
+      "bytes": 5259556,
+      "sourceFilesSHA256": {
+        "short02.mhmat": "2ed04c8aad9c1a35d858ca72091525d32b1da3b61b5a031634dd528fd8530f6d",
+        "short02_diffuse.png": "47fe33831a3929567c733356dd66243116e05df2ace1f884ddca0080b728229f",
+        "short02.mhclo": "625736cdb73e6d094df6e5a2df18f371781f1d2cd37b0ae15795c5d7051c3ec2",
+        "short02.obj": "48f979114adfa712165a69cc55c45a70831af1fb3cba8e2a89120f0c87407b64",
+        "short02_normal.png": "2cfac7619f8eec77dd90df979d912415058f4f0fc16940cba40a8eb1ae6d74b5"
+      },
+      "qaViews": [
+        "front",
+        "side",
+        "back"
+      ],
+      "authenticTextureFiles": 2,
+      "runtimeMeshVertices": 1794
+    },
+    {
+      "sex": "female",
+      "style": "ponytail01",
+      "vertices": 3718,
+      "faces": 2676,
+      "source": "Official MakeHuman system assets CC0, ponytail01",
+      "sourceMHCLOAxisScale": [
+        1.0586552217453506,
+        1.0566944847605226,
+        1.0411678673961322
+      ],
+      "sourceScale": [
+        0.105,
+        0.10076228861824227,
+        0.105
+      ],
+      "center": [
+        0.0,
+        1.6519861316680908,
+        -0.024
+      ],
+      "scalpAdjustments": 3510,
+      "maxDisplacement": 0.012656965791669075,
+      "verticesBelowScalpMayBeIntentionalRoots": 3,
+      "material": {
+        "alphaMode": "MASK",
+        "alphaCutoff": 0.22,
+        "roughness": 0.82,
+        "specularFactor": 0.25,
+        "doubleSided": true,
+        "sourceAlpha": true
+      },
+      "id": "female-ponytail01",
+      "name": "Ponytail / warm brown",
+      "glbSHA256": "aa327b20748788f9ce645e8a41ba6bb039b9b96c5efadd5d7e724864aae6424b",
+      "bytes": 4069368,
+      "sourceFilesSHA256": {
+        "ponytail01.mhmat": "b145f5a7c9606859ad523f5113482a1cf989cf0e26dccc2ea95c377cb1c2557f",
+        "ponytail01.obj": "d9f5fe96fbedbc8006220d87aad0e4a33d15286eb6b21f5929661cdc490ebf5a",
+        "ponytail01_diffuse.png": "dcb364300cac06ce8bef91b2f7c0970baf310898bbdd06b0c6b884ee9306eb97",
+        "ponytail01.mhclo": "97fc50b12bcb3b1c7b33edddd8d427a2604ffb06fe79b31132bf47f82d7afbac"
+      },
+      "qaViews": [
+        "front",
+        "side",
+        "back"
+      ],
+      "authenticTextureFiles": 1,
+      "runtimeMeshVertices": 3902
+    },
+    {
+      "sex": "female",
+      "style": "bob02",
+      "vertices": 1653,
+      "faces": 1124,
+      "source": "Official MakeHuman system assets CC0, bob02",
+      "sourceMHCLOAxisScale": [
+        1.0586552217453506,
+        1.0566944847605226,
+        1.0411678673961322
+      ],
+      "sourceScale": [
+        0.105,
+        0.10076228861824227,
+        0.105
+      ],
+      "center": [
+        0.0,
+        1.6519861316680908,
+        -0.024
+      ],
+      "scalpAdjustments": 1653,
+      "maxDisplacement": 0.0229,
+      "verticesBelowScalpMayBeIntentionalRoots": 64,
+      "material": {
+        "alphaMode": "MASK",
+        "alphaCutoff": 0.22,
+        "roughness": 0.82,
+        "specularFactor": 0.25,
+        "doubleSided": true,
+        "sourceAlpha": true
+      },
+      "id": "female-bob02",
+      "name": "Side-swept bob / blonde",
+      "glbSHA256": "b13193d568020d4e6db556dba4ae8685575dd8061ee3b3ec837ce192610d5222",
+      "bytes": 3442812,
+      "sourceFilesSHA256": {
+        "bob02.obj": "30d44038836d786364eb4134a9259cf93ca0c707f883861b0135ebfb149caa08",
+        "bob02.mhmat": "32c1712308159f4f5b3775a633352070245bf1ea8b6f837ab4f4ba82b5e9fccd",
+        "bob02_diffuse.png": "38c88e6f71631356591f09b1f17a1bb5a99c3bb095b1a29003f1dc3d3e839b0d",
+        "bob02.mhclo": "a48dcf87c6a618f9c6e90fcb00eed07cd59ab024d8d994606fa1b070da515b96"
+      },
+      "qaViews": [
+        "front",
+        "side",
+        "back"
+      ],
+      "authenticTextureFiles": 1,
+      "runtimeMeshVertices": 1688
+    }
+  ]
+}

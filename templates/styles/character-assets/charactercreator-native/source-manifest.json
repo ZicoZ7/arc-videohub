@@ -1,0 +1,51 @@
+{
+  "family": "CharacterCreator (CC0)",
+  "sourceRepository": "https://github.com/kblood/CharacterCreator",
+  "pinnedCommit": "e41b9b4368fe923ea2d83e4e635b898ce233d815",
+  "license": "CC0-1.0 generated native assets, per upstream LICENSE-NOTES.md. No upstream GPL code incorporated into these transformed meshes. Builder and QA scripts included separately.",
+  "sourceHair": "hair_short02.glb CC0",
+  "sourceShoes": "clothing_shoes.glb, SHA256 ea483876a6de5d51bf9fef16e1fd1e8957573398eab3321870d93af8c7dbc9a2, git blob aab06a01a235242c7e8aac4fda83278c6e0b42f4",
+  "looks": [
+    {
+      "id": "charactercreator-male-hoodie",
+      "family": "CharacterCreator (CC0)",
+      "label": "Native casual \u00b7 hoodie + jeans",
+      "asset": "charactercreator-native-male-hoodie.glb",
+      "bytes": 3548744,
+      "sha256": "0281fe4c9587375b93ec756d5d3f9f876582a3209c995eab22d83a47bb9731b4",
+      "nativeJointCount": 53,
+      "sameNativeJointOrder": true,
+      "maxInverseBindMatrixDelta": 2.205371856689453e-06,
+      "bodyMaskedBySourceAuthorFlags": 1027,
+      "removedCoveredBodyTriangles": 10999,
+      "removedCoveredLowerClothingTriangles": {
+        "Cloth_jeans": 252
+      },
+      "visibleBodyTrianglePairsInAllFourFinalReimportPoses": 0,
+      "heightM": 1.72910476,
+      "quality": "Original native actor and source-authored garments, fixed baked adult male morph; assembled look only, do not remove garment meshes (underlying covered body portions are intentionally omitted). Not Vitruvian and not a skin-fit or variant of it."
+    },
+    {
+      "id": "charactercreator-male-jacket",
+      "family": "CharacterCreator (CC0)",
+      "label": "Native casual \u00b7 field jacket + shirt + jeans",
+      "asset": "charactercreator-native-male-jacket.glb",
+      "bytes": 3661164,
+      "sha256": "f8a5acd223dcd08473d8dbbcae0cfd3608bbd147a4702bc5dde7fc82edab8155",
+      "nativeJointCount": 53,
+      "sameNativeJointOrder": true,
+      "maxInverseBindMatrixDelta": 2.205371856689453e-06,
+      "bodyMaskedBySourceAuthorFlags": 4611,
+      "removedCoveredBodyTriangles": 11068,
+      "removedCoveredLowerClothingTriangles": {
+        "Cloth_shirt": 2049,
+        "Cloth_jeans": 274
+      },
+      "visibleBodyTrianglePairsInAllFourFinalReimportPoses": 0,
+      "heightM": 1.72910476,
+      "quality": "Original native actor and source-authored garments, fixed baked adult male morph; assembled look only, do not remove garment meshes (underlying covered body portions are intentionally omitted). Not Vitruvian and not a skin-fit or variant of it."
+    }
+  ],
+  "notVitruvian": true,
+  "notes": "Native actor has one native 53-joint skeleton with identical original joint order/inverse binds. Adult male selected shape baked across complete compatible wardrobe. Body faces omitted only if all 3 vertices have documented source wardrobe zones, including covered under-layers. Both final actual GLBs reimported and rendered independently; no visible source skin clipping in neutral, controlled walk-step pose, arm motion, and knee bend. Not universal cloth simulation or arbitrary extreme-motion guarantee."
+}

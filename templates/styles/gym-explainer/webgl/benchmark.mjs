@@ -1,13 +1,15 @@
+import {gymPageStage} from './stage-palette.mjs';
+const stageColor=gymPageStage();
 import {paperCue,paperCard,paperEnter,paperLeader,paperPane,paperTicks} from './paper-motion.mjs';
-import {drawGym} from './press-edges.mjs';
+import {drawGym} from './gym-edges.mjs';
 import * as T from 'three';
-import {makeBodyGeometry,bodyMaterial,dressBody} from './press-athlete.mjs';
+import {makeBodyGeometry,bodyMaterial,dressBody} from './athlete.mjs';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), clamp=T.MathUtils.clamp, lerp=T.MathUtils.lerp;
 const P={cream:'#eee1c6',paper:'#fff2d8',ink:'#26323b',muted:'#56636c',rust:'#b74d2f',ochre:'#d29a3b',depth:'#a49578',sand:'#e5cda5'};
 const W=720,H=1280,D=4.23; export const DURATION=51;
-const scene=new T.Scene(); scene.background=new T.Color(P.cream);
+const scene=new T.Scene(); scene.background=new T.Color(stageColor);
 const camera=new T.OrthographicCamera(-D*9/32,D*9/32,D/2,-D/2,.01,55); camera.position.set(0,2.50,7);camera.lookAt(0,1.03,0);
-const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,stencil:true});gl.setSize(W,H,false);gl.setClearColor(P.cream);gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.04;document.body.appendChild(gl.domElement);
+const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,stencil:true});gl.setSize(W,H,false);gl.setClearColor(stageColor);gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.04;document.body.appendChild(gl.domElement);
 scene.add(new T.HemisphereLight('#ffffff','#787574',1.42));
 const key=new T.DirectionalLight('#fffdf9',2.1);key.position.set(-2.5,4.9,3.4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-3,right:3,top:4,bottom:-3,near:.1,far:11});key.shadow.bias=-.0003;key.shadow.normalBias=.012;scene.add(key);
 const st=(c,r=.89)=>new T.MeshStandardMaterial({color:c,roughness:r});
@@ -184,6 +186,7 @@ function highlightSkin(){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.57,.075,.024),min(.66,max(max(mid*gymZone.x,legs*gymZone.y),shoulder*gymZone.z)));`);
  };
  material.customProgramCacheKey=()=>'gym-local-exercise-zones-1';
+ material.userData.gymTeeCue=true;
  return {material,zone};
 }
 function person(offset,seated){
@@ -393,7 +396,7 @@ function drawStudy(t){
  for(const item of callouts)for(const obj of [item.tag,item.line,item.dot])obj.visible=false;
  for(const p of persons)expose(p,true);bench.visible=true;bench.userData.pad.position.z=-.135;bench.userData.frame.position.z=-.19;
  const [seated,standing]=persons;accentFloor.visible=t<11.47&&((t<4.15)||(t>=4.23&&t<8.28));accentFloor.position.x=t<4.15?-.36:.722;
-
+ 
  if(t>=45.7){
    for(const p of persons)expose(p,false);bench.visible=false;
    view(0,.94,0,-.19,1.78,.29,6.3);
@@ -428,3 +431,17 @@ function drawStudy(t){
 window.gymStudy=femalePress?{draw:drawFemale,scenes:[{t0:0,t1:9,name:'Female upright press · '+pressView.slice(7)}],duration:9}:{draw:drawStudy,scenes:studyShots,duration:DURATION};window.gymDraw=draw;window.gymBenchmark={vertices:geom.attributes.position.count,triangles:geom.index.count/3,renderer:gl.getContext().constructor.name};
 const fixed=new URLSearchParams(location.search).get('t');
 if(window.gymFullStudy){/* wrapper owns the clock */}else if(fixed!==null)draw(Number(fixed));else{const start=performance.now();function loop(now){draw((now-start)/1000);requestAnimationFrame(loop);}requestAnimationFrame(loop);}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

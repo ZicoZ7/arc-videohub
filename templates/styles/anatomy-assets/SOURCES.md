@@ -38,4 +38,5 @@ Import createAnatomyAsset from scene.mjs. For a head cutaway:
 
 A Canvas2D host can use createAnatomyRenderer(offscreenCanvas,{transparent:true}), then drawToCanvas(ctx,anatomy,{viewAngle,focus,zoom},{x,y,width,height}). It composites the actual Three.js model on a transparent layer (caller provides story's background), not a screenshot or image approximation, and returns projected structure points for callouts. Dispose the renderer when finished. Use only anatomically relevant content and avoid layers obscuring the focus.
 
-createAnatomyScene(canvas,{study,sex,presentation:'explainer'|'diagram'}) exposes ready, drawFrame, dispose. anatomyStudies includes six-second eye-brain (both sexes) and quadriceps-knee (male) reference demonstrations. Use real named structures as story demands; neither is a fixed story template. Each canvas leaves the bottom 31% clear for subtitles.
+createAnatomyScene(canvas,{study,sex,presentation:'explainer'|'diagram'}) exposes ready, drawFrame, dispose. anatomyStudies includes six-second eye-brain (both sexes) and quadriceps-knee (male) reference demonstrations. Use real named structures as story demands; neither is a fixed story template. Each canvas leaves the bottom 31% clear for subtitles. The three proof PNGs show actual browser-rendered frames.
+

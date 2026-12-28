@@ -201,10 +201,11 @@ function fitCamera(camera,canvas,preset,scale=1){
   camera.left=-width/2;camera.right=width/2;camera.top=height/2;camera.bottom=-height/2;camera.updateProjectionMatrix();
   const target=v3(preset.target).multiplyScalar(scale);camera.position.copy(target).add(v3(preset.dir).normalize().multiplyScalar(8));camera.lookAt(target);camera.updateMatrixWorld();
 }
-function addFloor(scene,blueprint){
-  const color=blueprint?0x263d50:0xeee1c6;scene.background=new THREE.Color(color);
+export const gymProBackgrounds=Object.freeze({milky:'#e4e5e5',cream:'#eee1c6',blueprint:'#263d50'});
+function addFloor(scene,background){
+  const blueprint=background==='blueprint',color=gymProBackgrounds[background]||gymProBackgrounds.milky;scene.background=new THREE.Color(color);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshBasicMaterial({color}));floor.rotation.x=-Math.PI/2;scene.add(floor);
-  const shadows=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:.21,color:blueprint?0x142733:0x514238}));shadows.rotation.x=-Math.PI/2;shadows.position.y=.001;shadows.receiveShadow=true;scene.add(shadows);
+  const shadows=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:.22,color:blueprint?0x142733:0x584a3a}));shadows.rotation.x=-Math.PI/2;shadows.position.y=.001;shadows.receiveShadow=true;scene.add(shadows);
   if(blueprint){const grid=new THREE.GridHelper(24,96,0x8baabb,0x647d90);grid.material.transparent=true;grid.material.opacity=.30;grid.position.y=.003;scene.add(grid)}
 }
 
@@ -212,10 +213,10 @@ function addFloor(scene,blueprint){
  * compose into the owner's existing 2D canvas. All state is frame-derived. */
 export function createGymProScene(canvas,settings={}){
   const study=settings.study||'chin-up',spec=gymProStudies[study];assert(spec,'Unknown Gym Pro study '+study);
-  const sex=checkedSex(settings.sex||'male'),blueprint=settings.background==='blueprint',ctx=canvas.getContext('2d');
+  const sex=checkedSex(settings.sex||'male'),background=settings.background||'milky',ctx=canvas.getContext('2d');
   assert(ctx,'Gym Pro expects the existing 2D output canvas.');
   const gl=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});gl.outputColorSpace=THREE.SRGBColorSpace;gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;
-  const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,2,-2,.1,40);addFloor(scene,blueprint);
+  const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,2,-2,.1,40);addFloor(scene,background);
   scene.add(new THREE.HemisphereLight('#ffffff','#c4c9d1',1.04));
   const key=new THREE.DirectionalLight('#ffffff',2.02);key.position.set(-3.4,5.4,4.0);key.castShadow=true;
   key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.1,far:16});key.shadow.normalBias=.008;key.shadow.bias=-.0002;scene.add(key);
@@ -243,7 +244,7 @@ export function createGymProScene(canvas,settings={}){
   }
   function inspect(t=0){
     if(!rig)return null;
-    const contacts=rig.contactProof(spec.clip,t),b=rig.bounds();return {sex,study,clip:spec.clip,contacts,bounds:{min:b.min.toArray(),max:b.max.toArray()},structures:rig.highlightState.structures,animationCount:rig.metadata.clips.length,layerCount:rig.meshes.length};
+    const contacts=rig.contactProof(spec.clip,t),b=rig.bounds();return {sex,study,background:scene.background.getHexString(),clip:spec.clip,contacts,bounds:{min:b.min.toArray(),max:b.max.toArray()},structures:rig.highlightState.structures,animationCount:rig.metadata.clips.length,layerCount:rig.meshes.length};
   }
   function dispose(){
     if(disposed)return;disposed=true;
@@ -253,3 +254,4 @@ export function createGymProScene(canvas,settings={}){
   }
   return {ready,drawFrame,dispose,inspect,get rig(){return rig},duration:spec.duration,durationInFrames:spec.durationInFrames};
 }
+

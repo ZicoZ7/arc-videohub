@@ -1,0 +1,18 @@
+[
+  {
+    "name": "suit",
+    "bytes": 2287596,
+    "parts": 21,
+    "vertices": 22716,
+    "triangles": 41500,
+    "sha256": "37a5045ab9faca60d7973e4e75615ad6c29be6f902781c80e3cb093b38500d7b"
+  },
+  {
+    "name": "tracksuit",
+    "bytes": 5787472,
+    "parts": 74,
+    "vertices": 71463,
+    "triangles": 134466,
+    "sha256": "02b28667346d3f02e94d4b1ad4b1ac713b3a5f976e21eb4e6442a63727950ff8"
+  }
+]

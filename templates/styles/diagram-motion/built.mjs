@@ -13,9 +13,7 @@ export const builtStudies=Object.fromEntries(Object.entries(referenceStudies).ma
 ]));
 
 export function createDiagramMotionBuild(canvas,settings){
-  const {study, fps: outputFps}=settings;
-  if (!Object.hasOwn(referenceStudies,study)) throw new Error('Unknown Diagram Motion study: '+study);
-  if (!Number.isFinite(outputFps) || outputFps<=0) throw new Error('Diagram Motion needs a positive output frame rate.');
+  const {study}=settings;
   const {fps,durationInFrames,shots}=referenceStudies[study];
   const ctx=canvas.getContext('2d',{alpha:false});
   const p=makePen(ctx);
@@ -26,6 +24,8 @@ export function createDiagramMotionBuild(canvas,settings){
     ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
     ctx.lineCap='round';ctx.lineJoin='round';
     scenes[study](p,index,beat);
+    settings.presenter?.draw(ctx,frame/settings.fps,{width:canvas.width,height:canvas.height,...settings.presenterBounds});
   }
-  return {drawFrame,dispose(){}};
+  return {drawFrame,dispose(){settings.presenter?.dispose?.();}};
 }
+

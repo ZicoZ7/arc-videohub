@@ -170,3 +170,4 @@ export function bedding(p,f,beat){
   if(beat===5)badge(p,'Night '+Math.min(7,2+Math.floor((f-377)/25)),52,193);
   if(beat===9)badge(p,f>963?'Before bed':'Morning',480,235,teal);
 }
+

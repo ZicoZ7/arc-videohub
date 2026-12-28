@@ -72,3 +72,4 @@ export function outlineCircle(p,x,y,r,draw){
 export function tint(p,color,alpha){
   const c=p.ctx;c.save();c.globalAlpha=alpha;p.rect(0,0,W,H,color);c.restore();
 }
+

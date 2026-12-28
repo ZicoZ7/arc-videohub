@@ -682,8 +682,10 @@ async function diskPage(page, mode) {
   const askedBox = h('div', {}); page.append(askedBox);
   const finished = h('div', { class: 'fin-page' }); page.append(finished);
   const stopFinished = finishedFilms(finished);
+  const retentionBox=h('div',{class:'fin-page'}); page.append(retentionBox);
+  const stopRetention=retentionPanel(retentionBox);
   const wait = h('div', { class: 'empty' }, 'Measuring folders… (large projects may take 10–30 s)'); page.append(wait);
-  let d, lo = null; try { [d, lo] = await Promise.all([api('/api/disk'), asked ? api('/api/leftovers').catch(() => null) : null]); } catch (e) { stopFinished(); throw e; }
+  let d, lo = null; try { [d, lo] = await Promise.all([api('/api/disk'), asked ? api('/api/leftovers').catch(() => null) : null]); } catch (e) { stopFinished(); stopRetention(); throw e; }
   wait.remove();
   const loRules = new Set(Object.keys(lo?.labels || {})), loIds = lo?.prompt ? new Set(lo.prompt.ids) : null;
   const isAsked = c => asked && (loIds ? loIds.has(c.id) : loRules.has(c.rule) && c.action === 'recycle');
@@ -749,8 +751,60 @@ async function diskPage(page, mode) {
   }
   bar.append(info, h('span', { class: 'spacer' }), btn);
   $('#main').append(bar); upd();
-  return () => { bar.remove(); stopFinished(); };
+  return () => { bar.remove(); stopFinished(); stopRetention(); };
 }
+// Explicit 7/14-day review; no automatic source deletion. The archive destination is
+// separate from the normal versions archive, and only a verified cross-volume move frees space.
+function retentionPanel(box){
+  let alive=true, destination='', data=null, serial=0;
+  const picked=new Set();
+  async function load(fresh=false){
+    const id=++serial;
+    box.replaceChildren(h('h2',{},'Storage retention'),h('div',{class:'sub'},'Checking old builds and finished films. Nothing is moving.'));
+    try{
+      const q=new URLSearchParams();if(destination)q.set('archive',destination);if(fresh)q.set('fresh','1');
+      const d=await api('/api/retention?'+q);if(!alive||id!==serial)return;
+      data=d;destination=d.archiveRoot;for(const i of picked)if(!d.results.some(r=>r.id===i))picked.delete(i);draw();
+    }catch(e){if(alive&&id===serial)box.replaceChildren(h('h2',{},'Storage retention'),h('div',{class:'empty'},e.message),h('button',{onclick:()=>load(true)},'Try again'));}
+  }
+  function draw(){
+    const d=data, builds=d.results.filter(r=>r.kind==='build'), films=d.results.filter(r=>r.kind==='film');
+    const sum=arr=>arr.reduce((n,r)=>n+r.freed,0);
+    const btn=h('button',{class:'primary','data-clean':'1'});
+    const update=()=>{
+      const sel=d.results.filter(r=>picked.has(r.id));btn.textContent='Review archive ('+sel.length+' • '+GB(sum(sel))+')';
+      const enough=d.availableBytes==null||sel.reduce((n,r)=>n+r.size,0)+64*1048576<=d.availableBytes;
+      btn.dataset.empty=sel.length&&d.crossVolume&&enough?'0':'1';btn.disabled=btn.dataset.empty==='1'||cleanIsRunning();
+    };
+    btn.onclick=async()=>{
+      const sel=d.results.filter(r=>picked.has(r.id));if(!sel.length||cleanIsRunning())return;
+      const ok=await confirmBox('Archive selected storage',h('div',{class:'sub'},
+        h('p',{},'Move '+sel.length+' selected folders to '+d.archiveRoot+' after verifying every copied file.'),
+        h('p',{},'Finished films keep their rendered videos and metadata here. Their source is restored from Cleanup before further editing or rendering.'),
+        h('p',{},'Potential space recovered: '+GB(sum(sel))+'. No files are permanently discarded.')),'Archive selected');
+      if(!ok)return;
+      try{await startCleanRun('/api/retention',{archive:d.archiveRoot,ids:sel.map(r=>r.id)},()=>{picked.clear();load(true);});}catch(e){toast(e.message,true);}
+    };
+    const rows=(label,arr)=>h('div',{class:'panel',style:{marginTop:'12px'}},h('div',{class:'row'},h('b',{},label),h('span',{class:'spacer'}),h('b',{},GB(sum(arr))),
+      arr.length?h('button',{class:'ghost',onclick:()=>{for(const r of arr)picked.add(r.id);draw();}},'Select all'):null),
+      arr.length?h('table',{class:'t'},h('tr',{},h('th',{},'Select'),h('th',{},'Folder'),h('th',{},'Age'),h('th',{class:'num'},'Recoverable')),
+        arr.map(r=>h('tr',{},h('td',{},h('input',{type:'checkbox',checked:picked.has(r.id),'aria-label':'Archive '+r.title,onchange:e=>{e.target.checked?picked.add(r.id):picked.delete(r.id);update();}})),
+          h('td',{},h('span',{title:r.path},r.title)),h('td',{},r.days+' days'),h('td',{class:'num'},GB(r.freed))))):h('div',{class:'sub'},'No eligible folders.'));
+    box.replaceChildren(h('div',{class:'row fin-title'},h('h2',{},'Storage retention'),h('span',{class:'spacer'}),h('button',{onclick:()=>load(true)},'Refresh'),btn),
+      h('p',{class:'sub'},'7 days: old generated build folders. 14 days: explicitly finished films with a final video and no recent source changes. Shared libraries and dependencies are protected.'),
+      h('div',{class:'panel'},h('div',{class:'row'},h('span',{class:'muted'},'Archive to:'),h('b',{style:{overflowWrap:'anywhere'}},d.archiveRoot),h('span',{class:'spacer'}),
+        h('button',{onclick:async()=>{try{const r=await api('/api/pick-folder',{method:'POST',body:{start:d.archiveRoot,title:'Choose another drive for archived sources'}});if(r.path){destination=r.path;picked.clear();load(true);}}catch(e){toast(e.message,true);}}},'Change folder')),
+        h('div',{class:'sub'},d.crossVolume?'Archive on another drive. '+(d.availableBytes==null?'':GB(d.availableBytes)+' free there.'): 'Choose an archive folder on another drive to recover disk space.')),
+      rows('Old build / packaging folders (7+ days)',builds),rows('Finished film sources (14+ days)',films),
+      d.protectedFilms.length?h('details',{class:'panel',style:{marginTop:'12px'}},h('summary',{},d.protectedFilms.length+' protected films (not selectable)'),d.protectedFilms.map(r=>h('p',{class:'sub'},r.title+' — '+r.reason))):null,
+      d.archived.length?h('div',{class:'panel',style:{marginTop:'12px'}},h('b',{},'Archived film sources'),
+        d.archived.map(r=>h('div',{class:'row',style:{marginTop:'8px'}},h('div',{},h('b',{},r.title),h('div',{class:'sub'},r.archive+' • '+r.state)),h('span',{class:'spacer'}),
+          h('button',{onclick:async e=>{if(!await confirmBox('Restore film source',h('p',{},'Copy the verified source files back without overwriting newer files. The archive remains as a backup.'),'Restore'))return;e.target.disabled=true;try{await api('/api/retention/restore',{method:'POST',body:{id:r.id}});toast('Film source restored.');load(true);}catch(err){toast(err.message,true);e.target.disabled=false;}}},'Restore')))):null);
+    update();
+  }
+  load();return()=>{alive=false;serial++;};
+}
+
 // "Films with leftovers": every film with something to free, most space first (Bin + archive; optional apart), a tick
 // box per film. Finished films (approved / published / done / archived) and films that look finished (a final video,
 // nothing changed for 7 days) are badged and ticked; the others can be ticked. One button opens one combined review;

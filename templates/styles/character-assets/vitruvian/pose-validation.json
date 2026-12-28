@@ -1,0 +1,41 @@
+{
+  "male": {
+    "pose": [
+      {
+        "mesh": "Athletic shorts",
+        "poseMaxM": 0.22115635871887207,
+        "poseMeanM": 0.078712098300457
+      },
+      {
+        "mesh": "Vitruvian Male",
+        "poseMaxM": 0.29334792494773865,
+        "poseMeanM": 0.07150930166244507
+      }
+    ],
+    "happyMorphMaxM": 0.011088885366916656,
+    "weightedMeshes": 2,
+    "boneCount": 52
+  },
+  "female": {
+    "pose": [
+      {
+        "mesh": "Athletic shirt",
+        "poseMaxM": 0.03640119731426239,
+        "poseMeanM": 0.0019383932230994105
+      },
+      {
+        "mesh": "Athletic shorts",
+        "poseMaxM": 0.2157968431711197,
+        "poseMeanM": 0.07759785652160645
+      },
+      {
+        "mesh": "Vitruvian Female",
+        "poseMaxM": 0.29181116819381714,
+        "poseMeanM": 0.07035671174526215
+      }
+    ],
+    "happyMorphMaxM": 0.011088876985013485,
+    "weightedMeshes": 3,
+    "boneCount": 52
+  }
+}

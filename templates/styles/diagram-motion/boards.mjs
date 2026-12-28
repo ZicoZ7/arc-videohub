@@ -449,3 +449,4 @@ export function boards(p,f,beat){
   board(p,123,385,184,433,true);board(p,413,385,184,433,false);
   badge(p,'Wood',148,889);badge(p,'Plastic',433,889);
 }
+

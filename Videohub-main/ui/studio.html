@@ -51,6 +51,7 @@
       <a href="#transcribe" data-tab="transcribe">Transcribe</a>
       <a href="#films" data-tab="films">Film library</a>
       <a href="#cast" data-tab="cast">Cast &amp; poses</a>
+      <a href="#assets" data-tab="assets">2D &amp; 3D Assets</a>
       <a href="#styles" data-tab="styles">Styles</a>
       <a href="#locations" data-tab="locations">3D sets &amp; sound</a>
     </nav>
@@ -165,7 +166,7 @@
           <label for="character">Character</label><select id="character"></select>
           <label for="pose">Pose</label><select id="pose"></select>
             <div id="wojak-view-control" hidden>
-              <label for="wojak-view">View</label><select id="wojak-view"><option value="0" selected>Front</option><option value="0.32">Slight turn</option><option value="0.63">Three-quarter</option><option value="side">Side</option><option value="back">Back</option><option value="face">Face close-up</option></select>
+              <label for="wojak-view">View</label><select id="wojak-view"><option value="0" selected>Front</option><option value="0.32">Slight turn</option><option value="0.63">Three-quarter</option><option value="side">Side</option><option value="back">Back</option><option value="torso">Upper body close-up</option><option value="face">Face close-up</option></select>
             </div>
           <div id="human-controls">
             <label for="mood">Expression</label><select id="mood"></select>
@@ -204,7 +205,7 @@
             <div class="checks"><label><input id="film-cast-blink" type="checkbox"> Blink</label><label><input id="film-cast-hand-prop" type="checkbox" checked> Hand prop</label></div>
             <label for="film-cast-accessory">Held item</label><select id="film-cast-accessory"></select>
             <label for="film-cast-gaze">Head direction</label><select id="film-cast-gaze"></select>
-            <label for="film-cast-angle">View</label><select id="film-cast-angle"><option value="0">Front</option><option value="34">Three-quarter</option><option value="90">Side</option><option value="180">Back</option><option value="face">Face close-up</option></select>
+            <label for="film-cast-angle">View</label><select id="film-cast-angle"><option value="0">Front</option><option value="34">Three-quarter</option><option value="90">Side</option><option value="180">Back</option><option value="torso">Upper body close-up</option><option value="face">Face close-up</option></select>
           </div>
           <div id="rocket-cast-controls" hidden>
             <label for="rocket-cast-character">Character and fitted outfit</label><select id="rocket-cast-character"></select>
@@ -212,7 +213,7 @@
             <label for="rocket-cast-seek">Action time <output id="rocket-cast-time" for="rocket-cast-seek">0.00 s</output></label>
             <input id="rocket-cast-seek" type="range" min="0" max="1" step="0.01" value="0" disabled>
             <div class="body-fields">
-              <div><label for="rocket-cast-view">View</label><select id="rocket-cast-view"><option value="0">Front</option><option value="34">Three-quarter</option><option value="90">Side</option><option value="180">Back</option><option value="face">Face close-up</option></select></div>
+              <div><label for="rocket-cast-view">View</label><select id="rocket-cast-view"><option value="0">Front</option><option value="34">Three-quarter</option><option value="90">Side</option><option value="180">Back</option><option value="torso">Upper body close-up</option><option value="face">Face close-up</option></select></div>
               <div><label for="rocket-cast-expression">Expression</label><select id="rocket-cast-expression"><option value="calm">Calm</option><option value="attentive">Attentive</option><option value="pleased">Pleased</option><option value="concerned">Concerned</option><option value="surprised">Surprised</option><option value="skeptical">Skeptical</option></select></div>
             </div>
             <label for="rocket-cast-mouth">Mouth</label><select id="rocket-cast-mouth"><option value="">Follow expression</option><option value="closed">Closed</option><option value="talk">Speech test</option><option value="ah">Ah</option><option value="ee">Ee</option><option value="oo">Oo</option></select>
@@ -226,6 +227,38 @@
       <details class="panel pose-panel" id="film-cast-poses" open hidden><summary>3D poses and actions</summary><div id="film-cast-grid" class="pose-grid"></div></details>
       <details class="panel pose-panel" id="rocket-cast-poses" open hidden><summary>Rocketbox actions</summary><div id="rocket-cast-grid" class="actions"></div></details>
       <p id="cast-error" class="status" role="status"></p>
+    </section>
+
+    <section id="assets" class="section" hidden aria-label="2D and 3D assets">
+      <div class="panel character-assets-library">
+        <div class="film-heading"><div><h2>2D &amp; 3D Assets</h2><p class="muted">Reusable characters. Select a family to inspect its native rig, expressions and poses. Your existing style defaults stay unchanged.</p></div></div>
+        <div class="character-asset-filters">
+          <label>Type<select id="character-asset-filter"><option value="all">All assets</option><option value="2d">2D characters</option><option value="3d">3D characters</option></select></label>
+          <label>Search<input id="character-asset-search" type="search" placeholder="Find character assets"></label>
+        </div>
+        <div id="character-asset-cards" class="character-asset-cards" aria-label="Character asset families"></div>
+      </div>
+      <div id="assets-native"></div>
+      <div id="assets-native-gallery" class="panel" hidden>
+        <div class="film-heading"><div><h2>Characters in this family</h2><p class="muted">Select any character to inspect its full-size poses above.</p></div><span id="assets-native-count"></span></div>
+        <div id="assets-native-roster" class="character-asset-roster" aria-label="Characters in family"></div>
+      </div>
+      <div class="panel character-asset-preview" id="character-asset-preview" hidden>
+        <div class="film-heading"><div><h2 id="character-asset-name">Character preview</h2><p id="character-asset-info" class="muted"></p></div><button id="character-asset-save" type="button" class="button">Save PNG</button></div>
+        <div id="vitruvian-hair-quick" class="character-hair-quick" hidden><div><strong>Hairstyles</strong><p class="muted">Choose a hairstyle or inspect it close up.</p></div><div id="vitruvian-hair-cards" class="character-hair-cards"></div><button id="vitruvian-hair-closeup" type="button" class="button">Face close-up</button></div>
+        <div class="character-hair-quick" id="vitruvian-wardrobe-quick" hidden><div><strong>Wardrobe</strong><p class="muted">Actual fitted outfits</p></div><div id="vitruvian-wardrobe-cards" class="character-hair-cards"></div></div><div class="character-hair-quick" id="vitruvian-body-quick" hidden><div><strong>Body build</strong><p class="muted">Independent of face and hair</p></div><div id="vitruvian-body-cards" class="character-hair-cards"></div></div>
+        <div class="character-asset-view"><canvas id="character-asset-canvas" width="640" height="560" aria-label="3D model preview"></canvas><canvas id="character-asset-flat" width="640" height="560" hidden aria-label="2D character preview"></canvas></div>
+        <div id="character-asset-variants" class="character-asset-variants" hidden aria-label="Models in this family"></div>
+        <div class="character-asset-controls"><label>Character<select id="character-asset-model"></select></label><label id="character-asset-costume-label" hidden>Arc accessory<select id="character-asset-costume"></select></label><label id="character-asset-expression-label" hidden>Facial expression<select id="character-asset-expression"></select></label><label id="character-asset-quality-label" hidden>Vitruvian quality<select id="character-asset-quality"></select><span class="muted" style="display:block;font-size:.75rem;margin-top:5px">4K uses original-resolution maps and a sharper preview. Use close-up framing to see the skin detail.</span></label><label id="vitruvian-identity-label" hidden>Character variation<select id="vitruvian-identity"></select></label><label id="vitruvian-wardrobe-label" hidden>Wardrobe<select id="vitruvian-wardrobe"></select></label><label id="vitruvian-look-label" hidden>Lighting<select id="vitruvian-look"><option value="studio">Studio</option><option value="cinematic">Cinematic</option></select></label><label id="vitruvian-hair-label" hidden>Hair<select id="vitruvian-hair"><option value="1">Source hairstyle</option><option value="0">Bald</option></select></label><label id="character-asset-focus-label" hidden>Framing<select id="character-asset-focus"><option value="body">Full body</option><option value="torso">Upper body close-up</option><option value="face">Face close-up</option></select></label></div>
+                <div id="quaternius-customization" class="character-asset-controls" hidden aria-label="Quaternius customization">
+          <label>Hair<select id="quaternius-hair"></select></label>
+          <label id="quaternius-beard-label" hidden>Facial hair<select id="quaternius-beard"><option value="0">Clean-shaven</option><option value="1">Beard</option></select></label>
+          <label>Hair &amp; brow color<input id="quaternius-hair-tone" type="color" value="#392624"></label><label>Skin tone<select id="quaternius-tone"><option value="original">Original</option><option value="light">Light (source)</option></select></label>
+          <p class="muted">Source hairstyles and textures fit this rig. New garments can be fitted separately; facial morphs are not included in the free base pack.</p>
+        </div>
+        <div id="character-asset-actions" class="character-asset-controls"><label>Pose / motion<select id="character-asset-clip"></select></label><label>View angle<input id="character-asset-angle" type="range" min="0" max="360" value="0" step="1"></label><label>Zoom<input id="character-asset-zoom" type="range" min="0.8" max="2" value="1" step=".01"></label><div class="actions"><button id="character-asset-play" type="button" aria-pressed="false" disabled>Play</button><button id="character-asset-reset" type="button">Reset view</button></div></div>
+        <p id="character-asset-feedback" class="status" role="status"></p>
+      </div>
     </section>
 
     <section id="styles" class="section" hidden aria-label="Styles">
@@ -295,6 +328,10 @@
             <option value="lens">The Phone That Goes Dark</option>
             <option value="buzz">Why the Nightstand Buzzes</option>
             <option value="gear">What a Lower Bike Gear Changes</option>
+            <optgroup label="Optional Presenter Overlay">
+            <option value="presenter-arc">Arc 3D Presenter - hood up &amp; glasses</option>
+            <option value="presenter-illustrated">Illustrated Presenter</option>
+          </optgroup>
           </select>
           <select id="explainer-pro-anatomy-sex" aria-label="Anatomy body" hidden><option value="male" selected>Male</option><option value="female">Female</option></select>
           <input id="explainer-pro-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
@@ -302,37 +339,6 @@
         </div>
         <section id="explainer-pro-document" class="style-document" aria-label="Explainer Pro style guide" tabindex="0" hidden></section>
         <p id="explainer-pro-feedback" class="status" role="status"></p>
-      </dialog>
-      <dialog id="3d-film-pro-preview" class="panel style-dialog" aria-labelledby="3d-film-pro-title">
-        <div class="film-heading"><h2 id="3d-film-pro-title">3D Film Pro</h2><button id="3d-film-pro-close" type="button" aria-label="Close preview">x</button></div>
-        <canvas id="3d-film-pro-canvas" width="960" height="540" aria-label="3D Film Pro motion study"></canvas>
-        <div class="actions">
-          <button id="3d-film-pro-play" type="button" disabled>Play</button>
-          <button id="3d-film-pro-mute" type="button" aria-pressed="false" disabled>Mute</button>
-          <input id="3d-film-pro-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
-          <button id="3d-film-pro-guide" type="button" aria-controls="3d-film-pro-document" aria-expanded="false">Style guide</button>
-        </div>
-        <section id="3d-film-pro-document" class="style-document" aria-label="3D Film Pro style guide" tabindex="0" hidden></section>
-        <p id="3d-film-pro-feedback" class="status" role="status"></p>
-      </dialog>
-      <dialog id="arc-lockin-assets-preview" class="panel style-dialog" aria-labelledby="arc-lockin-assets-title">
-        <div class="film-heading"><h2 id="arc-lockin-assets-title">arc LockIn Assets</h2><button id="arc-lockin-assets-close" type="button" aria-label="Close preview">x</button></div>
-        <canvas id="arc-lockin-assets-canvas" width="720" height="1280" aria-label="Arc spatial UI study"></canvas>
-        <div class="actions">
-          <button id="arc-lockin-assets-play" type="button" disabled>Play</button>
-          <button id="arc-lockin-assets-mute" type="button" aria-pressed="false" disabled>Mute</button>
-          <select id="arc-lockin-assets-study" aria-label="Arc asset study">
-            <option value="overview">Health overview - native gauges</option>
-            <option value="energy">Today Energy - native dot chart</option>
-            <option value="coach">Arc speaks - native mascot and pixel bubble</option>
-            <option value="stack">Spatial handoff - chart layers and Arc coach</option>
-          </select>
-          <select id="arc-lockin-assets-card-mode" aria-label="Chart background style"><option value="glass" selected>Cards: Transparent</option><option value="solid">Cards: Solid</option></select>
-          <input id="arc-lockin-assets-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
-          <button id="arc-lockin-assets-guide" type="button" aria-controls="arc-lockin-assets-document" aria-expanded="false">Style guide</button>
-        </div>
-        <section id="arc-lockin-assets-document" class="style-document" tabindex="0" hidden></section>
-        <p id="arc-lockin-assets-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="paper-systems-preview" class="panel style-dialog" aria-labelledby="paper-systems-title">
         <div class="film-heading"><h2 id="paper-systems-title">Paper Systems</h2><button id="paper-systems-close" type="button" aria-label="Close preview">x</button></div>
@@ -360,6 +366,10 @@
             <option value="microwave">Microwave and Takeout Containers</option>
             <option value="highway">Highway Crosswind</option>
             <option value="potatoes">Potatoes in the Cupboard and Fridge</option>
+            <optgroup label="Optional Presenter Overlay">
+            <option value="presenter-arc">Arc 3D Presenter - hood up &amp; glasses</option>
+            <option value="presenter-illustrated">Illustrated Presenter</option>
+          </optgroup>
           </select>
           <select id="diagram-motion-anatomy-sex" aria-label="Anatomy body" hidden><option value="male" selected>Male</option><option value="female">Female</option></select>
           <input id="diagram-motion-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
@@ -368,6 +378,18 @@
         <section id="diagram-motion-document" class="style-document" aria-label="Diagram Motion style guide" tabindex="0" hidden></section>
         <p id="diagram-motion-feedback" class="status" role="status"></p>
       </dialog>
+      <dialog id="3d-film-pro-preview" class="panel style-dialog" aria-labelledby="3d-film-pro-title">
+        <div class="film-heading"><h2 id="3d-film-pro-title">3D Film Pro</h2><button id="3d-film-pro-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="3d-film-pro-canvas" width="960" height="540" aria-label="3D Film Pro motion study"></canvas>
+        <div class="actions">
+          <button id="3d-film-pro-play" type="button" disabled>Play</button>
+          <button id="3d-film-pro-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <input id="3d-film-pro-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="3d-film-pro-guide" type="button" aria-controls="3d-film-pro-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="3d-film-pro-document" class="style-document" aria-label="3D Film Pro style guide" tabindex="0" hidden></section>
+        <p id="3d-film-pro-feedback" class="status" role="status"></p>
+      </dialog>
       <dialog id="gym-explainer-preview" class="panel style-dialog" aria-labelledby="gym-explainer-title">
         <div class="film-heading"><h2 id="gym-explainer-title">Gym Explainer</h2><button id="gym-explainer-close" type="button" aria-label="Close preview">x</button></div>
         <canvas id="gym-explainer-canvas" width="720" height="1280" aria-label="Gym Explainer study"></canvas>
@@ -375,6 +397,7 @@
           <button id="gym-explainer-play" type="button" disabled>Play</button>
           <button id="gym-explainer-mute" type="button" aria-pressed="false" disabled>Mute</button>
           <select id="gym-explainer-model" aria-label="Gym Explainer 3D model"><option value="pro" selected>3D Pro</option><option value="basic">3D Basic</option></select>
+          <select id="gym-explainer-background" aria-label="Gym Explainer background"><option value="milky" selected>Milky white</option><option value="cream">Cream</option></select>
           <select id="gym-explainer-sex" aria-label="3D Pro body"><option value="male" selected>Male</option><option value="female">Female</option></select>
           <select id="gym-explainer-study" aria-label="Gym Explainer film">
             <option value="bench-split">Bench Press Comparison</option>
@@ -383,7 +406,7 @@
             <option value="pull-up">Pull-up Range</option>
             <option value="dumbbell-press">Dumbbell Press</option>
           </select>
-          <select id="gym-explainer-hair" aria-label="3D Basic character variant" hidden><option value="off">Bald</option><option value="on">Hair</option></select>
+          <select id="gym-explainer-hair" aria-label="3D Basic character variant" hidden><option value="off">Bald</option><option value="on">Hair</option><option value="shirt">Men’s T-shirt</option></select>
           <input id="gym-explainer-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
           <button id="gym-explainer-guide" type="button" aria-controls="gym-explainer-document" aria-expanded="false">Style guide</button>
         </div>
@@ -425,6 +448,40 @@
         </div>
         <section id="vox-document" class="style-document" aria-label="Vox style guide" tabindex="0" hidden></section>
         <p id="vox-feedback" class="status" role="status"></p>
+      </dialog>
+
+      <dialog id="crew-skills-preview" class="panel style-dialog" aria-labelledby="crew-skills-title">
+        <div class="film-heading"><h2 id="crew-skills-title">Crew Skills</h2><button id="crew-skills-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="crew-skills-canvas" width="720" height="1280" aria-label="Crew Skills presentation study"></canvas>
+        <div class="actions">
+          <button id="crew-skills-play" type="button" disabled>Play</button>
+          <button id="crew-skills-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="crew-skills-study" aria-label="Crew Skills version"><option value="workspace">Editor Workspace</option><option value="stack">Floating Stack</option><option value="comparison">Before → After (authored demo)</option><option value="showcase">Showcase Fan</option></select>
+          <select id="crew-skills-backdrop" aria-label="Crew Skills backdrop"><option value="matched">Backdrop: Matched</option><option value="black">Backdrop: Dark graphite</option><option value="white">Backdrop: Light</option><option value="dusk">Backdrop: Sunset field</option><option value="paper">Backdrop: Midnight blue</option></select>
+          <input id="crew-skills-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="crew-skills-guide" type="button" aria-controls="crew-skills-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="crew-skills-document" class="style-document" tabindex="0" hidden></section>
+        <p id="crew-skills-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="arc-lockin-assets-preview" class="panel style-dialog" aria-labelledby="arc-lockin-assets-title">
+        <div class="film-heading"><h2 id="arc-lockin-assets-title">arc LockIn Assets</h2><button id="arc-lockin-assets-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="arc-lockin-assets-canvas" width="720" height="1280" aria-label="Arc spatial UI study"></canvas>
+        <div class="actions">
+          <button id="arc-lockin-assets-play" type="button" disabled>Play</button>
+          <button id="arc-lockin-assets-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="arc-lockin-assets-study" aria-label="Arc asset study">
+            <option value="overview">Health overview - native gauges</option>
+            <option value="energy">Today Energy - native dot chart</option>
+            <option value="coach">Arc speaks - native mascot and pixel bubble</option>
+            <option value="stack">Spatial handoff - chart layers and Arc coach</option>
+          </select>
+          <select id="arc-lockin-assets-card-mode" aria-label="Chart background style"><option value="glass" selected>Cards: Transparent</option><option value="solid">Cards: Solid</option></select>
+          <input id="arc-lockin-assets-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="arc-lockin-assets-guide" type="button" aria-controls="arc-lockin-assets-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="arc-lockin-assets-document" class="style-document" tabindex="0" hidden></section>
+        <p id="arc-lockin-assets-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="alternative-style-preview" class="panel style-dialog">
         <div class="film-heading"><h2 id="alternative-style-title"></h2><button id="alternative-style-close" type="button" aria-label="Close preview">×</button></div>
@@ -489,3 +546,4 @@
   </div>
 </body>
 </html>
+

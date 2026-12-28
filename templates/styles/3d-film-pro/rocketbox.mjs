@@ -2,6 +2,90 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
+// Opt-in, timed acting beats for Rocketbox; not an automatic idle or lip-sync loop.
+export const rocketboxPerformanceFaces=Object.freeze({
+ startled:Object.freeze({BrowInnerUp:.76,BrowOuterUpLeft:.49,BrowOuterUpRight:.43,EyeWideLeft:.71,EyeWideRight:.64,JawOpen:.44,MouthFunnel:.20}),
+ doubtful:Object.freeze({BrowOuterUpLeft:.77,BrowDownRight:.51,EyeSquintRight:.43,MouthPressRight:.47,MouthPucker:.22}),
+ insisting:Object.freeze({BrowDownLeft:.65,BrowDownRight:.56,BrowInnerUp:.22,EyeSquintLeft:.26,EyeSquintRight:.23,MouthPressLeft:.29,MouthPressRight:.29,JawOpen:.21}),
+ realizing:Object.freeze({BrowInnerUp:.67,BrowOuterUpLeft:.24,EyeWideLeft:.56,EyeWideRight:.63,JawOpen:.31,MouthFunnel:.37}),
+ relieved:Object.freeze({BrowInnerUp:.28,MouthSmileLeft:.68,MouthSmileRight:.56,CheekSquintLeft:.31,CheekSquintRight:.23,EyeSquintLeft:.12}),
+ bracing:Object.freeze({BrowDownLeft:.58,BrowDownRight:.55,EyeSquintLeft:.34,EyeSquintRight:.31,MouthPressLeft:.46,MouthPressRight:.48}),
+});
+// Each key: progress, trunk pitch, head pitch, head turn, head tilt, wrist-contact mix.
+// Contact coordinates are real caller-authored world points; no invented prop position.
+export const rocketboxPerformanceActions=Object.freeze(Object.fromEntries(Object.entries({
+ shoulderInterrupt:[[0,0,0,0,0,0],[.2,.32,.12,-.08,.03,.5],[.38,.57,.19,-.14,.04,1],[.54,.49,.14,-.1,.02,1],[.77,.42,.08,.05,0,0],[1,.28,.06,.07,0,0]],
+ recoilPalms:[[0,.02,-.04,0,0,0],[.19,-.23,-.24,-.08,-.09,.75],[.42,-.17,-.14,.16,-.07,1],[.64,-.09,-.02,.2,-.06,.6],[1,.03,.01,.22,-.05,0]],
+ palmBrace:[[0,.10,.04,0,0,0],[.26,.34,.09,-.1,.05,.77],[.51,.50,.18,-.17,.04,1],[.81,.49,.16,-.15,.02,1],[1,.34,.08,-.11,.02,0]],
+ inspectOffer:[[0,.03,.02,0,0,0],[.24,.16,.18,-.07,.03,.42],[.46,.31,.26,-.11,.04,1],[.64,.25,.18,-.04,0,1],[.83,.13,.01,.10,-.02,.5],[1,.04,-.04,.13,0,0]],
+ takeAndLift:[[0,.02,.06,0,0,0],[.22,.13,.14,.05,.02,.45],[.43,.24,.24,.08,.02,1],[.68,.18,.17,.07,-.02,1],[.84,.06,.02,.02,-.04,.85],[1,.02,-.05,.04,-.03,.68]],
+ turnAndCheck:[[0,0,0,0,0,0],[.23,.13,.13,-.16,.01,.28],[.51,.27,.25,-.28,.02,1],[.79,.25,.19,-.18,.01,1],[1,.09,.05,.07,.02,0]],
+}).map(([name,track])=>[name,Object.freeze(track.map(k=>Object.freeze(k)))])));
+const beatClamp=(x)=>Math.max(0,Math.min(1,x));
+const beatSmooth=(x)=>{const n=beatClamp(x);return n*n*(3-2*n);};
+const beatMix=(a,b,u)=>a+(b-a)*u;
+export function sampleRocketboxPerformance(seconds,beat){
+ if(!beat||!Number.isFinite(seconds))return null;
+ const {start=0,land=start+.18,release=land+.38,end=release+.24,face,body,faceGain=1,bodyGain=1,contacts={},speaking=false}=beat;
+ if(![start,land,release,end,faceGain,bodyGain].every(Number.isFinite)||start>land||land>release||release>end)throw Error('Invalid acting beat timing');
+ if(seconds<start||seconds>end)return null;
+ if(face&&!Object.hasOwn(rocketboxPerformanceFaces,face))throw Error('Unknown Rocketbox acting face '+face);
+ if(body&&!Object.hasOwn(rocketboxPerformanceActions,body))throw Error('Unknown Rocketbox acting action '+body);
+ const fade=seconds<land?beatSmooth((seconds-start)/Math.max(.001,land-start)):seconds>release?beatSmooth((end-seconds)/Math.max(.001,end-release)):1;
+ const morphs={};
+ for(const [name,weight] of Object.entries(rocketboxPerformanceFaces[face]??{}))if(!(speaking&&(name==='JawOpen'||name==='MouthFunnel')))morphs[name]=beatClamp(weight*faceGain*fade);
+ const u=beatClamp((seconds-start)/Math.max(.001,end-start));
+ const track=rocketboxPerformanceActions[body];let motion=[0,0,0,0,0];
+ if(track){const i=Math.max(1,track.findIndex(k=>k[0]>=u));const p=track[i-1],q=track[i];const m=beatSmooth((u-p[0])/(q[0]-p[0]));motion=p.slice(1).map((x,j)=>beatMix(x,q[j+1],m)*(j===4?1:bodyGain));}
+ const weight=beatClamp(motion[4]*bodyGain),anchors={};
+ for(const side of ['left','right']){
+  const source=contacts[side],vec=typeof source==='function'?source(seconds,u):source;
+  if(vec!==undefined&&(!Array.isArray(vec)||vec.length!==3||!vec.every(Number.isFinite)))throw Error('Invalid '+side+' wrist contact');
+  if(vec&&weight>0)anchors[side]={target:vec.slice(),weight};
+ }
+ return {morphs,lean:motion[0],headPitch:motion[1],headYaw:motion[2],headRoll:motion[3],contacts:anchors,faceWeight:fade};
+}
+
+function applyRocketboxPerformance(root,bones,acting){
+ if(!acting)return;
+ const v=()=>new T.Vector3(),q=()=>new T.Quaternion();
+ const bone=(name)=>bones.get(key('Bip01 '+name));
+ const at=(b)=>b.getWorldPosition(v());
+ const worldRotate=(b,delta)=>{
+  const p=b.parent?.getWorldQuaternion(q())??q();
+  b.quaternion.premultiply(p.clone().invert().multiply(delta).multiply(p));
+  b.updateWorldMatrix(false,true);
+ };
+ root.updateMatrixWorld(true);
+ const frame=root.getWorldQuaternion(q());
+ for(const [name,pitch,yaw,roll] of [['Spine2',acting.lean,0,0],['Head',acting.headPitch,acting.headYaw,acting.headRoll]]){
+  const b=bone(name);if(!b||Math.abs(pitch)+Math.abs(yaw)+Math.abs(roll)<.0001)continue;
+  const local=q().setFromEuler(new T.Euler(pitch,yaw,roll,'YXZ'));
+  worldRotate(b,frame.clone().multiply(local).multiply(frame.clone().invert()));
+ }
+ const aim=(b,next,goal)=>{
+  const here=at(b),a=at(next).sub(here).normalize(),d=goal.clone().sub(here).normalize();
+  if(a.lengthSq()>.5&&d.lengthSq()>.5)worldRotate(b,q().setFromUnitVectors(a,d));
+ };
+ for(const [side,c] of Object.entries(acting.contacts)){
+  const prefix=side==='left'?'L':'R',u=bone(prefix+' UpperArm'),e=bone(prefix+' Forearm'),h=bone(prefix+' Hand');
+  if(!u||!e||!h)continue;
+  const a=at(u),b=at(e),w=at(h),target=w.clone().lerp(v().fromArray(c.target),c.weight),dir=target.clone().sub(a);
+  if(dir.lengthSq()<1e-8)continue;
+  const l1=a.distanceTo(b),l2=b.distanceTo(w);if(l1<.025||l2<.025)continue;
+  const d=T.MathUtils.clamp(dir.length(),Math.abs(l1-l2)+.006,l1+l2-.006);
+  dir.normalize();const end=a.clone().addScaledVector(dir,d),p=b.clone().sub(a);
+  p.addScaledVector(dir,-p.dot(dir));
+  if(p.lengthSq()<1e-6){p.set(side==='left'?.25:-.25,-1,0).applyQuaternion(frame);p.addScaledVector(dir,-p.dot(dir));}
+  if(p.lengthSq()<1e-6)continue;
+  p.normalize();const x=(l1*l1+d*d-l2*l2)/(2*d),bend=a.clone().addScaledVector(dir,x).addScaledVector(p,Math.sqrt(Math.max(0,l1*l1-x*x)));
+  const keep=h.getWorldQuaternion(q());
+  aim(u,e,bend);aim(e,h,end);
+  h.quaternion.copy(h.parent.getWorldQuaternion(q()).invert().multiply(keep));
+ }
+ root.updateMatrixWorld(true);
+}
+
 export const rocketboxCast=Object.freeze(Object.fromEntries([
  ['Business_Male_02','Navy suit'],['Business_Male_03','Charcoal suit'],['Business_Male_06','Office shirt and tie'],
  ['Business_Female_01','Business attire 01'],['Business_Female_03','Business attire 03'],
@@ -58,6 +142,7 @@ export function createHuman(world,actor,{model,motion},wardrobe,config={}){
  }));
  if(config.action&&!actionMap.has(config.action))throw Error('No Rocketbox action named '+config.action+' on '+actor);
  function pose(seconds,settings={}){
+  const acting=sampleRocketboxPerformance(seconds,settings.performance&&Number.isFinite(settings.mouth)?{...settings.performance,speaking:true}:settings.performance);
   const name=settings.action??settings.pose??'idle_breathe',clip=actionMap.get(name);
   if(!clip)throw Error('Unknown Rocketbox action '+name+' for '+actor);
   const t=Math.max(0,(seconds+(settings.phase??0))*(settings.rate??1)),loop=settings.loop??repeating.has(name);
@@ -77,7 +162,7 @@ export function createHuman(world,actor,{model,motion},wardrobe,config={}){
   for(const o of shapeMeshes){
    const {morphTargetDictionary:d,morphTargetInfluences:weights}=o;
    weights.fill(0);
-   const shape={...facial[settings.expression??settings.mood??'calm'],...settings.face};
+   const shape={...facial[settings.expression??settings.mood??'calm'],...acting?.morphs,...settings.face};
    if(Number.isFinite(settings.blink)){shape.EyeBlinkLeft=settings.blink;shape.EyeBlinkRight=settings.blink;}
    if(Number.isFinite(settings.mouth))shape.JawOpen=settings.mouth;
    for(const [k,i] of Object.entries(d)){
@@ -85,6 +170,7 @@ export function createHuman(world,actor,{model,motion},wardrobe,config={}){
     if(Number.isFinite(w))weights[i]=T.MathUtils.clamp(w,0,1);
    }
   }
+  applyRocketboxPerformance(root,byName,acting);
   root.updateMatrixWorld(true);
  }
  globalThis.rocketboxProAudit??={};

@@ -1,0 +1,17 @@
+{
+  "id": "female-athletic-shirt",
+  "file": "female-athletic-shirt.glb",
+  "bytes": 2266548,
+  "sha256": "18af3e0f18f6c2bcfd5efb419d8c85a0c08a445d8fa58498b4c7291f52f923f3",
+  "sourceAuthor": "Hope",
+  "sourceLicense": "CC0",
+  "sourceCommit": "c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44",
+  "nativeJointCount": 52,
+  "nativeJointOrderExact": true,
+  "sex": "female",
+  "body": "athletic",
+  "coverage": "female-athletic-shirt-coverage.json",
+  "maskedTriangles": 6925,
+  "fitMetrics": "female-fit-metrics.json",
+  "maskRequired": true
+}

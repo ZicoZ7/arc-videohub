@@ -45,7 +45,7 @@ For video work, read SKILL.md and STYLE-DOCS.json, then follow the shared produc
 
 ## Styles
 
-**Main Styles.** Includes 16 built-in styles including Explainer Pro, 3D Film Pro, PS2, Paper Systems, Gym Explainer (3D Basic and Pro), and the optional arc LockIn Assets library. Anatomical models and synthetic health/fitness/UI previews are supplied locally with credits.
+**Main Styles.** Includes 17 built-in styles including Explainer Pro, 3D Film Pro, PS2, Paper Systems, Gym Explainer (3D Basic and Pro), and the optional arc LockIn Assets library. Anatomical models, reusable 2D and 3D characters, fitted wardrobes, optional animated presenters, Crew Skills and synthetic health/fitness/UI previews are supplied locally with credits. Cleanup offers an explicit verified archive review; it never automatically deletes source files.
 
 ![VideoHub Main Styles showing earlier built-in styles](docs/screenshots/main-styles.png)
 

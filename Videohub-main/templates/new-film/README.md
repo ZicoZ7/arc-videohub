@@ -32,7 +32,3 @@ render different chunks at the same time. Details: `docs/RENDER-SPEED.md` in the
 ## Caption-safe graphics
 
 Keep the lower 31% of the actual picture clear of cards, diagram labels, UI and motion graphics at all times. Use `caption-safe.mjs` to place the entire graphic and allow for entry and exit travel. Review each shot with VideoHub CC on. Keep the film itself free of a duplicate caption track.
-
-### Export dimensions and captions
-
-The renderer uses the declared canvas size, or explicit even VW and VH overrides in render.env. For a native vertical edit use a vertical canvas, not a portrait picture inside a landscape export. In VideoHub Edit, turn **CC** on to burn timed captions into the export, or off for a clean picture. Exclude cues over a final download banner from the transcript.

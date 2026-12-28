@@ -22,7 +22,7 @@ import { createTrimEditor } from './review/trim-editor.js';
 import { remapTimedEntries,sourceToOutput,outputToSource,editDuration } from './review/trim-model.js';
 import { createApplyQueue } from './review/applyqueue.js';
 import { createLibrary } from './review/library.js';
-import { captionAt, captionCues,sourceTranscriptForCuts } from './review/captions.js';
+import { captionAt, captionCueAt, captionProfile, EDITORIAL_TOP, editorialTokenLayout, sourceTranscriptForCuts } from './review/captions.js';
 import { createHookText } from './review/hook-text.js';
 import { titleIdeasPanel, xPostsPanel } from './title-ideas.js';
 import { installTips } from './review/tips.js';
@@ -940,6 +940,7 @@ export async function reviewPage(page, id, relArg = '') {
   // ---------- narration text: timeline row + captions inside the picture
   const transcriptUrl = `/api/project/${id}/transcript`;
   let cues = [];
+  let captionProfileName=captionProfile(p),captionKey='';
   let savingCaptions = null;
   let transcriptRequest = 0;
   async function refreshTranscript() {
@@ -948,7 +949,9 @@ export async function reviewPage(page, id, relArg = '') {
     if (request !== transcriptRequest || !page.isConnected) return;
     if (!tr?.ok) return;
     const edit=!liveMode?versionInfo()?.timelineEdit:null;const active=liveMode?rippleEdit():edit;
-    const filtered=sourceTranscriptForCuts(active,tr.words,tr.phrases);cues=edit?remapTimedEntries(edit,filtered.cues):filtered.cues;
+    const profile=tr.captionProfile||captionProfile(p);
+    captionProfileName=profile;captionKey='';
+    const filtered=sourceTranscriptForCuts(active,tr.words,tr.phrases,profile);cues=edit?remapTimedEntries(edit,filtered.cues):filtered.cues;
     timeline.setTranscript(active?{...tr,words:edit?remapTimedEntries(edit,filtered.words):filtered.words,phrases:edit?remapTimedEntries(edit,filtered.phrases):filtered.phrases}:tr);
     if (!tr.exportCaptions || liveMode) {
       trData = tr;
@@ -981,9 +984,30 @@ export async function reviewPage(page, id, relArg = '') {
   function updCaptions() {
     if (captionsLocked() || !trData || !ccOn) { capBar.hidden = true; return; }
     frameA.classList.toggle('landscape',frameA.clientWidth>frameA.clientHeight);
-    const text = captionAt(cues,noteTime());
-    capBar.hidden = !text;
-    if (capBar.textContent !== text) capBar.textContent = text;
+    const editorial=captionProfileName===EDITORIAL_TOP;
+    capBar.classList.toggle('editorial-top',editorial);
+    capBar.classList.toggle('cinematic-dialogue',captionProfileName==='cinematic-dialogue');
+    if(editorial){
+      const cue=captionCueAt(cues,noteTime());
+      capBar.hidden=!cue;
+      if(!cue)return;
+      const key=JSON.stringify([cue[2],cue[3],cue[4]]);
+      if(captionKey===key)return;
+      captionKey=key;
+      const tokens=cue[4]||[cue[2]];
+      capBar.replaceChildren();
+      tokens.forEach((word,i)=>{
+        if(i&&!/^['',.!?;:)]/.test(word))capBar.append(document.createTextNode(' '));
+        const span=document.createElement('span');span.textContent=word;
+        const emphasized=editorialTokenLayout(tokens).rows[i].bold;
+          span.className=emphasized?'key-word':'context-word';
+          if(i===cue[3]&&emphasized)span.classList.add('spoken');
+        capBar.append(span);
+      });
+    }else{
+      const text=captionAt(cues,noteTime());capBar.hidden=!text;
+      if(capBar.textContent!==text)capBar.textContent=text;
+    }
   }
 
   // ---------- check tour: Claude's fixed notes one by one, before/after, approve or "still there"

@@ -16,7 +16,8 @@
     "diagram-motion",
     "gym-explainer",
     "paper-systems",
-    "arc-lockin-assets"
+    "arc-lockin-assets",
+    "crew-skills"
   ],
   "lemo": "user-import"
 }

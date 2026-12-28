@@ -16,3 +16,5 @@ Use `STYLE-DOCS.json` to locate both complete guides. Diagram Motion includes Ca
 ## Optional reusable assets and project editing
 
 Use the catalog to find arc LockIn Assets (transparent chart/UI and mascot overlays), Gym Explainer 3D Pro male/female and Anatomy Assets only when appropriate for the story. Preserve third-party credits and brand rights. In the project Review Cut / Split panel, deleting time is a non-destructive ripple across picture, audio, captions and scenes. Store YouTube titles and two optional X post drafts as metadata; compose drafts around a title and meaningful hook, not a visual scene inventory. Never post automatically.
+
+For reusable character choices, read [Shared 2D & 3D Character Assets](references/CHARACTER_ASSETS.md). For optional pop-up presenters, use [the presenter guide](references/EXPLAINER_PRESENTER.md). For the Crew Skills presentation, use [the full guide](references/CREW_SKILLS.md).

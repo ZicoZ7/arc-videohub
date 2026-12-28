@@ -1,0 +1,352 @@
+{
+  "name": "Quaternius Universal Base Characters \u2013 Standard",
+  "author": "Quaternius",
+  "source": "https://quaternius.itch.io/universal-base-characters",
+  "sourcePackSha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+  "officialLicense": "CC0 1.0",
+  "coordinateConvention": "Y up; +Z faces camera; meters; T-pose; standard glTF; no external files required",
+  "files": [
+    {
+      "file": "male.glb",
+      "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+      "sha256": "f53fa3f08fc1e275bbfb860c7db7f396d3c9bf1232e64ee3761d6c336683c06e",
+      "bytes": 8461356,
+      "textures": [
+        {
+          "name": "T_Hair_1_Normal.png",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_Normal.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 1201151
+        },
+        {
+          "name": "T_Hair_1_BaseColor",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_BaseColor.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 654199
+        },
+        {
+          "name": "T_Eye_Normal.png",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Normal.png",
+          "resolution": [
+            256,
+            256
+          ],
+          "bytes": 15099
+        },
+        {
+          "name": "T_Eye_Brown",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Brown.png",
+          "resolution": [
+            256,
+            256
+          ],
+          "bytes": 35958
+        },
+        {
+          "name": "T_Superhero_Male_Normal",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Normal.png",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "bytes": 4252937
+        },
+        {
+          "name": "T_Superhero_Male_Dark",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Dark.png",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "bytes": 1384380
+        },
+        {
+          "name": "T_Superhero_Male_Roughness",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Roughness.png",
+          "resolution": [
+            512,
+            512
+          ],
+          "bytes": 174869
+        }
+      ],
+      "joints": 65,
+      "meshTriangles": 14318,
+      "animations": 0
+    },
+    {
+      "file": "female.glb",
+      "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf",
+      "sha256": "d1bf868321cfd8076e3d64c95a299d84617caf3216216b9326a11644989bbd89",
+      "bytes": 8669208,
+      "textures": [
+        {
+          "name": "T_Hair_2_Normal",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_Normal.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 1407239
+        },
+        {
+          "name": "T_Hair_2_BaseColor",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_BaseColor.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 753674
+        },
+        {
+          "name": "T_Eye_Normal.png",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Normal.png",
+          "resolution": [
+            256,
+            256
+          ],
+          "bytes": 15099
+        },
+        {
+          "name": "T_Eye_Brown",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Brown.png",
+          "resolution": [
+            256,
+            256
+          ],
+          "bytes": 35958
+        },
+        {
+          "name": "T_Superhero_Female_Normal",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Normal.png",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "bytes": 3940537
+        },
+        {
+          "name": "T_Superhero_Female_Dark_BaseColor",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Dark_BaseColor.png",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "bytes": 1319410
+        },
+        {
+          "name": "T_Superhero_Female_Roughness",
+          "source": "Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Roughness.png",
+          "resolution": [
+            512,
+            512
+          ],
+          "bytes": 183284
+        }
+      ],
+      "joints": 65,
+      "meshTriangles": 15060,
+      "animations": 0
+    },
+    {
+      "file": "hair/Hair_Beard.glb",
+      "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.gltf",
+      "sha256": "cfd07d5e197ece712381ec46191928416c80bdc2a85e4298c330c43b63452e8b",
+      "bytes": 1913332,
+      "textures": [
+        {
+          "name": "T_Hair_1_Normal",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_Normal.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 1201151
+        },
+        {
+          "name": "T_Hair_1_BaseColor",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_BaseColor.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 654199
+        }
+      ],
+      "joints": 65,
+      "meshTriangles": 1034,
+      "animations": 0
+    },
+    {
+      "file": "hair/Hair_Buns.glb",
+      "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.gltf",
+      "sha256": "79c5128fc89c0469e502b4361215cf96be4cafb56159547439d980e1748db68f",
+      "bytes": 2384040,
+      "textures": [
+        {
+          "name": "T_Hair_2_Normal",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_Normal.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 1407239
+        },
+        {
+          "name": "T_Hair_2_BaseColor",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_BaseColor.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 753674
+        }
+      ],
+      "joints": 65,
+      "meshTriangles": 3284,
+      "animations": 0
+    },
+    {
+      "file": "hair/Hair_Buzzed.glb",
+      "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf",
+      "sha256": "f9a7fd7f930110c8dbc7d44f12b39fbf0ce1042cc10876e40d0916a80eccb91d",
+      "bytes": 1905352,
+      "textures": [
+        {
+          "name": "T_Hair_1_Normal",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_Normal.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 1201151
+        },
+        {
+          "name": "T_Hair_1_BaseColor",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_BaseColor.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 654199
+        }
+      ],
+      "joints": 65,
+      "meshTriangles": 830,
+      "animations": 0
+    },
+    {
+      "file": "hair/Hair_BuzzedFemale.glb",
+      "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.gltf",
+      "sha256": "8a09b713cc652c42be7d347c73cb734066477766ffc930e5aaccc024612fa4d2",
+      "bytes": 1905904,
+      "textures": [
+        {
+          "name": "T_Hair_1_Normal",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_Normal.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 1201151
+        },
+        {
+          "name": "T_Hair_1_BaseColor",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_BaseColor.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 654199
+        }
+      ],
+      "joints": 65,
+      "meshTriangles": 830,
+      "animations": 0
+    },
+    {
+      "file": "hair/Hair_Long.glb",
+      "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf",
+      "sha256": "6cc47fc237ae2c7bff312a57fc75d6e8cf265796014647e4bb61b5253b437ab8",
+      "bytes": 2359888,
+      "textures": [
+        {
+          "name": "T_Hair_2_Normal",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_Normal.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 1407239
+        },
+        {
+          "name": "T_Hair_2_BaseColor",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_BaseColor.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 753674
+        }
+      ],
+      "joints": 65,
+      "meshTriangles": 2906,
+      "animations": 0
+    },
+    {
+      "file": "hair/Hair_SimpleParted.glb",
+      "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf",
+      "sha256": "688b687e48d6ad8f184d1917095d6728aae84b514516ae917249b656b21d7b9f",
+      "bytes": 1923312,
+      "textures": [
+        {
+          "name": "T_Hair_1_Normal",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_Normal.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 1201151
+        },
+        {
+          "name": "T_Hair_1_BaseColor",
+          "source": "Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_BaseColor.png",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "bytes": 654199
+        }
+      ],
+      "joints": 65,
+      "meshTriangles": 1301,
+      "animations": 0
+    },
+    {
+      "file": "male-light.png",
+      "source": "Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Ligh.png",
+      "sha256": "419f96dbb8811511e2d515bcdabc085ff2f219ec7b8b4e91050a84cba6888fe9",
+      "bytes": 1389170,
+      "resolution": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "file": "female-light.png",
+      "source": "Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Light_BaseColor.png",
+      "sha256": "743f811857db0b950f3ad09a0733dfa4888801ead332313ca25becea14c54f8d",
+      "bytes": 1317541,
+      "resolution": [
+        2048,
+        2048
+      ]
+    }
+  ]
+}

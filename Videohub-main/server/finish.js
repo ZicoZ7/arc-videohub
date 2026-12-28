@@ -163,6 +163,7 @@ export function refusal(p, ctx = {}) {
   const fs = ctx.fs || fsDefault, path = ctx.path || pathDefault, key = ctx.key || (s => path.resolve(String(s)).toLowerCase());
   const inside = (c, par) => { const a = key(c), b = key(par); return a === b || a.startsWith(b.endsWith(path.sep) ? b : b + path.sep); };
   if (!p || !p.path) return 'Film not found.';
+  if (fs.existsSync(path.join(p.path,'.videohub','source-archive.json'))) return 'Source archived: restore it from Cleanup before further tidying.';
   if (p.group || p.rootType === 'media') return 'This is a folder of finished videos, not a film made in code: nothing to tidy.';
   if (p.studio) return 'This is a scene of a studio engine shared by several scenes: the engine is never tidied from one scene.';
   let st; try { st = fs.lstatSync(p.path); } catch { return 'The film folder is missing.'; }
@@ -195,7 +196,7 @@ export async function classifyFilm(p, ctx = {}) {
   if (truncated) return result({ refused: `The folder has more than ${(ctx.maxEntries || MAX_ENTRIES).toLocaleString('en-US')} files and folders; tidy it by hand.`, truncated: true });
   const sources = readSources(top, { fs });
   // things inside the film that must never move with a folder: scan roots, skills folders
-  const guarded = [...(ctx.roots || []), ...skills].filter(g => inside(g, p.path) && key(g) !== key(p.path));
+  const guarded = [...(ctx.roots || []), ...skills, ...(ctx.sharedDirs || [])].filter(g => inside(g, p.path) && key(g) !== key(p.path));
   const holdsGuarded = n => guarded.some(g => inside(g, n.path));
   const linkGoes = ctx.linkGoes || (() => false);
   const freedOf = f => freedBytes(f.size, f.nlink, f.path, linkGoes);
@@ -371,7 +372,7 @@ export async function classifyFilm(p, ctx = {}) {
   function dirRule(d, isTop) {
     const nm = d.name.toLowerCase();
     if (holdsGuarded(d) && !guarded.some(g => key(g) === key(d.path))) return descend(d, 'other');
-    if (guarded.some(g => key(g) === key(d.path))) return say(d, 'keep', 'keep', 'A watched folder or skills folder: never tidied.');
+    if (guarded.some(g => key(g) === key(d.path))) return say(d, 'keep', 'keep', 'A watched folder, skills folder or linked shared dependency: never tidied.');
     if (nm === '.videohub') return say(d, 'keep', 'keep', 'VideoHub’s notes, plan and versions.');
     if (nm === '.git') return say(d, 'keep', 'keep', 'Version history (git).');
     if (isStudioDir(d.path, { fs, path })) return say(d, 'keep', 'keep', 'A studio engine with several scenes: never tidied.');
@@ -495,7 +496,16 @@ export function createFinish(deps) {
   const sig = p => JSON.stringify([p.updated, p.latest, p.status, p.sizes?.total, (p.outputs || []).length]);
   const current = (p, hit) => hit && hit.sig === sig(p) && Date.now() - hit.at < 120e3;
   const invalidate = id => { generation++; if (id) cache.delete(id); else cache.clear(); };
-  const ctx = p => ({ roots: deps.roots(), skillDirs: deps.skillDirs(), busy: deps.busyWhy(p), linkGoes: deps.linkGoes, fs, path });
+  const ctx = p => {
+    const sharedDirs=[];
+    for(const other of deps.projects()){
+      if(!other?.path||other.id===p.id)continue;
+      const link=path.join(other.path,'node_modules');
+      try{if(fs.lstatSync(link).isSymbolicLink()){const dest=fs.realpathSync(link);if(keyPath(dest).startsWith(keyPath(p.path)+path.sep))sharedDirs.push(dest);}}catch{}
+    }
+    return { roots: deps.roots(), skillDirs: deps.skillDirs(), sharedDirs, busy: deps.busyWhy(p), linkGoes: deps.linkGoes, fs, path };
+  };
+  function keyPath(p){return path.resolve(p).toLowerCase();}
   async function classify(id, { fresh = false } = {}) {
     const p = deps.project(id); if (!p) throw Object.assign(new Error('Project not found'), { code: 404 });
     const hit = cache.get(id), s = sig(p);

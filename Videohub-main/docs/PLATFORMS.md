@@ -1,6 +1,6 @@
 # Platform support
 
-Windows remains the established platform. Linux and macOS support are **new, not yet tested on real machines**; their operating-system calls are covered by injected tests on Windows. Passing unit tests does not establish desktop integration or render performance on another operating system.
+Windows remains the established platform. The public 0.1.14 Windows x64 installer, Ubuntu 24.04 x64 DEB and unnotarized macOS 15 Apple silicon and Intel previews passed hosted installation smoke checks. Hosted checks do not establish every physical-desktop integration or other distribution. See the release-specific notes and keep platform protections enabled.
 
 `server/platform.js` owns operating-system integrations. The queue, cleanup, UI and MCP tools keep the same public contracts. Everything stays local: the hub listens on `127.0.0.1`.
 
@@ -44,7 +44,7 @@ For the native DEB, run `sudo apt install ./<downloaded-VideoHub-package>.deb` f
 
 For MP4 export, install a native Chrome, Chromium or Edge browser. On Ubuntu, use [Google’s Debian/Ubuntu 64-bit Chrome package](https://support.google.com/chrome/answer/95346), not a Snap or Flatpak wrapper, then reopen VideoHub. A browser is not needed for transcription. The app never elevates privileges or installs a browser for you.
 
-These instructions are for the native DEB candidate, not the browser-mode source install below. This path is tested on Ubuntu 24.04 x86-64 only. No public native download or other Linux distribution is implied.
+The public native DEB is available on GitHub Releases; this is distinct from the browser-mode source install. Hosted tests cover Ubuntu 24.04 x86-64 only, not other Linux distributions.
 
 Maintainers can build from a clean checkout of the reviewed public commit on Ubuntu 24.04 x86-64. Install Git, CMake, a C/C++ build toolchain, and the exact Node version in `desktop/linux/toolchain.json`. From the repository root, run:
 
@@ -62,7 +62,7 @@ Trash helpers are optional. The Node fallback writes restorable `.trashinfo` met
 
 ## macOS permissions and limits
 
-The optional Desktop `VideoHub.command` launcher opens Terminal briefly. No unsigned `.app` bundle is created. After a blocked first launch, use System Settings → Privacy & Security → Open Anyway, then open the launcher again; `bash open.sh` from the installation is an alternative.
+The optional source-installed Desktop `VideoHub.command` launcher opens Terminal briefly. The separately available native DMGs are publisher-unsigned and unnotarized previews; macOS may block them. Keep Gatekeeper enabled. If blocked, use the documented source installation and `bash open.sh` from that installation.
 
 Finder may request Automation permission when VideoHub first sends files to Trash. If permission is denied or Finder reports an error, VideoHub keeps the source and reports the refusal. It does not fall back to permanent deletion. macOS has no supported CPU-core affinity API, so the Renders page hides core-power controls while retaining niceness, background QoS and RAM protection.
 
@@ -81,6 +81,6 @@ Setup can target Claude Code, OpenCode or both. Skills share one source file and
 - Native modules, compiled helper programs and unsigned `.app` bundles.
 - Renders made from an older template are not rewritten. Their own browser lookup may need updating or the script may need to honor `VIDEOHUB_BROWSER`.
 
-## Real-machine acceptance still required
+## Broader physical-desktop acceptance still required
 
 On Ubuntu 24.04 desktop, install from a fresh clone, open the example in live preview, send a note, render once with sound after approving the preview, inspect priority and `taskset`, stop a render with children, restore a deleted folder from Trash, update while retaining data, and uninstall. Repeat installation, live preview, notes, one sound render, priority/background QoS, whole-tree Stop, Trash restore, data-preserving update and uninstall on Apple Silicon and, if available, Intel macOS. Verify the `.command` first launch, Finder Automation prompt, LaunchAgent login startup and hidden CPU sliders. Confirm a real OpenCode session exposes the `hub_*` tools on each platform; verify Claude Code integration as well. These desktop, permissions, rendering and performance checks were not executed on Linux/macOS during the Windows implementation run.

@@ -1,0 +1,13 @@
+{
+  "file": "male-native-shirt.glb",
+  "bytes": 2266712,
+  "sha256": "367b63d5d291b594d6c17a903c88a75434394fb21e7b4e7a7f825a16bc011225",
+  "coverage": "male-native-shirt-coverage.json",
+  "maskedTriangles": 6478,
+  "nativeJointCount": 52,
+  "sex": "male",
+  "body": "athletic",
+  "sourceAuthor": "Hope",
+  "sourceLicense": "CC0",
+  "sourceCommit": "c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44"
+}

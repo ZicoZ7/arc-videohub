@@ -1,0 +1,49 @@
+[
+  {
+    "id": "female-highrise-shorts",
+    "file": "female-highrise-shorts.glb",
+    "bytes": 2114036,
+    "sha256": "d03d01b3b10f6250f8dfbad56c0bf4d7a0f2fb157b58a00657ca93212eaf8073",
+    "nativeJointCount": 52,
+    "nativeJointOrderExact": true,
+    "morphTargetNames": [
+      "lean",
+      "average",
+      "fuller"
+    ],
+    "compatibleBuilds": [
+      "athletic",
+      "lean",
+      "average",
+      "fuller"
+    ],
+    "coverage": "female-highrise-shorts-coverage.json",
+    "maskedTriangles": 2888,
+    "maskRequired": true,
+    "sourceLicense": "CC0",
+    "sex": "female"
+  },
+  {
+    "id": "female-performance-tank",
+    "file": "female-performance-tank.glb",
+    "bytes": 2054600,
+    "sha256": "d6b097f6688231b3a1c841d2fc4b3b352ee6bc931050affc6db91a885881ab46",
+    "nativeJointCount": 52,
+    "nativeJointOrderExact": true,
+    "morphTargetNames": [
+      "lean",
+      "average",
+      "fuller"
+    ],
+    "compatibleBuilds": [
+      "athletic",
+      "lean",
+      "average"
+    ],
+    "coverage": "female-performance-tank-coverage.json",
+    "maskedTriangles": 3051,
+    "maskRequired": true,
+    "sourceLicense": "CC0",
+    "sex": "female"
+  }
+]

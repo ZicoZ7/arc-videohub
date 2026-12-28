@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "family": "Quaternius Superhero male custom native clothing",
+  "originalBody": "quaternius/male.glb",
+  "rig": "65-joint Quaternius CC0; original human face, skin, hair and hands retained",
+  "attachment": "attach.mjs#attachQuaterniusStreetwear",
+  "outfits": [
+    {
+      "id": "arc-track",
+      "name": "Arc Navy Camo Tracksuit",
+      "file": "arc-track.glb",
+      "sha256": "6f7a0c6c1de3c48c9d2e7341864113ac16fec682bafa3126aa00ddd822df1ac0",
+      "bytes": 12712576,
+      "parts": 67,
+      "source": "Previously authored Arc tracksuit separate garment meshes, based on owner reference; human collar and shoulder caps refitted; no mascot, hands or watch geometry"
+    },
+    {
+      "id": "gym-performance",
+      "name": "White Gym Tank + Geo Shorts",
+      "file": "gym-performance.glb",
+      "sha256": "b4c93a6370e4fe6c3370faad4adce2ef66097a5c0e95c36179d0eefb6e54ccc6",
+      "bytes": 3618484,
+      "parts": 47,
+      "vertices": 43604,
+      "triangles": 66696,
+      "source": "Native Superhero anatomical tailoring surface, physically separate jersey with sewn binding, native cut trouser fabric panels and hems, original authored sneakers, actual gray socks, MIT Rocketbox-derived fabric fold swatch, owner supplied Arc glyph"
+    }
+  ],
+  "qa": "Actual WebGL front/profile/back/three-quarter/wave for each outfit; zero non-finite vertices; original 12566 body triangles restore exactly; no duplicated head/face/hands. Garments are illustrated 3D approximations, not physically simulated production sewing patterns."
+}
+

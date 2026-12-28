@@ -1,3 +1,5 @@
+import {gymPageStage} from './stage-palette.mjs';
+const stageColor=gymPageStage();
 import {paperCue,paperCard,paperEnter,paperLeader,paperPane,paperTicks} from './paper-motion.mjs';
 import {drawGym} from './gym-edges.mjs';
 import * as T from 'three';
@@ -8,10 +10,10 @@ const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
 const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,stencil:true});gl.setSize(W,card);gl.outputColorSpace=T.SRGBColorSpace;
 gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
 const camera=new T.OrthographicCamera(-1.32,1.32,1.173,-1.173,.1,35);
-const palette={back:'#eee1c6',ground:'#eee1c6'};
+const palette={back:stageColor,ground:stageColor};
 function scene(gender,outfit) {
  const scene=new T.Scene();scene.background=new T.Color(palette.back);
- const ground=new T.Mesh(new T.PlaneGeometry(160,160),new T.MeshBasicMaterial({color:palette.ground}));
+ const ground=new T.Mesh(new T.PlaneGeometry(160,160),new T.MeshBasicMaterial({color:palette.ground,toneMapped:false}));
  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;const groundShadow=new T.Mesh(ground.geometry,new T.ShadowMaterial({color:'#4b3c28',opacity:.21}));groundShadow.rotation.x=-Math.PI/2;groundShadow.position.y=.002;groundShadow.receiveShadow=true;scene.add(ground,groundShadow,new T.HemisphereLight('#fff9eb','#88898f',2.1));
  const key=new T.DirectionalLight('#fff7e7',2.65);key.position.set(3,7,2);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
  key.shadow.camera.left=-3;key.shadow.camera.right=3;key.shadow.camera.top=3;key.shadow.camera.bottom=-3;key.shadow.normalBias=.022;scene.add(key);
@@ -85,7 +87,7 @@ function analysisCard(t,mode){
  ctx.fillStyle=secondary;ctx.font='700 26px Arial';ctx.fillText('Illustration only. No performance data.',62,y+246);ctx.restore();
 }
 
-const product=new T.Scene();product.background=new T.Color('#eee1c6');product.add(new T.HemisphereLight('#fff8e6','#a9a6a0',2.7));
+const product=new T.Scene();product.background=new T.Color(stageColor);product.add(new T.HemisphereLight('#fff8e6','#a9a6a0',2.7));
 const lamp=new T.DirectionalLight('#fff4e2',2.4);lamp.position.set(-3,3,6);product.add(lamp);
 const productCamera=new T.PerspectiveCamera(35,W/H,.03,24);
 const productRender=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,stencil:true});productRender.setSize(W,H);productRender.outputColorSpace=T.SRGBColorSpace;
@@ -151,7 +153,7 @@ function doRender(t){
  if(t>=71.87){individualBench(t);return;}
  if(t>=59.7){productShot(t);return;}
  const mode=t>=14.73&&t<19.3?0:t>=37.8&&t<48.8?1:-1;
- const colors=['#eee1c6','#eee1c6'];
+ const colors=[stageColor,stageColor];
  ctx.fillStyle=palette.back;ctx.fillRect(0,0,W,H);
  subjects.forEach((s,i)=>{
  const fade=t<2.25?(i===0?1:.18):t<3.80?(i===0?.22:1):t<14.73?1:mode!==-1?.31:t<37.8?(i===(t<26?0:1)?1:.31):1;
@@ -176,3 +178,7 @@ function doRender(t){
 window.renderOut=doRender;
 window.VH_SCENES=[{"name":"Introduce each lifter","t0":0,"t1":3.8},{"name":"Matched split-screen reps","t0":3.8,"t1":14.73},{"name":"Load versus reps","t0":14.73,"t1":19.3},{"name":"Upper load comparison","t0":19.3,"t1":26},{"name":"Lower load comparison","t0":26,"t1":37.8},{"name":"Compare your own sets","t0":37.8,"t1":48.8},{"name":"Return to the matched bench sets","t0":48.8,"t1":59.7},{"name":"Workout log insert","t0":59.7,"t1":64.4},{"name":"Physical reader and tap motion","t0":64.4,"t1":68},{"name":"Saved set","t0":68,"t1":71.87},{"name":"Female bench press - side","t0":71.87,"t1":79.87},{"name":"Female bench press - rear","t0":79.87,"t1":87.87}];
 window.READY=false;doRender(0);window.READY=true;
+
+
+
+

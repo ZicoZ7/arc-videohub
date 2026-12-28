@@ -1,35 +1,10 @@
-# Gym Explainer
+# Reuse Gym Explainer in real 3D
 
-Gym Explainer is a portrait WebGL style for short exercise comparisons. It combines matte, skinned athletes with black primary weights, gray support structures, a warm cream background, and direct labels on the moving parts.
+Use these WebGL studies, not the original Canvas2D look test. Copy this folder to a new private VideoHub film, set its live page to the chosen HTML, and put three.module.js, three.core.js, and LICENSE-three.txt in vendor/ beside it from the installed remotion-film Three.js dependency. Copy the official SVG unchanged; never recreate it or place a corner watermark. Use the provided binder, black-default outfit presets, shared equipment, and fixed contact anchors. Each page exposes window.renderOut(time), window.READY, and window.VH_SCENES. See references/GYM_EXPLAINER.md and the local measured evidence. These are study templates, not medical or equipment operating instructions.
 
-## Run the five studies
+Paper Systems is the default motion-graphics layer. Copy `paper-motion.mjs` along with the scene modules (the normal folder copy includes it). Use its stitched stock, cue-timed entrances and contact-anchored leaders; leave the rig, training stage and exercise timing unchanged.
 
-Use Studio if the gallery is installed. For a standalone copy, serve the webgl directory over local HTTP with any static file server. If Python is available, from the repository root:
+The default neutral training stage is milky white (#e4e5e5), matching Bodyweight Day. Pass ?background=cream for the optional warm cream stage. Paper cards and blueprint-specific treatments remain distinct.
 
-```sh
-python -m http.server 8712 --bind 127.0.0.1 --directory templates/styles/gym-explainer/webgl
-```
-
-Open <http://127.0.0.1:8712/>. Choose a study, play or scrub it, and select Bald or Hair. The renderer and models are local; the preview does not download a library, require Blender, sign in, or play narration. Do not double-click the HTML under file:// because browser rules can block module and model loads. A WebGL2-capable browser is required.
-
-| Entry | Study |
-| --- | --- |
-| bench.html | Bench press comparison |
-| cable.html | Cable ratios and attachments |
-| nordic.html | Seated curl vs. Nordic |
-| pull-up.html | Pull-up range comparison |
-| dumbbell-study.html | Seated vs. standing dumbbell press |
-
-Individual HTML pages expose `window.READY`, `window.renderOut(timeInSeconds)`, and a `window.VH_SCENES` array of `{name,t0,t1}`. Use the gallery for playback controls outside VideoHub. The optional `?hair=on` query adds a short crop or swept bun without changing poses. For custom animation, use the head, trunk, and paired limb anchors in the rig modules. Keep joint and prop contacts in scene space. Check the bottom, middle, and top of every rep.
-
-## Anatomy asset sources
-
-The derived JSON files and pinned core MakeHuman inputs are described in [ASSET-PROVENANCE.md](ASSET-PROVENANCE.md). To regenerate the JSON files, run `node templates/styles/gym-explainer/webgl/build-athlete-assets.mjs` from the repo root. Add `--verify` to compare the generated data without changing either file. This uses vendored Three.js and local inputs only. The figures' clothes, hair, shoes, hands, equipment, and scenes use procedural VideoHub code. No MakeHuman application code is bundled.
-
-These are animation studies, not clinical instruction, medical advice, or a workout prescription.
-
-## Paper Systems motion graphics
-
-The exercise videos retain their warm cream sets, existing camera paths and unbranded equipment. Shared helpers in `paper-motion.mjs` animate sewn-inset paper cards, meaningful readouts and tracked mechanical leaders. Leave subtitle space clean; comparison labels stay attached to the object or rep they explain. The reader and phone sequences are illustrations, not claims about a product.
-
-The five durations are approximately 88 seconds (bench), 69 (cable), 74 (Nordic), 55 (pull-up), and 51 (dumbbell). Use the actual gallery timeline; open the study and scrub to check grip/contact, comparison labels, and the settled and final frames.
+## Default stage palette
+Both 3D Basic and 3D Pro default to milky white (#E4E5E5), sampled from the approved Bodyweight Day stage. Cream remains an explicit alternate; blueprints are independent. Existing films and warm Paper Systems cards are unchanged.

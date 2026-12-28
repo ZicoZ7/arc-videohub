@@ -2753,7 +2753,8 @@ export function createExplainerProScene(canvas,options={}){
    head(b.lead,b.focus,p,kind==='paper',['window','section','air','vacuum','mirror','compare','return'].includes(b.id));
    if(captions && ['air','vacuum','edge','waves','mirror'].includes(b.id)) label('Magnified illustration',65,1040,{size:14,color:'#aebabe',weight:500});
  }
- return {drawFrame};
+ // Opt-in foreground cutout presenter; base scene is always rendered first.
+ return {drawFrame(raw){drawFrame(raw);options.presenter?.draw(ctx,raw/fps,{width,height,...options.presenterBounds});},dispose(){options.presenter?.dispose?.();}};
 }
 
 

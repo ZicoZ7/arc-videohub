@@ -1,0 +1,30 @@
+{
+  "id": "male-technical-tee",
+  "label": "Technical tee + tailored shorts",
+  "sex": "male",
+  "validatedBodyPreset": "athletic",
+  "asset": "vitruvian-male-technical-tee.glb",
+  "sha256": "19bbc06980a9798fedc19303fe776cd36f3989d00a6c08d9f18dd11bf93c648c",
+  "bytes": 9482544,
+  "combineWith": [
+    "male-athletic-shorts"
+  ],
+  "replaces": [],
+  "meshNames": [
+    "Source-fitted technical tee"
+  ],
+  "materialNames": [
+    "Source-fitted technical tee | CC0 source textile"
+  ],
+  "source": "MakeHuman system male_casualsuit04, CC0 1.0, genuine authored shirt component; native source seam/knit texture preserved, slate dye/neutral stripes, source emblem removed",
+  "sourceURL": "https://github.com/vidya-hub/makehuman-core/tree/master/data/clothes/male_casualsuit04",
+  "jointOrderMatchesOriginal": true,
+  "sourceJointCount": 52,
+  "maxInverseBindMatrixDifference": 8.52532684803009e-06,
+  "maskRequired": false,
+  "bodyTextureCompatibility": [
+    "1K",
+    "4K"
+  ],
+  "qa": "Final exported top-only GLB reimport on original actor linear skinning unmasked: zero body triangle overlaps neutral, gentle bend, squat, raised arms. Actual contact sheet is authoring scene before final export-equivalent LBS/thickness seam corrections (total max adjustment approx 7.7mm). Source garment outer surface 13 local self pairs; baked double thickness 168 inner/outer overlap pairs; no visible body breach in inspected previews. Not guaranteed for arbitrary extreme poses, other body builds or physically exact cloth simulation."
+}

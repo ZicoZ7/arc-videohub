@@ -151,6 +151,12 @@ function outdoorShare(c,sport,t,mode){preamble(c,mode,580);drawOutdoorGlyph(c,sp
  shareCard(c,sport,mode);
  button(c,'Add photo',16,482,159,46,false,0,'photo');button(c,'Share',185,482,159,46,true,tap(t,5.4),'share');button(c,'Done',16,541,328,36,false);
 }
+// Film-ready actual app study, without the surrounding Studio demonstration.
+export function createGpsSurface(study,{cardMode='solid'}={}){
+ const sport=study.endsWith('bike')?'bike':'run',share=study.startsWith('gps-share');
+ const canvas=Object.assign(document.createElement('canvas'),{width:720,height:share?1160:1208}),c=canvas.getContext('2d');
+ return {canvas,ready:prepareArcAssets(),draw(t){c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,W,canvas.height/2);if(share)outdoorShare(c,sport,t,cardMode);else outdoorScreen(c,sport,t,cardMode);return canvas;}};
+}
 export function createGpsScene(canvas,settings){
  const study=settings.study,sport=study.endsWith('bike')?'bike':'run',share=study.startsWith('gps-share'),mode=settings.cardMode||'glass';
  const surface=Object.assign(document.createElement('canvas'),{width:720,height:share?1160:1208}),s=surface.getContext('2d'),c=canvas.getContext('2d');

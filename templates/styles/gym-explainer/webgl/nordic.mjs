@@ -1,11 +1,13 @@
+import {gymPageStage} from './stage-palette.mjs';
+const stageColor=gymPageStage();
 import {paperCue,paperCard,paperEnter,paperLeader,paperPane,paperTicks} from './paper-motion.mjs';
 import {drawGym} from './gym-edges.mjs';
 import * as T from 'three';
-import {makeAthlete,setAthletePose,bindBones,applyGymSideProfile} from './nordic-rig.mjs';
+import {makeAthlete,setAthletePose,bindBones,applyGymSideProfile} from './rig.mjs?profile=nordic-1';
 import {gymEquipment} from './equipment.mjs';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), W=720,H=1280,S=new T.Scene(), gym=gymEquipment(T);
 const bg='#eee1c6',paper='#fff2d8',ink='#26323b',muted='#56636c',rust='#b74d2f',ochre='#d29a3b';
-S.background=new T.Color(paper);
+S.background=new T.Color(stageColor);
 S.add(new T.HemisphereLight('#fff8eb','#9a8d84',2));
 const key=new T.DirectionalLight('#fff7f0',2); key.position.set(3,6,4);key.castShadow=true;
 key.shadow.camera.left=-2;key.shadow.camera.right=2;key.shadow.camera.top=3;key.shadow.camera.bottom=-3;
@@ -193,7 +195,7 @@ function split(t,second){
 }
 function frame(t){
  const beat=window.VH_SCENES.find(q=>t<q.t1);paperAge=t-(beat?.t0??0);
- ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=stageColor;ctx.fillRect(0,0,W,H);
  if(t<9.23){split(t,false);}
  else if(t<18){
    shot({seat:false,t,span:2.31,target:V(0,.68,.30),view:V(5,.48,0),rect:[28,250,664,730],diagram:t>=12.6,callout:'Knee pivot'});
@@ -233,3 +235,6 @@ window.VH_SCENES=[
 ];
 window.renderOut=t=>frame(T.MathUtils.clamp(t,0,73.999));
 window.renderOut(0);window.READY=true;
+
+
+

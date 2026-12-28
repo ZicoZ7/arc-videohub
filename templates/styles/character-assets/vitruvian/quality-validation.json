@@ -1,0 +1,526 @@
+{
+  "male": [
+    {
+      "file": "male.glb",
+      "bytes": 11598188,
+      "sha256": "3a6999a5998b69d6b0dfb2fae0c836b9988a8bbbec82c762000b708cbdcd5b30",
+      "geometryHash": "808f1a6c1238c0707d5924de51df67d19f917eba01422265b011fb64e2fc0f7a",
+      "tris": 215136,
+      "textureDimensions": [
+        {
+          "name": "Skin_Normal.1001",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1001",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1001",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Normal.1002",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1002",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1002",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Normal.1003",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1003",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1003",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Normal.1004",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1004",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1004",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Sclera_Color.1005",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Iris_Color.1007",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Mouth_Color.1008",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "boneCount": 52,
+      "faceMorphNames": [
+        "Angry",
+        "Eyes_Closed_Left",
+        "Eyes_Closed_Right",
+        "Happy",
+        "Jaw_Lower",
+        "Sad",
+        "Scared",
+        "Smile_Lips_Closed",
+        "aa_02",
+        "f_v_18",
+        "ow_08",
+        "p_b_m_21"
+      ],
+      "maxSkinWeightError": 1.7881393432617188e-07
+    },
+    {
+      "file": "male-4k.glb",
+      "bytes": 48915348,
+      "sha256": "8a984e9eda357675159ab383c280cef03c42225f2b25f50e4f5bece4de60ad72",
+      "geometryHash": "808f1a6c1238c0707d5924de51df67d19f917eba01422265b011fb64e2fc0f7a",
+      "tris": 215136,
+      "textureDimensions": [
+        {
+          "name": "Skin_Normal.1001",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1001",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1001",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Normal.1002",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1002",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1002",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Normal.1003",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1003",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1003",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Normal.1004",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1004",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1004",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Sclera_Color.1005",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Iris_Color.1007",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Mouth_Color.1008",
+          "size": [
+            4096,
+            4096
+          ]
+        }
+      ],
+      "boneCount": 52,
+      "faceMorphNames": [
+        "Angry",
+        "Eyes_Closed_Left",
+        "Eyes_Closed_Right",
+        "Happy",
+        "Jaw_Lower",
+        "Sad",
+        "Scared",
+        "Smile_Lips_Closed",
+        "aa_02",
+        "f_v_18",
+        "ow_08",
+        "p_b_m_21"
+      ],
+      "maxSkinWeightError": 1.7881393432617188e-07
+    }
+  ],
+  "female": [
+    {
+      "file": "female.glb",
+      "bytes": 12018332,
+      "sha256": "bcb8fe2ad21a7da12b55f0a5714203659c284780b73ac051a92d79aeb7678367",
+      "geometryHash": "2571c8d257ee1e025f835908aae0cae17add7a078794ff99ba0724d506584964",
+      "tris": 236194,
+      "textureDimensions": [
+        {
+          "name": "Skin_Normal.1001",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1001",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1001",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Normal.1002",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1002",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1002",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Normal.1003",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1003",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1003",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Normal.1004",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1004",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1004",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Sclera_Color.1005",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Iris_Color.1007",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Mouth_Color.1008",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "boneCount": 52,
+      "faceMorphNames": [
+        "Angry",
+        "Eyes_Closed_Left",
+        "Eyes_Closed_Right",
+        "Happy",
+        "Jaw_Lower",
+        "Sad",
+        "Scared",
+        "Smile_Lips_Closed",
+        "aa_02",
+        "f_v_18",
+        "ow_08",
+        "p_b_m_21"
+      ],
+      "maxSkinWeightError": 1.7881393432617188e-07
+    },
+    {
+      "file": "female-4k.glb",
+      "bytes": 49335488,
+      "sha256": "d8fa2f5ba7e941b24683ac1b93dea0406807b5f70f619b6b86a1cd3f8974ed01",
+      "geometryHash": "2571c8d257ee1e025f835908aae0cae17add7a078794ff99ba0724d506584964",
+      "tris": 236194,
+      "textureDimensions": [
+        {
+          "name": "Skin_Normal.1001",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1001",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1001",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Normal.1002",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1002",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1002",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Normal.1003",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1003",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1003",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Normal.1004",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Light_Skin_Color.1004",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Skin_Roughness.1004",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Sclera_Color.1005",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Iris_Color.1007",
+          "size": [
+            4096,
+            4096
+          ]
+        },
+        {
+          "name": "Mouth_Color.1008",
+          "size": [
+            4096,
+            4096
+          ]
+        }
+      ],
+      "boneCount": 52,
+      "faceMorphNames": [
+        "Angry",
+        "Eyes_Closed_Left",
+        "Eyes_Closed_Right",
+        "Happy",
+        "Jaw_Lower",
+        "Sad",
+        "Scared",
+        "Smile_Lips_Closed",
+        "aa_02",
+        "f_v_18",
+        "ow_08",
+        "p_b_m_21"
+      ],
+      "maxSkinWeightError": 1.7881393432617188e-07
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+title: Vitruvian (CC0)
+author: Sean Buckley, Olaf Delgado-Friedrichs
+additional_authors: Sean Buckley (Shape,Morphs, Blendshapes, UVs, Textures, Rigging), Olaf Delgado-Friedrichs (Original Antonia Version, Topology), SirMaxim (Skin LUT), Upliner (Original Antonia Rigging), AgentA1CR (Node help, Eyebrows conversion), Benjamin McDonnell (Feedback), Mindfront (Orginal Eyebrow Geometry)
+license: CC0
+
+Source garment authors and license:
+-
+  author: Hope
+  license: CC0
+  items:
+    - Pants
+    - Shirt
+Pinned source LFS SHA256:
+7e9581c30b48f1409dfeec4a5ec0736014318fc8825ca6d4728f2b543bb02126  source/char.blend
+7d4cb80660f2ad1a3319fd7a0783f1069e79094fc466cec15e78f5769cf1ee79  source/rigs.blend
+1907805b65695fe95f7abed1a91b9fe3a2349c8d7322025ac80fdb70db7214ba  source/assets/Pants.blend
+006cb549b13336bca06f69f1e07c600e34c205922b57c908137415c56327fd2c  source/assets/Shirt.blend
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/

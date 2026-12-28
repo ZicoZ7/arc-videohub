@@ -44,7 +44,7 @@ Optional; Claude writes it with `hub_project({set:{…}})`. Keys:
 {
   "title": "My film",
   "titleIdeas": ["How I Animated a Library Scene in Code", "From a Script to a PS2-Style Short", "How This Library Scene Came to Life"],
-  "postIdeas": ["Making animation with AI does not have to mean generating one clip at a time. Build the story in code and change the exact shot that needs work. Reply for the workflow.", "The advantage of a reusable animation style guide? You can focus on the story instead of redesigning the cast for every video. Reply for the workflow."],
+  "postIdeas": ["Making animation with AI does not have to mean generating one clip at a time. Build the story in code and change the exact shot that needs work. Reply PS2 for the workflow.", "The advantage of a reusable animation style guide? You can focus on the story instead of redesigning the cast for every video. Reply PS2 for the workflow."],
   "status": "in-progress",
   "render": { "script": "render.js", "workers": 2, "env": { "DUR": "42.5" }, "mux": ["-y", "-i", "{video}", "-i", "audio/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "{out}"] },
   "live": { "page": "index.html", "audio": "audio/mix.wav", "dur": 42.5, "fps": 60 },

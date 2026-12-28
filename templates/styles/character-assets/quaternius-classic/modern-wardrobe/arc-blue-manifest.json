@@ -1,0 +1,13 @@
+{
+  "file": "arc-blue.glb",
+  "sha256": "51f432ebfebc54844caa938744c4d5ceeaee74f5e4fba65031298cda71dd37ba",
+  "bytes": 4584992,
+  "base": "blue.glb",
+  "baseSha256": "8e3e5268d202ef1c2bb28b38e7381f39bb30083cb6a5bf650919a8a965041bcd",
+  "printSource": "templates/styles/character-assets/arc-3d-depth-glasses/tracksuit.glb",
+  "printSourceSha256": "9985614f54089a03261c1a31f8a25daf983ce39ef133da8a672e9af684efc91f",
+  "source": "Existing Classic CC0 native garments and user-supplied Arc brand artwork",
+  "rig": "62 original Classic joints, exact inverse bind matrices; no head or separate actor",
+  "brand": "Original front and back print textures, surface-conforming skinned UV panels; original alpha, navy ink for white fabric",
+  "availability": "Arc 3D only"
+}

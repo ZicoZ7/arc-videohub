@@ -55,7 +55,7 @@ export function drawArcMascot(c,x,y,size,{face='default',move='idle',costume=nul
 }
 
 /** Native stepped pixel bubble; horizontal reveal from Arc toward the text. */
-export function drawArcBubble(c,x,y,w,speech,{t=0,face='default',move='idle',costume=null,gender=null,revealDuration=1}={}){
+export function drawArcBubble(c,x,y,w,speech,{t=0,face='default',move='idle',costume=null,gender=null,revealDuration=1,visibleChars=null,labelColor=Colors.text}={}){
  const mascot=64,bx=x+mascot+9,bw=Math.min(238,w-mascot-9); c.save();c.font='400 18px ArcPixel,monospace';
  const lines=[];let line='';for(const word of String(speech).split(/\s+/)){if(line&&c.measureText(line+' '+word).width>bw-26){lines.push(line);line=word}else line+=(line?' ':'')+word}if(line)lines.push(line);
  if(lines.length>4)throw Error("Arc speech is too long for this surface; split it into meaningful beats."); const bh=Math.max(52,18+lines.length*19),by=y+20;
@@ -63,11 +63,11 @@ export function drawArcBubble(c,x,y,w,speech,{t=0,face='default',move='idle',cos
  // Keep Arc visible; only the bubble and its label open horizontally, from the tail.
  const opening=ease(revealDuration>0?t/revealDuration:1);
  c.save();c.beginPath();c.rect(bx-7,y-3,(bw+7)*opening,bh+26);c.clip();
- text(c,'arc LockIn app',bx,y+7,11,Colors.text,800);
+ text(c,'arc LockIn app',bx,y+7,11,labelColor,800);
  c.fillStyle='#6b768c';c.fillRect(bx+4,by,bw-8,bh);c.fillRect(bx,by+4,bw,bh-8);
  c.fillStyle='#171b24';c.fillRect(bx+6,by+2,bw-12,bh-4);c.fillRect(bx+2,by+6,bw-4,bh-12);
  c.save();c.translate(bx-7,by+14);path(c,'M10 0H4V4H0V10H4V14H10Z','#6b768c');path(c,'M10 2H6V6H2V8H6V12H10Z','#171b24');c.restore();
- let remaining=Math.max(0,Math.floor(((t-revealDuration)*1000-180)/46)+1);
+ let remaining=Number.isFinite(visibleChars)?Math.max(0,Math.floor(visibleChars)):Math.max(0,Math.floor(((t-revealDuration)*1000-180)/46)+1);
  for(let i=0;i<lines.length;i++){text(c,lines[i].slice(0,remaining),bx+13,by+18+i*19,18,Colors.text,400,'ArcPixel,monospace');remaining=Math.max(0,remaining-lines[i].length-1)}
  // Sweep across the bubble's leading edge while the mask is opening.
  if(opening>0&&opening<1){const edge=bx-7+(bw+7)*opening,band=Math.min(20,edge-(bx-7)),g=c.createLinearGradient(edge-band,0,edge,0);g.addColorStop(0,'rgba(185,225,255,0)');g.addColorStop(1,`rgba(185,225,255,${.16*Math.sin(Math.PI*opening)})`);c.fillStyle=g;c.fillRect(edge-band,by+4,band,bh-8);revealLight(c,edge-.7,by+4,edge-.7,by+bh-4,opening,.65,4)}

@@ -283,8 +283,25 @@ outlineMat.onBeforeCompile=s=>{
 };
 const trim=athleteMask(new T.MeshStandardMaterial({color:'#2a2928',roughness:.9,side:T.DoubleSide}));
 const geomCache={};
+const teePalette={slate:'#5382ad',sage:'#75965e'};
+const gymShirtQuery=globalThis.location?new URLSearchParams(globalThis.location.search).get('shirt'):null;
+const teeMaterials=new Map();
+const teeGeometry=new WeakMap();
+function teeColor(shorts){return shorts==='blue'?'sage':'slate';}
+function teeMaterial(name,rib=false){
+ const key=name+(rib?':rib':'');
+ if(!teeMaterials.has(key)){
+  const color=new T.Color(teePalette[name]).multiplyScalar(rib?.80:1);
+  const m=athleteMask(new T.MeshStandardMaterial({color,roughness:.96,metalness:0,side:T.DoubleSide}));
+  m.onBeforeCompile=gymJointVolume;teeMaterials.set(key,m);
+ }
+ return teeMaterials.get(key);
+}
+
 function clipShape(original,bottom,upper,isTop,kind='shell'){
  const pos=original.attributes.position,n=original.attributes.normal,si=original.attributes.skinIndex,sw=original.attributes.skinWeight, f=original.index.array;
+ const tee=kind==='tee';
+ const shirtLine=v=>v.p.y-(1.495+.126*T.MathUtils.smoothstep(Math.abs(v.p.x),.064,.182)-.041*T.MathUtils.smoothstep(v.p.z,.015,.107));
  const op=[],on=[],oi=[],ow=[],uv=[],rp=[],rn=[],ri=[],rw=[],ru=[];
  function vertex(i){return{p:V().fromBufferAttribute(pos,i),n:V().fromBufferAttribute(n,i),w:[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)].map((j,a)=>[j,sw.array[i*4+a]])};}
  function interpolate(a,b,t){const w={};for(const [k,j] of a.w)w[k]=(w[k]||0)+j*(1-t);for(const [k,j] of b.w)w[k]=(w[k]||0)+j*t;const sorted=Object.entries(w).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1]).slice(0,4);while(sorted.length<4)sorted.push([0,0]);return{p:a.p.clone().lerp(b.p,t),n:a.n.clone().lerp(b.n,t).normalize(),w:sorted};}
@@ -299,7 +316,8 @@ function clipShape(original,bottom,upper,isTop,kind='shell'){
    const bottomPin=Math.max(0,1-Math.abs(p.y-bottom)/.018),topPin=Math.max(0,1-Math.abs(p.y-upper)/.036);
    const wrinkle=Math.sin(p.y*77+Math.sin(angle*19)*1.1)*Math.cos(angle*19-p.y*23)*.0019;
    const waistNip=T.MathUtils.smoothstep(p.y,.948,1.029); const outer=isTop?.009:(kind==='band'?.0066:T.MathUtils.lerp(.018-bottomPin*.008+wrinkle,.0031,waistNip));
-   const point=p.clone().addScaledVector(n,inside?(kind==='band'?.002:.009):outer);
+   const offset=tee?(inside?.0035:.0105+wrinkle):inside?(kind==='band'?.002:.009):outer;
+   const point=p.clone().addScaledVector(n,offset);
    if(!isTop&&kind==='shell'){
      const leg=(1-T.MathUtils.smoothstep(p.y,bottom+.017,bottom+.107));
      const ix=1-T.MathUtils.smoothstep(Math.abs(p.x),.094,.157);
@@ -316,14 +334,14 @@ function clipShape(original,bottom,upper,isTop,kind='shell'){
    let a=[vertex(f[k]),vertex(f[k+1]),vertex(f[k+2])];
    if(a.every(x=>x.p.y<bottom)||a.every(x=>x.p.y>upper+.13))continue;
    a=clip(a,v=>v.p.y-(kind==='shell'&&!isTop?.037*(1-T.MathUtils.smoothstep(Math.abs(v.p.x),.023,.112)):0),bottom,1);
-   a=clip(a,v=>isTop?v.p.y-.025*T.MathUtils.smoothstep(Math.abs(v.p.z),.043,.112):v.p.y,upper,-1);
-   if(isTop)a=clip(a,v=>Math.abs(v.p.x)+.010*T.MathUtils.smoothstep(v.p.y,1.338,1.406),.170,-1);
+   a=tee?clip(a,shirtLine,0,-1):clip(a,v=>isTop?v.p.y-.025*T.MathUtils.smoothstep(Math.abs(v.p.z),.043,.112):v.p.y,upper,-1);
+   if(isTop&&!tee)a=clip(a,v=>Math.abs(v.p.x)+.010*T.MathUtils.smoothstep(v.p.y,1.338,1.406),.170,-1);
    if(a.length<3)continue;
    const U=a.map(v=>Math.atan2(v.p.x,v.p.z)*.5/Math.PI+.5);const cross=Math.max(...U)-Math.min(...U)>.5;
    const emit=v=>push(v,false,false,cross&&Math.atan2(v.p.x,v.p.z)<0?1:0);
    for(let j=1;j<a.length-1;j++){emit(a[0]);emit(a[j]);emit(a[j+1]);}
    for(let j=0;j<a.length;j++){
-     const h=a[j],l=a[(j+1)%a.length];if(![bottom,upper].some(y=>Math.abs(h.p.y-y)<.00001&&Math.abs(l.p.y-y)<.00001))continue;
+     const h=a[j],l=a[(j+1)%a.length];if(!(tee?Math.abs(shirtLine(h))<.0015&&Math.abs(shirtLine(l))<.0015||Math.abs(h.p.y-bottom)<.00001&&Math.abs(l.p.y-bottom)<.00001:[bottom,upper].some(y=>Math.abs(h.p.y-y)<.00001&&Math.abs(l.p.y-y)<.00001)))continue;
      push(h,false,true);push(l,false,true);push(l,true,true);push(h,false,true);push(l,true,true);push(h,true,true);
    }
  }
@@ -564,7 +582,7 @@ function sewnTankStraps(source){
  const g=new T.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new T.Float32BufferAttribute(out,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(skinIds,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));g.computeVertexNormals();return g;
 }
 
-export function dressBody(mesh,{gender='male',outfit='black',builtInShoes=true,hair=undefined}={}){
+export function dressBody(mesh,{gender='male',outfit='black',builtInShoes=true,hair=undefined,shirt=undefined}={}){
  mesh.userData.gymAthlete=true;mesh.customDepthMaterial=jointDepth;const s=data[gender]?gender:'male';
  if(!geomCache[s])geomCache[s]={
    shorts:clipShape(tailored[s],s==='female'?.701:.682,1.034,false),band:clipShape(tailored[s],1.006,1.034,false,'band')[0],
@@ -572,7 +590,19 @@ export function dressBody(mesh,{gender='male',outfit='black',builtInShoes=true,h
    straps:s==='female'?sewnTankStraps(base[s]):null
  };
  const [g,r]=geomCache[s].shorts;skinned(mesh,g,fabric(outfit,true));skinned(mesh,r,trim);skinned(mesh,geomCache[s].band,waistband());
- if(geomCache[s].top){const [a,b]=geomCache[s].top;skinned(mesh,a,fabric(outfit,true));skinned(mesh,b,trim);skinned(mesh,geomCache[s].straps,fabric(outfit,true));}
+ if(s==='male'&&(shirt??['1','true','on'].includes(String(gymShirtQuery).toLowerCase()))){
+   const source=mesh.geometry;
+   if(!teeGeometry.has(source))teeGeometry.set(source,clipShape(source,1.022,1.625,true,'tee'));
+   const [fabricEdge,seams]=teeGeometry.get(source),color=teeColor(outfit);
+   let shirtMat=teeMaterial(color);
+   if(mesh.material.userData.gymTeeCue){
+     // Use the already-authored timed muscle mask on the visible cloth instead of hiding it.
+     shirtMat=shirtMat.clone();shirtMat.onBeforeCompile=mesh.material.onBeforeCompile;
+     shirtMat.customProgramCacheKey=()=> 'gym-tee-exercise-zones-1';
+   }
+   const tee=skinned(mesh,fabricEdge,shirtMat);tee.name='gym-male-tee-'+color;tee.customDepthMaterial=jointDepth;
+   const hem=skinned(mesh,seams,teeMaterial(color,true));hem.name='gym-male-tee-seams';hem.customDepthMaterial=jointDepth;
+ }else if(geomCache[s].top){const [a,b]=geomCache[s].top;skinned(mesh,a,fabric(outfit,true));skinned(mesh,b,trim);skinned(mesh,geomCache[s].straps,fabric(outfit,true));}
  if(!mesh.geometry.userData.pressNeckWeld)knitCollar(mesh);neutralHead(mesh.skeleton.bones[1]);attachGymHair(mesh.skeleton.bones[1],s,hair);
  if(builtInShoes)for(const side of [-1,1])footwear(mesh.skeleton.bones[side<0?7:13],0,side);
 }
@@ -672,3 +702,6 @@ function gripCap(b,side){
 export function addClenchedHands(mesh){
  gripCap(mesh.skeleton.bones[4],-1);gripCap(mesh.skeleton.bones[10],1);
 }
+
+
+

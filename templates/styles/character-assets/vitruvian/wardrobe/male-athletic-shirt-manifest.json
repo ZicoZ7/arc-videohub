@@ -1,0 +1,17 @@
+{
+  "id": "male-athletic-shirt",
+  "file": "male-athletic-shirt.glb",
+  "bytes": 2266740,
+  "sha256": "134ee3e47e6a52296f9b37cd21e59db2e719fe48bc8c6f6a9facfe5345bc06a4",
+  "sourceAuthor": "Hope",
+  "sourceLicense": "CC0",
+  "sourceCommit": "c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44",
+  "nativeJointCount": 52,
+  "nativeJointOrderExact": true,
+  "sex": "male",
+  "body": "athletic",
+  "coverage": "male-athletic-shirt-coverage.json",
+  "maskedTriangles": 6528,
+  "fitMetrics": "fit-metrics.json",
+  "maskRequired": true
+}

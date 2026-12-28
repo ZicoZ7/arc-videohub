@@ -1,5 +1,6 @@
 import { initRail, communityLink } from './shell.js';
 import { initStyles } from './studio-styles.js';
+import { initCharacterAssets } from './character-assets.js';
 
 initRail({ studio: true });
 document.getElementById('studio-header-actions').prepend(communityLink());
@@ -47,9 +48,52 @@ const events = new EventSource('/api/events');
 window.addEventListener('pagehide',()=>events.close());
 
 const pages = new Map();
+const nativeCast=element('cast'), castAnchor=document.createComment('native cast home');
+nativeCast.before(castAnchor);
+let assetRosterObserver,assetThumbObserver;
+function updateAssetRoster(){
+  if(location.hash!=='#assets'||nativeCast.parentNode!==element('assets-native')||nativeCast.hidden)return;
+  const style=element('cast-style').value,active=['ps2','3d-film-pro'].includes(style)?'rocket-cast-character':style==='3d-film'?'film-cast-character':'character';
+  const select=element(active),host=element('assets-native-roster');
+  if(!select.dataset.assetsRosterBound){select.dataset.assetsRosterBound='true';select.addEventListener('change',()=>{if(location.hash==='#assets')for(const tile of host.querySelectorAll('button'))tile.setAttribute('aria-pressed',String(tile.dataset.character===select.value));});}
+  assetThumbObserver?.disconnect();
+  assetThumbObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){const t=entry.target;assetThumbObserver.unobserve(t);try{nativeCast.assetThumb?.(t.dataset.character,t,style);}catch{}}},{rootMargin:'120px'});
+  host.replaceChildren();
+  for(const o of select.options){
+    const b=make('button',null,'character-roster-card'),thumb=make('span',null,'character-roster-thumb');
+    b.type='button';b.dataset.character=o.value;b.setAttribute('aria-pressed',String(o.value===select.value));
+    if(active==='character'){thumb.dataset.character=o.value;assetThumbObserver.observe(thumb);}
+    else {const img=make('img');img.loading='lazy';img.alt='';img.src='/style-previews/character-thumbs/'+style+'/'+encodeURIComponent(o.value)+'.jpg';img.onerror=()=>img.remove();thumb.append(img);}
+    b.append(thumb,make('strong',o.label.split(' · ')[0]),make('small',o.label.split(' · ').slice(1).join(' · ')));
+    b.onclick=()=>{select.value=o.value;select.dispatchEvent(new Event('change'));for(const tile of host.querySelectorAll('button'))tile.setAttribute('aria-pressed',String(tile.dataset.character===select.value));nativeCast.scrollIntoView({block:'nearest',behavior:'smooth'});};
+    host.append(b);
+  }
+  element('assets-native-count').textContent=select.options.length+' characters';
+  element('assets-native-gallery').hidden=!select.options.length;
+}
+function restoreCast(hide=true){
+  assetRosterObserver?.disconnect();assetThumbObserver?.disconnect();
+  element('assets-native-gallery').hidden=true;
+  if(nativeCast.parentNode!==castAnchor.parentNode)castAnchor.after(nativeCast);
+  nativeCast.hidden=hide;
+}
+async function mountAssetCast(style){
+  if(location.hash!=='#assets')return;
+  element('assets-native').append(nativeCast);nativeCast.hidden=false;
+  if(!pages.has('cast'))pages.set('cast',initCast());
+  await pages.get('cast');
+  if(location.hash!=='#assets'||nativeCast.parentNode!==element('assets-native'))return;
+  const select=element('cast-style');
+  if([...select.options].some(o=>o.value===style)){select.value=style;select.dispatchEvent(new Event('change'));}
+  assetRosterObserver?.disconnect();assetRosterObserver=new MutationObserver(()=>updateAssetRoster());
+  for(const id of ['character','rocket-cast-character','film-cast-character'])assetRosterObserver.observe(element(id),{childList:true,subtree:true});
+  setTimeout(updateAssetRoster,100);
+}
+let lastPage=null;
 function showPage() {
   const id=location.hash==='#motions'?'styles':location.hash.slice(1);
-  const active=['films','cast','locations','styles'].includes(id)?id:'transcribe';
+  const active=['films','cast','locations','styles','assets'].includes(id)?id:'transcribe';
+  if(active!=='assets')restoreCast(active!=='cast');
   for(const tab of document.querySelectorAll('[data-tab]')){
     const selected=tab.dataset.tab===active;
     if(selected) tab.setAttribute('aria-current','page');
@@ -57,9 +101,12 @@ function showPage() {
     element(tab.dataset.tab).hidden=!selected;
   }
   if(!pages.has(active)){
-    const init={cast:initCast,locations:initLocations,films:initFilms,styles:()=>initStyles(statusPromise)}[active];
+    const init={cast:initCast,locations:initLocations,films:initFilms,styles:()=>initStyles(statusPromise),assets:()=>initCharacterAssets(statusPromise,mountAssetCast,restoreCast)}[active];
     if(init) pages.set(active,init());
+  }else if(active==='assets'&&lastPage!=='assets'){
+    Promise.resolve(pages.get(active)).then(page=>page?.resume());
   }
+  lastPage=active;
 }
 window.addEventListener('hashchange',showPage);
 showPage();
@@ -521,7 +568,7 @@ function initFilmCast(){
     link.download='3d-film-'+character.value+'-'+action.value+'.png';
     link.click();
   };
-  window.addEventListener('hashchange',()=>{if(location.hash!=='#cast') stop();});
+  window.addEventListener('hashchange',()=>{if(!['#cast','#assets'].includes(location.hash)) stop();});
   window.addEventListener('pagehide',stop,{once:true});
   return {show(){
     pending??=mount().catch(error=>{stage.textContent=error.message;pending=null;});
@@ -656,6 +703,15 @@ async function initCast(){
     let phase=0;
     let effectTime=0;
     let outfitPalette=[];
+    nativeCast.assetThumb=(key,target,requestedStyle)=>{
+      if(requestedStyle!==style.value||['3d-film','ps2','3d-film-pro'].includes(requestedStyle))return;
+      const art=localArt()??{characterSvg,animalSvg},person=roster()[key]??animalRoster()[key];
+      if(!person)return;
+      const isAnimal=Object.hasOwn(animalRoster(),key);
+      const opts={pose:'stand',mood:'neutral',style:requestedStyle,showProp:false,stride:0,parts:{outfit:person.outfit??'reference',primary:person.primary,secondary:person.secondary}};
+      if(art.paintCharacter){const c=make('canvas');target.replaceChildren(c);art.paintCharacter(c,key,{...opts,thumbnail:true,yaw:.32});}
+      else target.innerHTML=isAnimal?art.animalSvg(key,opts):art.characterSvg(key,opts);
+    };
     function renderPose(target,value,cycle){
       const {value:key}=id;
       const art=localArt()??{characterSvg,animalSvg};

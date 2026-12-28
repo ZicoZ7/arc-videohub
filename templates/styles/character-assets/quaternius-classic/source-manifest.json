@@ -1,0 +1,662 @@
+{
+  "repository": "agentkaerf/FreeModels",
+  "commit": "db3df04d1e4714298a09510b26fb6de6645138a2",
+  "licensePath": [
+    "Ultimate Modular Men- Feb 2022/License.txt",
+    "Ultimate Modular Women - April 2022/License.txt"
+  ],
+  "licenseBlob": "62341762fbd2f5eca68b8ab98d3ae1c4487087a1",
+  "models": [
+    {
+      "id": "male-hoodie",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Casual_Hoodie.gltf",
+      "sourceGitBlob": "70878aec4464137c6c92ec99a74ef79578d29480",
+      "vertices": 12518,
+      "triangles": 6206,
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "bytes": 886064,
+      "weightMax": 4.470348358154297e-8,
+      "invalidJoint": 0,
+      "invalidWeight": 0,
+      "sha256": "ab576ac4d422c444b7768c154a50b3e94c2c5850a53cfcdd9980714ea5c9cba2",
+      "mouthInputSha256": "ab576ac4d422c444b7768c154a50b3e94c2c5850a53cfcdd9980714ea5c9cba2",
+      "runtimeSha256": "0efe003b81f812245ca23f7a828b8db798bd5b57a3e70e048ccfcaf2169c5c48",
+      "runtimeBytes": 888232,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "id": "male-business",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Suit.gltf",
+      "sourceGitBlob": "87188c67defa72f5d4fd6b16ecf23caca268d24a",
+      "vertices": 15349,
+      "triangles": 7674,
+      "skinJoints": [
+        62
+      ],
+      "meshes": 5,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "bytes": 1041120,
+      "weightMax": 4.470348358154297e-8,
+      "invalidJoint": 0,
+      "invalidWeight": 0,
+      "sha256": "86ec2d7ba7a68e9e8c0ab1398a880b339177d1f0ff63e288a3bd12780bf6c9cc",
+      "runtimeSourceGLBSha256": "86ec2d7ba7a68e9e8c0ab1398a880b339177d1f0ff63e288a3bd12780bf6c9cc",
+      "runtimeSha256": "e2c8ca1cac3bbd56885e957b0f6eb4b52800a3f1d21703c3c5b25b0cf1c9d459",
+      "runtimeBytes": 1043272,
+      "runtimeNote": "Unrequested separate source pistol node removed from scene; tailored character, original hand rig and four animations unchanged. Original source GLB retained in validated staging archive.",
+      "mouthInputSha256": "d9da811fd05237badaf224a68a8cdd2664e908da6e7904f7d2bd5b1190d4686e",
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "id": "male-beach",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Beach.gltf",
+      "sourceGitBlob": "2161dbab5ca3e866a32ec476803c0c0f589c5844",
+      "vertices": 13296,
+      "triangles": 6578,
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "bytes": 930848,
+      "weightMax": 3.725290298461914e-8,
+      "invalidJoint": 0,
+      "invalidWeight": 0,
+      "sha256": "a47fcdb9f0833336bbeaabccde191eb197dc8fc0fb92b6e37569e90161bcf5d0",
+      "mouthInputSha256": "a47fcdb9f0833336bbeaabccde191eb197dc8fc0fb92b6e37569e90161bcf5d0",
+      "runtimeSha256": "8f4b5180204ce99858b4bba054363361c068ddcbb89f5b069fa639b8d1b48b8a",
+      "runtimeBytes": 933016,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "id": "male-adventurer",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Adventurer.gltf",
+      "sourceGitBlob": "a6743e9b397efb7ee3e3175459d503783e39ef4c",
+      "vertices": 20571,
+      "triangles": 10202,
+      "skinJoints": [
+        62
+      ],
+      "meshes": 5,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "bytes": 1306344,
+      "weightMax": 3.958120942115784e-8,
+      "invalidJoint": 0,
+      "invalidWeight": 0,
+      "sha256": "5147a768e3158815a3a08f86149c8a8305d4d46ff0935ebac53e22a30df2badf",
+      "mouthInputSha256": "5147a768e3158815a3a08f86149c8a8305d4d46ff0935ebac53e22a30df2badf",
+      "runtimeSha256": "1479f31f0685090cf5bb9d35ae215085db53723478953a09212ed1ed399af969",
+      "runtimeBytes": 1308524,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "id": "female-casual",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/Casual.gltf",
+      "sourceGitBlob": "0678c376512c8d0ca1e93a4a050172cae20126ff",
+      "vertices": 12968,
+      "triangles": 6424,
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "bytes": 909916,
+      "weightMax": 3.818422555923462e-8,
+      "invalidJoint": 0,
+      "invalidWeight": 0,
+      "sha256": "7a093433bfc5b4b45f79aa5f364b674d3687bcbaa0d19575763d0befa50f3978",
+      "mouthInputSha256": "7a093433bfc5b4b45f79aa5f364b674d3687bcbaa0d19575763d0befa50f3978",
+      "runtimeSha256": "2fe6ce928754acf5413784dbf4eacc244beef8af9b63423ab7ec35678fad5487",
+      "runtimeBytes": 912084,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "id": "female-formal",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/Formal.gltf",
+      "sourceGitBlob": "990016e9a8de964712a4f5f28ff417b0538a248c",
+      "vertices": 12296,
+      "triangles": 6108,
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "bytes": 873088,
+      "weightMax": 3.795139491558075e-8,
+      "invalidJoint": 0,
+      "invalidWeight": 0,
+      "sha256": "749b9d11e00adf374729c96ae6775f0dc8a881c3c41375a7d63722ad508b0d4e",
+      "mouthInputSha256": "749b9d11e00adf374729c96ae6775f0dc8a881c3c41375a7d63722ad508b0d4e",
+      "runtimeSha256": "7b30c8d0c125fe2e6db5d55d59edacf5320c2dc457050d5b2f1b42cfa4c6377c",
+      "runtimeBytes": 875256,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "id": "female-punk",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/Punk.gltf",
+      "sourceGitBlob": "fa8cade54c9567c2a33eb20a9c31857aa5f5e695",
+      "vertices": 11956,
+      "triangles": 5956,
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "bytes": 857156,
+      "weightMax": 3.91155481338501e-8,
+      "invalidJoint": 0,
+      "invalidWeight": 0,
+      "sha256": "9e412205a3e3c963e9860806ef928068a8df985d53cfad178f217b8ef05fe9ce",
+      "mouthInputSha256": "9e412205a3e3c963e9860806ef928068a8df985d53cfad178f217b8ef05fe9ce",
+      "runtimeSha256": "0041bb3da381945e74e5b41aa066e7dea17098aecef2a2ddbb0559cf25a42a65",
+      "runtimeBytes": 859324,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "id": "female-worker",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/Worker.gltf",
+      "sourceGitBlob": "a876c4a0fe68c2ffc706e2cde48b68dc500427ba",
+      "vertices": 12368,
+      "triangles": 6112,
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "bytes": 880104,
+      "weightMax": 3.725290298461914e-8,
+      "invalidJoint": 0,
+      "invalidWeight": 0,
+      "sha256": "cd849c903f7c39d6db87719d4d530c7dbf803cc61edc0f809b9404cbe598b0fe",
+      "mouthInputSha256": "cd849c903f7c39d6db87719d4d530c7dbf803cc61edc0f809b9404cbe598b0fe",
+      "runtimeSha256": "c9363b82eac7653a36c044542a7dc6ea7ba166db821343d44afc8b000d33cece",
+      "runtimeBytes": 882272,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "c40c07aee26776fc46c20c2a5d05460b1fcd4923",
+      "id": "male-casual-2",
+      "displayName": "Casual_2",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Casual_2.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 851348,
+      "sha256": "2d3b2c486f8f6a55525a6ccb1e4d4f76fe72945d0559ed8c470fc16c0e8015ba",
+      "weightMax": 4.470348358154297e-8,
+      "vertices": 11660,
+      "triangles": 5776,
+      "mouthInputSha256": "2d3b2c486f8f6a55525a6ccb1e4d4f76fe72945d0559ed8c470fc16c0e8015ba",
+      "runtimeSha256": "441e77726a0388b70f475b212c87616fc35a8383a264b51188b1c2a188f97bda",
+      "runtimeBytes": 853516,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "b0982928320163d9d67d03d92990c3481769a4ca",
+      "id": "male-farmer",
+      "displayName": "Farmer",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Farmer.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 805160,
+      "sha256": "e5136ae61990653f3b95981e2774b10251e78ceb7412648892813e4133d205b5",
+      "weightMax": 4.470348358154297e-8,
+      "vertices": 11006,
+      "triangles": 5476,
+      "mouthInputSha256": "e5136ae61990653f3b95981e2774b10251e78ceb7412648892813e4133d205b5",
+      "runtimeSha256": "c01568b0b462946a911a34f5e9b3ae6439d7da5a05d7d71c86f8076b16b13db5",
+      "runtimeBytes": 807328,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "76f763cf96daacfa60c6aca6eec7eed37330386a",
+      "id": "male-king",
+      "displayName": "King",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/King.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 1396780,
+      "sha256": "b80910bbd7fd13a0d92fea280440b85bc469e0c86eaa5ae6f5d5f97761a0928b",
+      "weightMax": 4.6566128730773926e-8,
+      "vertices": 21701,
+      "triangles": 11110,
+      "mouthInputSha256": "b80910bbd7fd13a0d92fea280440b85bc469e0c86eaa5ae6f5d5f97761a0928b",
+      "runtimeSha256": "e25a8a0ea88adda606cefeb26d34dd8f583ed991eb263d5674ff6e136a8586fe",
+      "runtimeBytes": 1398952,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "dc0c5fcc03ee97ffb1aaae51e880771040504937",
+      "id": "male-punk",
+      "displayName": "Punk",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Punk.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 808212,
+      "sha256": "90e1f4aec2fff96bb3d53cc32e6454da304fc365ffc4e21c137713b267c4722c",
+      "weightMax": 4.0978193283081055e-8,
+      "vertices": 11040,
+      "triangles": 5500,
+      "mouthInputSha256": "90e1f4aec2fff96bb3d53cc32e6454da304fc365ffc4e21c137713b267c4722c",
+      "runtimeSha256": "5f378314243085866916b09b0734f7ac0c449764c775b52109cec5b9ad1be579",
+      "runtimeBytes": 810384,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "4c0f958599c7fcf3b7fdc6d71d57cb2a10b92722",
+      "id": "male-spacesuit",
+      "displayName": "Spacesuit",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Spacesuit.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 1341244,
+      "sha256": "ed4d2f263dce182f8087351c6bde1c8779d97487582addf6929fd8291f4e29df",
+      "weightMax": 4.0978193283081055e-8,
+      "vertices": 20710,
+      "triangles": 10558,
+      "runtimeSha256": "ed4d2f263dce182f8087351c6bde1c8779d97487582addf6929fd8291f4e29df",
+      "runtimeBytes": 1341244,
+      "mouthGeometry": {
+        "method": "Original fully enclosed helmet; no mouth drawn on visor."
+      }
+    },
+    {
+      "sourceGitBlob": "bdfff6c88841d18dc4e54b7cfacccdfa430bad59",
+      "id": "male-swat",
+      "displayName": "Swat",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Swat.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [
+        "Pistol"
+      ],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 984848,
+      "sha256": "dd58439405bedc39ad1040fb754cbe206387ec7f1621102533172c8122fdf134",
+      "weightMax": 4.470348358154297e-8,
+      "vertices": 14256,
+      "triangles": 7754,
+      "runtimeSha256": "dd58439405bedc39ad1040fb754cbe206387ec7f1621102533172c8122fdf134",
+      "runtimeBytes": 984848,
+      "mouthGeometry": {
+        "method": "Original fully enclosed helmet; no mouth drawn on visor."
+      }
+    },
+    {
+      "sourceGitBlob": "9f91bffab489f315dccc9f5a26f0b270f9c65027",
+      "id": "male-worker",
+      "displayName": "Worker",
+      "source": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Worker.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 780740,
+      "sha256": "0048233e3572eb00ea7f89fe9590a3d03a428950604f8db6c22b17313521f23a",
+      "weightMax": 4.0978193283081055e-8,
+      "vertices": 10534,
+      "triangles": 5240,
+      "mouthInputSha256": "0048233e3572eb00ea7f89fe9590a3d03a428950604f8db6c22b17313521f23a",
+      "runtimeSha256": "acdb3e343a84904ac391c62340100d7779ae4c992bd484e3c352348394b600ab",
+      "runtimeBytes": 782908,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "360f7653a875945f97818aa60416f0ddb7ec2c42",
+      "id": "female-adventurer",
+      "displayName": "Adventurer",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/Adventurer.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 959352,
+      "sha256": "00297594ea5981129895009f239d2cc1d8028c09c1377a007250d1425fac9286",
+      "weightMax": 3.91155481338501e-8,
+      "vertices": 13715,
+      "triangles": 6812,
+      "mouthInputSha256": "00297594ea5981129895009f239d2cc1d8028c09c1377a007250d1425fac9286",
+      "runtimeSha256": "a3d7a892ffdd5a58ac9806c0588cf19a8641b37052a7a27ea8ee9344b63141cd",
+      "runtimeBytes": 961524,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "96d7374e8dc248f59842df3ba632b98c10e40e8f",
+      "id": "female-medieval",
+      "displayName": "Medieval",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/Medieval.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [
+        "Sword"
+      ],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 912440,
+      "sha256": "07c6824e5616e6b35b227ecbf55ec0ee7696ff160d88427b5406fc53b516fcbc",
+      "weightMax": 3.725290298461914e-8,
+      "vertices": 12912,
+      "triangles": 6404,
+      "mouthInputSha256": "07c6824e5616e6b35b227ecbf55ec0ee7696ff160d88427b5406fc53b516fcbc",
+      "runtimeSha256": "fb17d0a31e4f0849d74893b48acdc701a64e46658ae37cb961369d6ab958a515",
+      "runtimeBytes": 914608,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "675b0af44d646047e8c00616642e9b4b8ba59a9b",
+      "id": "female-scifi",
+      "displayName": "SciFi",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/SciFi.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [
+        "Pistol"
+      ],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 979880,
+      "sha256": "495930ae81077842f5335613c9eb4b209e88b130ff2c98d91a21a7cc74cfe2f7",
+      "weightMax": 4.0978193283081055e-8,
+      "vertices": 14126,
+      "triangles": 6998,
+      "mouthInputSha256": "495930ae81077842f5335613c9eb4b209e88b130ff2c98d91a21a7cc74cfe2f7",
+      "runtimeSha256": "f3d6d22cd27f035b5257f1f9206f310dbfabcd70704b89fe89f0ad0740ab79a4",
+      "runtimeBytes": 982048,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "71cd193b7c58b501bf56fb2dd66e88ec001b22da",
+      "id": "female-soldier",
+      "displayName": "Soldier",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/Soldier.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 1071100,
+      "sha256": "2a6b0d63a112ac93aaa03c52526860c3de1616208a9764a27026755979f1d85a",
+      "weightMax": 4.470348358154297e-8,
+      "vertices": 15864,
+      "triangles": 7900,
+      "mouthInputSha256": "2a6b0d63a112ac93aaa03c52526860c3de1616208a9764a27026755979f1d85a",
+      "runtimeSha256": "f94100a0d6350118807eb3a5500ea59a3785bbee1210e5bb38978a515f66b9eb",
+      "runtimeBytes": 1073268,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "90774ed30e0bd4713a0b1c9c49c6653f3c8f312c",
+      "id": "female-suit",
+      "displayName": "Suit",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/Suit.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 917064,
+      "sha256": "d078324fdf55a849670e692abf37c651b7157ac198fba9f3e52bebd5af369802",
+      "weightMax": 3.725290298461914e-8,
+      "vertices": 13084,
+      "triangles": 6482,
+      "mouthInputSha256": "d078324fdf55a849670e692abf37c651b7157ac198fba9f3e52bebd5af369802",
+      "runtimeSha256": "f4d4f57c680e32157c9d45e3f3c81d2a62c793c00e1305c53d6fe7e49db8210d",
+      "runtimeBytes": 919236,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    },
+    {
+      "sourceGitBlob": "095934ebf02dbd82a0b1b73fb9e2b1cc895d8bfd",
+      "id": "female-witch",
+      "displayName": "Witch",
+      "source": "Ultimate Modular Women - April 2022/Individual Characters/glTF/Witch.gltf",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ],
+      "removedProps": [],
+      "skinJoints": [
+        62
+      ],
+      "meshes": 4,
+      "bytes": 963876,
+      "sha256": "9ca5af821ce55eec8557ef82ad43759d87bf01ce7a1d40657fae6f472851c627",
+      "weightMax": 4.0978193283081055e-8,
+      "vertices": 13884,
+      "triangles": 6872,
+      "mouthInputSha256": "9ca5af821ce55eec8557ef82ad43759d87bf01ce7a1d40657fae6f472851c627",
+      "runtimeSha256": "2ef23bf79f9ea88660cc656548e9aba0d506a3ecef1a27a1d12c01f1cc231dbb",
+      "runtimeBytes": 966044,
+      "mouthGeometry": {
+        "vertices": 22,
+        "triangles": 20,
+        "joint": "Head",
+        "method": "Low-poly closed mouth ribbon projected onto original face surface, 100% original Head bone weight. All original source meshes, weights and motions retained."
+      }
+    }
+  ]
+}

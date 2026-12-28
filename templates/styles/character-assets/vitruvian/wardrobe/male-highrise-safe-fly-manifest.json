@@ -1,0 +1,15 @@
+{
+  "file": "male-highrise-shorts-coverage.json",
+  "sha256": "442116fc52650884c482571c2b0e92b1e8240e55edde9249851108b8487c4678",
+  "maskedTriangles": 2500,
+  "outerGLBSHA256": "2a897d1a48939c700bd7b1ba4e87a7e9c3a81f839734dc5dd0d2cb44d32164c2",
+  "compatibleBuilds": [
+    "athletic",
+    "lean",
+    "average"
+  ],
+  "rejectedBuilds": [
+    "fuller"
+  ],
+  "method": "Conservative source-mask extension only in central anterior pelvic fly, >45mm below garment waist, above .825m, abs(x)<.081m, front y<.025m. Every triangle vertex and center requires >=5 of 6 neighboring front ray garment hits with positions within 35mm of actual outer surface across all four body shapes; original masks and topology preserved. Actual reimport squat pinhole removed. Outer garment unchanged. No universal pose guarantee."
+}

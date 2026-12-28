@@ -1,0 +1,17 @@
+{
+  "id": "male-regular-shirt",
+  "file": "male-regular-shirt.glb",
+  "bytes": 2266728,
+  "sha256": "05550cc1b2d4a134d13aac9cdf93511930dcb42a00aeb8d30039584f370086d5",
+  "sourceAuthor": "Hope",
+  "sourceLicense": "CC0",
+  "sourceCommit": "c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44",
+  "nativeJointCount": 52,
+  "nativeJointOrderExact": true,
+  "sex": "male",
+  "body": "athletic",
+  "coverage": "male-regular-shirt-coverage.json",
+  "maskedTriangles": 6428,
+  "fitMetrics": "fit-metrics.json",
+  "maskRequired": true
+}

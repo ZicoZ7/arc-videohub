@@ -10,6 +10,7 @@ import { readMeta } from './legacy.js';
 import { vhDir } from './notes.js';
 import { recipe } from './jobs.js';
 import { sourceRevision, invalidateSource, watchSource } from './source-revision.js';
+import { sourceArchived } from './retention.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -57,7 +58,7 @@ export const codeRevision = (p, opts) => sourceRevision(p, opts).revision;   // 
 // can this project play live? A cheap check for the cards, cached until its code changes
 const capCache = new Map();
 export function liveCapable(p) {
-  if (p.group || p.rootType === 'media') return false;
+  if (p.group || p.rootType === 'media' || sourceArchived(p.path)) return false;
   const stamp = codeRevision(p), c = capCache.get(p.id);
   if (c && c.stamp === stamp) return c.ok;
   let ok = false;

@@ -1,0 +1,37 @@
+{
+  "sha256": "b041f9bdd03273cb88197fcf5f8d9e497791318a405bba33e54e5b3d3447c005",
+  "bytes": 15552716,
+  "jointCount": 52,
+  "skinCount": 1,
+  "nodes": [
+    "Arc modeled hexagonal head",
+    "Arc neck",
+    "Arc Vitruvian native realistic body",
+    "Arc_native_default_face",
+    "Arc_sport_glasses_highlights_stroke_10",
+    "Arc_sport_glasses_highlights_stroke_11",
+    "Arc_sport_glasses_highlights_stroke_12",
+    "Arc_sport_glasses_highlights_stroke_13",
+    "Arc_sport_glasses_highlights_stroke_9",
+    "Arc_sport_glasses_hinges_fill_4",
+    "Arc_sport_glasses_hinges_stroke_5",
+    "Arc_sport_glasses_hinges_stroke_6",
+    "Arc_sport_glasses_temples_fill_1",
+    "Arc_sport_glasses_temples_stroke_2",
+    "Arc_sport_glasses_temples_stroke_3",
+    "Arc_sport_glasses_visor_fill_7",
+    "Arc_sport_glasses_visor_stroke_8",
+    "Source-fitted athletic shorts",
+    "Source-fitted technical tee",
+    "True ink contour hull"
+  ],
+  "nativeHead": true,
+  "exactNativeFace": true,
+  "glassesPrefix": "Arc_sport_glasses_",
+  "glassesDefault": "off",
+  "garments": [
+    "technical tee",
+    "tailored shorts"
+  ],
+  "source": "CC0 CharMorph-Vitruvian pinned c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44"
+}

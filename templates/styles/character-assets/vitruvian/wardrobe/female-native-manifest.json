@@ -1,0 +1,28 @@
+{
+  "pants": {
+    "file": "female-native-pants.glb",
+    "bytes": 2218276,
+    "sha256": "e9865e3604f5f7a065f910f7dcb9b0d4d9f5774665d1ebe48ce7bda0416c7db3",
+    "nativeJointCount": 52,
+    "coverage": "female-native-pants-coverage.json",
+    "maskedTriangles": 5037,
+    "body": "athletic",
+    "sex": "female",
+    "sourceLicense": "CC0",
+    "sourceAuthor": "Hope",
+    "sourceCommit": "c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44"
+  },
+  "shirt": {
+    "file": "female-native-shirt.glb",
+    "bytes": 2266520,
+    "sha256": "7222b89efec2d95ab78668e5a059a25ffead9e0f3b206d23c530f8ed18a43cf8",
+    "nativeJointCount": 52,
+    "coverage": "female-native-shirt-coverage.json",
+    "maskedTriangles": 6816,
+    "body": "athletic",
+    "sex": "female",
+    "sourceLicense": "CC0",
+    "sourceAuthor": "Hope",
+    "sourceCommit": "c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44"
+  }
+}

@@ -1,3 +1,5 @@
+import {gymPageStage} from './stage-palette.mjs';
+const stageColor=gymPageStage();
 import {paperCue,paperCard,paperEnter,paperLeader,paperPane,paperTicks} from './paper-motion.mjs';
 import {drawGym} from './gym-edges.mjs';
 
@@ -6,7 +8,7 @@ import {bodyMaterial} from './athlete.mjs';
 import {makeAthlete,setAthletePose,bindBones} from './rig.mjs';
 import {gymEquipment} from './equipment.mjs';
 const W=720,H=1280,v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
-const S=new T.Scene();S.background=new T.Color('#eee1c6');
+const S=new T.Scene();S.background=new T.Color(stageColor);
 S.add(new T.HemisphereLight('#fffdf8','#77716b',1.26));
 const key=new T.DirectionalLight('#fff9ef',2.22); key.position.set(-3,5,4);key.castShadow=true;
 Object.assign(key.shadow.camera,{left:-3,right:3,top:4,bottom:-3,near:.1,far:15});

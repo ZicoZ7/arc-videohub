@@ -122,3 +122,5 @@ export function createAnatomyScene(canvas,settings={}) {
  }
  return {ready,drawFrame,dispose(){dead=true;asset?.dispose();engine?.dispose()},get asset(){return asset},get error(){return error}}
 }
+
+

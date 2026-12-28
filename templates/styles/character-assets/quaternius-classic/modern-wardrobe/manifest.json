@@ -1,0 +1,145 @@
+{
+  "source": "Quaternius CC0 modular men, inherited exact source bones, user reference-inspired garment adaptations",
+  "sourceSHA": {
+    "hoodie": "0efe003b81f812245ca23f7a828b8db798bd5b57a3e70e048ccfcaf2169c5c48",
+    "casual-2": "441e77726a0388b70f475b212c87616fc35a8383a264b51188b1c2a188f97bda",
+    "beach": "8f4b5180204ce99858b4bba054363361c068ddcbb89f5b069fa639b8d1b48b8a",
+    "business": "e2c8ca1cac3bbd56885e957b0f6eb4b52800a3f1d21703c3c5b25b0cf1c9d459"
+  },
+  "outfits": [
+    {
+      "id": "purple",
+      "bytes": 3609716,
+      "sha256": "e814c2a6ddcfbae08cbad39a878733f4d798e52811a5afaf24096e680d36889e",
+      "triangles": 19290,
+      "parts": {
+        "top": {
+          "vertices": 25850,
+          "triangles": 8662
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 24874,
+          "triangles": 8326
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact male Classic 62-joint identical bind matrix",
+      "headIncluded": false
+    },
+    {
+      "id": "navy",
+      "bytes": 3920252,
+      "sha256": "98eefa0af905d7e19f66c656f52499b33134b7b3dbdca687b973d00da6f985a1",
+      "triangles": 20998,
+      "parts": {
+        "top": {
+          "vertices": 29008,
+          "triangles": 9794
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 26550,
+          "triangles": 8902
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact male Classic 62-joint identical bind matrix",
+      "headIncluded": false
+    },
+    {
+      "id": "blue",
+      "bytes": 3740544,
+      "sha256": "8e3e5268d202ef1c2bb28b38e7381f39bb30083cb6a5bf650919a8a965041bcd",
+      "triangles": 20062,
+      "parts": {
+        "top": {
+          "vertices": 25786,
+          "triangles": 8720
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 26964,
+          "triangles": 9040
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact male Classic 62-joint identical bind matrix",
+      "headIncluded": false
+    },
+    {
+      "id": "burgundy",
+      "bytes": 4345808,
+      "sha256": "ee64827b038465fe7c0b2f442d217ea6c3d1a48b47b734ef946dbce9dc4ec45a",
+      "triangles": 23170,
+      "parts": {
+        "top": {
+          "vertices": 30604,
+          "triangles": 10296
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 31612,
+          "triangles": 10572
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact male Classic 62-joint identical bind matrix",
+      "headIncluded": false
+    },
+    {
+      "id": "gym",
+      "bytes": 656604,
+      "sha256": "878f778febf188b6d97b3810483521ec055c8739fef8020fe86563a0fb343f79",
+      "triangles": 4120,
+      "parts": {
+        "top": {
+          "vertices": 966,
+          "triangles": 322
+        },
+        "skin": {
+          "vertices": 4940,
+          "triangles": 2456
+        },
+        "pants": {
+          "vertices": 1662,
+          "triangles": 554
+        },
+        "legskin": {
+          "vertices": 552,
+          "triangles": 276
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact male Classic 62-joint identical bind matrix",
+      "headIncluded": false
+    }
+  ]
+}

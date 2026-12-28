@@ -4,7 +4,7 @@ Use Studio → Styles → Gym Explainer, or open the [standalone WebGL gallery i
 
 ## Look and movement
 
-Use a 720 × 1280 portrait canvas at 30 fps: warm cream stage, matte grayscale athletic figures, near-black weights, graphite and gray supports. Black wardrobe is the default; blue, orange, red and dark green are available, with pink also available for women. Keep the exercise anatomy, approved clothing shape, moving equipment and contact points readable. Use the optional Bald / Hair selector for a short crop or bun. No logos, wordmarks, promotional CTA, decorative chapter overlays, or baked-in subtitle strips.
+Use a 720 × 1280 portrait canvas at 30 fps: milky-white (#E4E5E5) stage (cream optional), matte grayscale athletic figures, near-black weights, graphite and gray supports. Black wardrobe is the default; blue, orange, red and dark green are available, with pink also available for women. Keep the exercise anatomy, approved clothing shape, moving equipment and contact points readable. Use the optional Bald / Hair selector for a short crop or bun. No logos, wordmarks, promotional CTA, decorative chapter overlays, or baked-in subtitle strips.
 
 Use a stable view through the rep. A closer angle should explain the contact point or the mechanical path, not just vary the shot. Keep grip, soles, bench and pad contact coherent while the load moves. Check the bottom, middle and top of the rep; compare both ends before approving a live preview. Don't infer equipment or performance facts from an illustrative animation.
 
@@ -23,3 +23,6 @@ Check the exact gallery or VideoHub live preview before rendering. Spot-check th
 ## 3D Pro and 3D Basic
 Keep the existing articulated Basic exercise demos. The optional/default 3D Pro library contains both male and female anatomical rigs, with dedicated exercise studies, actual named muscle meshes, gray-neutral bodies and a red-range activation palette. Highlight only the relevant muscle geometry, not floating circles. Selective highlights, equipment, motion, and camera should serve the actual exercise. Do not present a demonstration as measured activation or diagnosis.
 Read [3D Pro library and license](../templates/styles/gym-explainer/pro/README.md) for setup, animation, credits and upstream pin. Use optional [Anatomy Assets](ANATOMY_ASSETS.md) for static anatomy inserts when helpful.
+
+## Default stage palette
+Both 3D Basic and 3D Pro default to milky white (#E4E5E5), sampled from the approved Bodyweight Day stage. Cream remains an explicit alternate; blueprints are independent. Existing films and warm Paper Systems cards are unchanged.

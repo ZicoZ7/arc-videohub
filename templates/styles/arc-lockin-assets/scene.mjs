@@ -1,3 +1,4 @@
+import {showcaseStudies,createShowcaseScene} from './showcase.mjs';
 import {prepareArcAssets,createArcSurface,drawFloatingArc,drawArcMascot,drawArcBubble,loadNativeChart,interpolateArcData} from './assets.mjs';
 import {ARC_FACES,ARC_CLIPS,ARC_COSTUME_LAYERS} from './app-art.mjs';
 import {chartCatalog} from './chart-catalog.mjs';
@@ -7,6 +8,7 @@ import {homeFocusStudies,createHomeFocusScene} from './home-focus-studies.mjs';
 const fps=30,duration=5.6;
 const humanize=s=>s.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
 export const arcGroups=[
+ {label:'Topic-based page showcases',options:Object.values(showcaseStudies).map(s=>[s.study,s.label])},
  {label:'Spatial examples',options:[['overview','Health overview'],['energy','Today Energy'],['coach','Arc speaks'],['stack','Layered spatial UI']]},
  {label:'GPS and route sharing',options:Object.values(gpsStudies).map(s=>[s.study,s.label])},
  {label:'Home, Stamps and LockIn Time',options:Object.values(homeFocusStudies).map(s=>[s.study,s.label])},
@@ -18,7 +20,7 @@ export const arcGroups=[
  {label:'Arc expressions',options:Object.keys(ARC_FACES).map(s=>['face:'+s,humanize(s)])},
  {label:'Arc movements',options:Object.keys(ARC_CLIPS).map(s=>['move:'+s,humanize(s)])},
 ];
-export const arcStudies={...Object.fromEntries(arcGroups.flatMap(g=>g.options).map(([study,label])=>[study,{study,label,fps,duration:study==='stack'?8:duration,durationInFrames:Math.round(fps*(study==='stack'?8:duration))}])),...gpsStudies,...homeFocusStudies,...arenaStudies};
+export const arcStudies={...Object.fromEntries(arcGroups.flatMap(g=>g.options).map(([study,label])=>[study,{study,label,fps,duration:study==='stack'?8:duration,durationInFrames:Math.round(fps*(study==='stack'?8:duration))}])),...gpsStudies,...homeFocusStudies,...arenaStudies,...showcaseStudies};
 const E=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
 function polygon(c,pts,fill){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill()}
 function rect(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}}
@@ -51,6 +53,7 @@ function mascotScene(canvas,settings){const c=canvas.getContext('2d'),[mode,key]
 }
 export function createArcAssetsScene(canvas,settings){
  const study=settings.study;
+ if(showcaseStudies[study])return createShowcaseScene(canvas,settings);
  if(gpsStudies[study])return createGpsScene(canvas,settings);
  if(homeFocusStudies[study])return createHomeFocusScene(canvas,settings);
  if(arenaStudies[study])return createArenaScene(canvas,settings);

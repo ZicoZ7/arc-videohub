@@ -1,0 +1,68 @@
+{
+  "waist": {
+    "height_m": 1.075,
+    "body": {
+      "width_mm": 286.08001708984375,
+      "depth_mm": 201.22000122070312,
+      "convex_perimeter_mm": 772.7879236988038,
+      "front_y_mm": -89.45000457763672,
+      "rear_y_mm": 111.7699966430664
+    },
+    "garment": {
+      "width_mm": 322.54998779296875,
+      "depth_mm": 234.21002197265625,
+      "convex_perimeter_mm": 904.6894856290968,
+      "front_y_mm": -102.4800033569336,
+      "rear_y_mm": 131.73001098632812
+    },
+    "ease": {
+      "width_mm": 36.47,
+      "depth_mm": 32.99,
+      "convex_perimeter_mm": 131.9
+    }
+  },
+  "chest": {
+    "height_m": 1.285,
+    "body": {
+      "width_mm": 348.6000061035156,
+      "depth_mm": 247.77999877929688,
+      "convex_perimeter_mm": 961.654436974848,
+      "front_y_mm": -73.06999969482422,
+      "rear_y_mm": 174.7100067138672
+    },
+    "garment": {
+      "width_mm": 383.1600036621094,
+      "depth_mm": 278.6299743652344,
+      "convex_perimeter_mm": 1076.5130464608092,
+      "front_y_mm": -89.16000366210938,
+      "rear_y_mm": 189.46998596191406
+    },
+    "ease": {
+      "width_mm": 34.56,
+      "depth_mm": 30.85,
+      "convex_perimeter_mm": 114.86
+    }
+  },
+  "upper_chest": {
+    "height_m": 1.355,
+    "body": {
+      "width_mm": 377.22998046875,
+      "depth_mm": 257.0899963378906,
+      "convex_perimeter_mm": 1078.8237767798803,
+      "front_y_mm": -73.1199951171875,
+      "rear_y_mm": 183.97000122070312
+    },
+    "garment": {
+      "width_mm": 403.3500061035156,
+      "depth_mm": 288.8800048828125,
+      "convex_perimeter_mm": 1168.7534575842656,
+      "front_y_mm": -89.95000457763672,
+      "rear_y_mm": 198.92999267578125
+    },
+    "ease": {
+      "width_mm": 26.12,
+      "depth_mm": 31.79,
+      "convex_perimeter_mm": 89.93
+    }
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "base_body.glb",
+    "bytes": 7234380,
+    "sha256": "78EA83DAD424174BFF8EA9FC58E860CDC386E97E7B3E92ADCF603794F4E1E7C2",
+    "gitBlob": "72766283772f82f32307df4feeffc0f0a22cfd1b"
+  },
+  {
+    "file": "clothing.json",
+    "bytes": 14076,
+    "sha256": "DDE281C9522FF0F3262ABEE58515CA67230B5C354BAA988698B15879F113EDBC",
+    "gitBlob": "4455f6614e9266d21476f70b62d4b7ffe86806d0"
+  },
+  {
+    "file": "clothing_hoodie.glb",
+    "bytes": 684848,
+    "sha256": "264AD136179AC35326A273116652CF44BADC189F6C78F09D188ECDA19B3FD969",
+    "gitBlob": "85999d3584078c11e9e4637ea53d88b150a775c3"
+  },
+  {
+    "file": "clothing_jacket.glb",
+    "bytes": 857976,
+    "sha256": "22C489ABB90FA3AF3381948A91016AE2FA5DC5AB1C1152721527AC74C70E9DBD",
+    "gitBlob": "6f1d075b1c041a67e15af98395769e0c5fa915b9"
+  },
+  {
+    "file": "clothing_jeans.glb",
+    "bytes": 428704,
+    "sha256": "DAC0E90ABA219415E895EED0E471C0A9AAB6B53F8870BE1F8DFD41CD89C25D11",
+    "gitBlob": "10b38785efef7196bc9903c9d8cdf236d28dc584"
+  },
+  {
+    "file": "clothing_shirt.glb",
+    "bytes": 605956,
+    "sha256": "C3467876F712E63A901FA664B1D54EB0127C56D20888DBBB0A606973FD26E9CC",
+    "gitBlob": "c46eb5a6afadedba00eae10a77aebcd6ad326233"
+  },
+  {
+    "file": "clothing_trenchcoat.glb",
+    "bytes": 1006900,
+    "sha256": "2B71D201CE2C7A42D0BA9C4FE600196279526007EE27D7440A6E8D3037EB0F3E",
+    "gitBlob": "ea73729ee8d6215147231d900a2224399e6ca5fc"
+  },
+  {
+    "file": "LICENSE-NOTES.md",
+    "bytes": 18771,
+    "sha256": "18AF8D071BCB1CAB2260263991AD49C314DC616FACF7F33B0AB19BEE78D4EC13",
+    "gitBlob": "4dad3599865b2faf00a22ff152e05395df76a7da"
+  }
+]

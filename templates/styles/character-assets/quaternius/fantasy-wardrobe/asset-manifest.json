@@ -1,0 +1,82 @@
+[
+  {
+    "id": "male-peasant",
+    "name": "Fantasy Peasant",
+    "sex": "male",
+    "sourcePath": "Modular Character Outfits - Fantasy[Standard]/Legacy/Exports/glTF (Godot-Unreal)/Outfits/Male_Peasant.gltf",
+    "sourceArchiveHash": "d7d1196601ddeadedfb7288f8e5624c35ad1a7287fc68de97c223b6e8ce2b926",
+    "sha256": "71dbe3578d106f5bd8c96b8d0489cd77c3d585b69b41110f353578532b0022cd",
+    "bytes": 11159204,
+    "jointCount": 65,
+    "meshNodes": [
+      "Male_Peasant_Arms",
+      "Male_Peasant_Body",
+      "Male_Peasant_Feet",
+      "Male_Peasant_Legs"
+    ],
+    "excludedHood": false,
+    "colors": 3
+  },
+  {
+    "id": "male-ranger",
+    "name": "Fantasy Ranger",
+    "sex": "male",
+    "sourcePath": "Modular Character Outfits - Fantasy[Standard]/Legacy/Exports/glTF (Godot-Unreal)/Outfits/Male_Ranger.gltf",
+    "sourceArchiveHash": "d7d1196601ddeadedfb7288f8e5624c35ad1a7287fc68de97c223b6e8ce2b926",
+    "sha256": "40af1913d55eefb840ab590b6972ff58f5dfd4bd9e96e20e2bb6956d6a8a445c",
+    "bytes": 13171680,
+    "jointCount": 65,
+    "meshNodes": [
+      "Male_Ranger_Acc_Pauldron",
+      "Male_Ranger_Arms",
+      "Male_Ranger_Arms_Bracer",
+      "Male_Ranger_Body",
+      "Male_Ranger_Body_Belt_1",
+      "Male_Ranger_Body_Belt_2",
+      "Male_Ranger_Feet_Boots",
+      "Male_Ranger_Legs"
+    ],
+    "excludedHood": true,
+    "colors": 3
+  },
+  {
+    "id": "female-peasant",
+    "name": "Fantasy Peasant",
+    "sex": "female",
+    "sourcePath": "Modular Character Outfits - Fantasy[Standard]/Legacy/Exports/glTF (Godot-Unreal)/Outfits/Female_Peasant.gltf",
+    "sourceArchiveHash": "d7d1196601ddeadedfb7288f8e5624c35ad1a7287fc68de97c223b6e8ce2b926",
+    "sha256": "4503f179e457c672b8542b9988c2ebdc16abbd937bfe55329e5f533f143686a6",
+    "bytes": 6029044,
+    "jointCount": 65,
+    "meshNodes": [
+      "Female_Peasant_Arms",
+      "Female_Peasant_Body",
+      "Female_Peasant_Feet",
+      "Female_Peasant_Legs"
+    ],
+    "excludedHood": false,
+    "colors": 3
+  },
+  {
+    "id": "female-ranger",
+    "name": "Fantasy Ranger",
+    "sex": "female",
+    "sourcePath": "Modular Character Outfits - Fantasy[Standard]/Legacy/Exports/glTF (Godot-Unreal)/Outfits/Female_Ranger.gltf",
+    "sourceArchiveHash": "d7d1196601ddeadedfb7288f8e5624c35ad1a7287fc68de97c223b6e8ce2b926",
+    "sha256": "f02a1b5ebb714d880c8d7fb0ae511c38e2bba51609bad0ae99997ad54465a1d6",
+    "bytes": 13314720,
+    "jointCount": 65,
+    "meshNodes": [
+      "Female_Ranger_Acc_Pauldrons",
+      "Female_Ranger_Arms",
+      "Female_Ranger_Arms_Bracer",
+      "Female_Ranger_Body",
+      "Female_Ranger_Body_Belt_1",
+      "Female_Ranger_Body_Belt_2",
+      "Female_Ranger_Feet",
+      "Female_Ranger_Legs"
+    ],
+    "excludedHood": true,
+    "colors": 3
+  }
+]

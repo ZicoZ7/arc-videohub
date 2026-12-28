@@ -1,0 +1,98 @@
+{
+  "id": "styles",
+  "title": "CREATE IN OTHER ART STYLES",
+  "items": [
+    {
+      "label": "PS2",
+      "file": "style-1.jpg",
+      "sourceType": "existing VideoHub style example",
+      "sourceFile": "Videohub-main/ui/style-previews/ps2.jpg",
+      "sourceSHA256": "44121d49416a2340dd3c30d4be653551ba0fbe2b6e470f8fc5c29ee4db00b86a",
+      "pixelCrop": [
+        77,
+        11,
+        413,
+        270
+      ]
+    },
+    {
+      "label": "Vox",
+      "file": "style-2.jpg",
+      "sourceType": "existing VideoHub style example",
+      "sourceFile": "Videohub-main/ui/style-previews/vox.jpg",
+      "sourceSHA256": "e43c14cdfe89163a59897b0729961748316812f73c2d7f8a292fbe89efba9514",
+      "pixelCrop": [
+        450,
+        44,
+        675,
+        348
+      ]
+    },
+    {
+      "label": "Explainer Pro",
+      "file": "style-3.jpg",
+      "sourceType": "existing VideoHub style example",
+      "sourceFile": "Videohub-main/ui/style-previews/explainer-pro.jpg",
+      "sourceSHA256": "dfd938d253bd3e61f821ae0053d271086f4052a7cc03ce303f4c0d2d3a9ffac0"
+    },
+    {
+      "label": "Diagram Motion",
+      "file": "style-4.jpg",
+      "sourceType": "existing VideoHub style example",
+      "sourceFile": "Videohub-main/ui/style-previews/diagram-motion.jpg",
+      "sourceSHA256": "f03e0f584823612ecb9997c68cf8462e73355b845613b5fff47df87420547432",
+      "pixelCrop": [
+        289,
+        87,
+        575,
+        350
+      ]
+    },
+    {
+      "label": "Quaternius Classic",
+      "file": "style-5.jpg",
+      "sourceType": "existing VideoHub style example",
+      "sourceFile": "Videohub-main/ui/style-previews/character-thumbs/families/quaternius-classic.jpg",
+      "sourceSHA256": "41a72e63f5115d8cf21d30b51213c99efd2a4ea903ebcf4652f02a709c222f67",
+      "pixelCrop": [
+        7,
+        24,
+        367,
+        306
+      ]
+    },
+    {
+      "label": "Gym Explainer",
+      "file": "style-6.jpg",
+      "sourceType": "existing VideoHub style example",
+      "sourceFile": "Videohub-main/ui/style-previews/gym-explainer.jpg",
+      "sourceSHA256": "6dc0cd522bed9663877cec6d6c3f2fb858869c3adcb25839c7f5d929819b597e"
+    },
+    {
+      "label": "Paper Systems",
+      "file": "style-7.jpg",
+      "sourceType": "existing VideoHub style example",
+      "sourceFile": "Videohub-main/ui/style-previews/paper-systems.jpg",
+      "sourceSHA256": "c7c6e3e05a9d1b355308e0dfd6c35dedf191003374f618e54490378b44a525b3",
+      "pixelCrop": [
+        74,
+        32,
+        320,
+        317
+      ]
+    },
+    {
+      "label": "Basic",
+      "file": "style-8.jpg",
+      "sourceType": "existing VideoHub style example",
+      "sourceFile": "Videohub-main/ui/style-previews/basic.jpg",
+      "sourceSHA256": "b3d3d3f3d036af4a896cdf6aa531cd5cb6e68a6cb22541f269f583ff8df5d860",
+      "pixelCrop": [
+        115,
+        43,
+        474,
+        299
+      ]
+    }
+  ]
+}

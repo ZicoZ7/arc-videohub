@@ -39,3 +39,22 @@ export function paperTicks(g,x,y,count,age,{ink='#b74d2f',span=114,step=.052}={}
   g.fillStyle=ink;g.fillRect(px,py,s,s);g.restore();
  }
 }
+
+/** Warm Paper Systems plate for full-screen graphic beats, independent from the 3D stage. */
+export function paperStock(g,w,h,grain){
+ const base=g.createLinearGradient(0,0,w,h);base.addColorStop(0,'#f5e6bf');base.addColorStop(.63,'#eadbbc');base.addColorStop(1,'#d4bd91');
+ g.fillStyle=base;g.fillRect(0,0,w,h);
+ if(grain){g.fillStyle=grain;g.fillRect(0,0,w,h);}
+}
+/** An explicitly requested end CTA uses the same card language as the rest of the film. */
+export function paperBanner(g,image,width,height,age,{url='',ink='#26323b'}={}){
+ const x=34,y=254,w=width-68,inset=14,artW=w-inset*2;
+ const artH=artW*image.naturalHeight/image.naturalWidth,h=artH+inset*2+(url?62:0);
+ if(y+h+18>=height*.69)throw Error('Paper banner overlaps the caption lane');
+ const u=paperCue(age,0,7/30);
+ return paperEnter(g,u,()=>{
+  paperCard(g,x,y,w,h,{fill:'#f2e9d0',edge:'#9d805b',stitch:'#9e8462',r:12,unit:1.6});
+  g.drawImage(image,x+inset,y+inset,artW,artH);
+  if(url){g.font='800 35px Arial';g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.fillText(url,width/2,y+h-39,w-40);}
+ },{x:0,y:14});
+}

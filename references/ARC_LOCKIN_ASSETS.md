@@ -71,3 +71,9 @@ For any native chart, chart-models.json contains editable structural input examp
 5. Copy assets.mjs, app-art.mjs, VT323-Regular.ttf and the font license together. For generated native chart textures include only the assets actually used by that film.
 
 All animation is driven by film time. No live account health reads, no wall-clock animation, no changes to the underlying film style. Verify each film in VideoHub before rendering.
+
+## Optional reusable presenter
+See [the presenter guide](EXPLAINER_PRESENTER.md) for story-timed native 2D or Arc Classic 3D overlays, lip movement, expressions, gestures and scene-safe framing.
+
+## Page-first showcases and opt-in outro
+Use `templates/styles/arc-lockin-assets/showcase-plan.mjs`: health, nutrition, sleep, energy and stress use Home; focus uses LockIn Time; fitness uses Arena/workouts/heatmaps/skills; running or cycling uses matching GPS and route pages. The fixed [Anyways Arc promo](../templates/styles/arc-lockin-assets/promo/README.md) compositor requires a user-provided recording locally; no original voice recording is distributed.

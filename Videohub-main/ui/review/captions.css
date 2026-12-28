@@ -19,3 +19,36 @@
 .vh-caption-frame.landscape .vh-film-caption { font-size: 3.4cqw; -webkit-text-stroke-width: .56cqw; bottom: 12%; }
 
 .vh-film-caption[hidden] { display: none; }
+
+
+/* Explainer Pro: optical editorial captions with a precise blue selection,
+   no karaoke fill and no obstruction of the lower presenter. */
+.vh-film-caption.editorial-top,.vh-caption-frame.landscape .vh-film-caption.editorial-top {
+ top:16.45%; bottom:auto; left:4%; right:4%; color:#77736f;
+ font:400 4.7cqw/1.19 Arial,sans-serif; letter-spacing:0;
+ -webkit-text-stroke:0; text-shadow:0 .12cqw .30cqw #080808;
+ text-wrap:balance; overflow-wrap:normal;
+}
+.vh-caption-frame.landscape .vh-film-caption.editorial-top {font-size:2.7cqw;}
+.vh-film-caption.editorial-top .key-word {color:#f3f5f7; font-weight:700;}
+.vh-film-caption.editorial-top .context-word {color:#77736f; font-weight:400;}
+.vh-film-caption.editorial-top .spoken {
+ position:relative; display:inline-block; white-space:nowrap;
+ color:#f3f5f7; background:#87ceeb38; outline:.18cqw solid #6caee8;
+ outline-offset:.44cqw; border-radius:0;
+}
+.vh-film-caption.editorial-top .spoken::before,.vh-film-caption.editorial-top .spoken::after {
+ content:''; position:absolute; width:.88cqw;height:.88cqw;
+ background:#6caee8;border:.14cqw solid #eaf3ff;border-radius:50%;box-sizing:content-box;
+}
+.vh-film-caption.editorial-top .spoken::before {top:-.97cqw;left:-.97cqw;}
+.vh-film-caption.editorial-top .spoken::after {bottom:-.97cqw;right:-.97cqw;}
+
+/* Explicitly opted-in story-film subtitles. Comfortable small text, no heavy stroke or floating UI. */
+.vh-film-caption.cinematic-dialogue,.vh-caption-frame.landscape .vh-film-caption.cinematic-dialogue {
+ bottom:8.4%;left:9%;right:9%;color:#f4f3ee;text-align:center;
+ font:600 3.85cqw/1.22 Arial,sans-serif;letter-spacing:.005em;
+ -webkit-text-stroke:.19cqw rgba(0,0,0,.9);paint-order:stroke fill;
+ text-shadow:0 .18cqw .46cqw #000;text-wrap:balance;overflow-wrap:normal;
+}
+.vh-caption-frame.landscape .vh-film-caption.cinematic-dialogue {font-size:2.25cqw;bottom:8.4%;-webkit-text-stroke-width:.10cqw;}

@@ -1,0 +1,98 @@
+{
+  "id": "anyways-arc-promo",
+  "sourceFile": "anyways-arc-promo.wav",
+  "sourceFilename": "anyways arc promo.wav",
+  "sha256": "6777fa1fee44cc5db252a008c2778558ddaf788a82cbfa3bbd6224f202fe0f65",
+  "bytes": 291404,
+  "duration": 6.07,
+  "sampleRate": 24000,
+  "channels": 1,
+  "ctaStart": 3.36,
+  "speech": "Hmm. Anyways, if you want to stay healthy and lock in,",
+  "cta": "Download the app at arclockin.com.",
+  "words": [
+    [
+      0.13,
+      0.44,
+      "Hmm."
+    ],
+    [
+      1,
+      1.29,
+      "Anyways,"
+    ],
+    [
+      1.38,
+      1.42,
+      "if"
+    ],
+    [
+      1.49,
+      1.59,
+      "you"
+    ],
+    [
+      1.59,
+      1.76,
+      "want"
+    ],
+    [
+      1.76,
+      1.81,
+      "to"
+    ],
+    [
+      1.85,
+      2.01,
+      "stay"
+    ],
+    [
+      2.01,
+      2.36,
+      "healthy"
+    ],
+    [
+      2.36,
+      2.43,
+      "and"
+    ],
+    [
+      2.44,
+      2.94,
+      "lock"
+    ],
+    [
+      2.94,
+      3.1,
+      "in,"
+    ],
+    [
+      3.36,
+      4.03,
+      "Download"
+    ],
+    [
+      4.03,
+      4.23,
+      "the"
+    ],
+    [
+      4.35,
+      4.5,
+      "app"
+    ],
+    [
+      4.54,
+      4.57,
+      "at"
+    ],
+    [
+      4.75,
+      5.9,
+      "arclockin.com."
+    ]
+  ],
+  "timingSource": "Local whisper word alignment of exact original WAV; verified transcript matches supplied wording.",
+  "banner": "arc-lockin-banner.webp",
+  "bannerSha256": "a405847062428922b4b605c643b8a603ba4d8c3a78f3fd9a99d95b9bab0c7f9c"
+}

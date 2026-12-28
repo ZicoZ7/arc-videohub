@@ -20,6 +20,7 @@ import { killTree, shellCommand, renderSpawnOptions, findBrowser } from './platf
 import { PLAYBACK_SPEEDS, playbackSpeed, versionSpeed } from '../ui/playback-speed.js';
 import { readHookText } from './hook-text.js';
 import { exportCaptionCues, captionAss, usesLegacyRemotionCaptions } from './export-captions.js';
+import { retentionBusy, sourceArchived } from './retention.js';
 
 const FILE = path.join(DATA_DIR, 'jobs.json');
 let jobs = readJson(FILE, []);
@@ -81,6 +82,7 @@ const merge = rs => { const s = rs.slice().sort((a, b) => a[0] - b[0]), o = []; 
 // ---------- create
 export async function create(body) {
   const p = project(body.project); if (!p) throw Object.assign(new Error('Project not found: ' + body.project), { code: 404 });
+  if(retentionBusy()||sourceArchived(p.path))throw Object.assign(new Error('Source archive active or archived; restore the film from Cleanup before rendering.'),{code:409});
   const rc = await recipe(p);
   const mode = body.mode || 'partial';
   const savedEdit=readTimelineEdit(p);
@@ -139,6 +141,7 @@ export async function create(body) {
   if (jobs.some(j => j.project === p.id && (['queued', 'running'].includes(j.state) || executing.has(j.id)))) {
     throw Object.assign(new Error('This project already has a render queued or running.'), { code: 409 });
   }
+  if(retentionBusy()||sourceArchived(p.path))throw Object.assign(new Error('Archive active; restore the film first.'),{code:409});
   jobs.push(job); emit('queued', job); if (job.needsApproval) emit('approval', job); pump();
   return { ...job, position: jobs.filter(j => j.state === 'queued').length };
 }

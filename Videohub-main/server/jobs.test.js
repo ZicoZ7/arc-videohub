@@ -43,7 +43,7 @@ function harness(platform = {}) {
     readJson: (file, fallback) => file.endsWith('project.json') ? { render: { workers } }
       : file.endsWith('manifest.json') ? { dur: 2, fps: 60, chunkFrames: 120, chunkSec: 2 } : fallback,
     writeJson() {}, config: () => ({ maxParallelRenders: maxParallel, render: { encoder } }), ENCODERS, LABELS, PROBE_ORDER, encoderEnv, project: id => projects.get(id),
-    PLAYBACK_SPEEDS, playbackSpeed, versionSpeed, readHookText: () => null, usesLegacyRemotionCaptions:()=>false,readTimelineEdit:()=>null,editFacts,buildTrimGraph,liveInfo:async()=>({ok:true,fps:60,dur:2}),
+    PLAYBACK_SPEEDS, playbackSpeed, versionSpeed, readHookText: () => null, usesLegacyRemotionCaptions:()=>false,retentionBusy:()=>false,sourceArchived:()=>false,readTimelineEdit:()=>null,editFacts,buildTrimGraph,liveInfo:async()=>({ok:true,fps:60,dur:2}),
     guardState: () => guard, guardTrack: () => { }, guardUntrack: () => { }, ramHogsNow: async () => [], ramNote: () => null,
     vhDir: p => path.join(p.path, '.videohub'), listNotes: () => [], updateNote() {},
     linkOutput: () => null, rescanProject: async () => {}, now: () => new Date().toISOString(),
