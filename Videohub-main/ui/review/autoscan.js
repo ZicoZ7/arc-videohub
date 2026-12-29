@@ -173,7 +173,7 @@ export function createAutoScan({ src, projectId, frame, panelHost, onOpen, onClo
     g.fillStyle = '#fff'; g.fillRect(src.currentTime / D * 600 - 1, 0, 2, 26);
     strip.onclick = (e) => { const rc = strip.getBoundingClientRect(); src.currentTime = (e.clientX - rc.left) / rc.width * D; setTimeout(paint, 200); };
     panel.append(strip);
-    if (!list.length) { panel.append(h('div', { class: 'ascan-ok' }, '✓ No issues found in this range.')); return; }
+    if (!list.length) { panel.append(h('div', { class: 'ascan-ok' }, ic('check','No issues found in this range.'))); return; }
     panel.append(h('div', { class: 'ascan-list' }, list.map((r) => {
       const i = report.ranges.indexOf(r);
       return h('div', { class: 'ascan-item', onclick: () => { src.currentTime = r.t0 + 0.5 / fps(); } },
@@ -181,7 +181,7 @@ export function createAutoScan({ src, projectId, frame, panelHost, onOpen, onClo
         h('div', { class: 'ascan-txt' },
           h('div', {}, h('b', {}, KIND[r.kind][0]), h('span', { class: 'dim' }, ` · ${TC(r.t0)}${r.t1 > r.t0 ? '–' + TC(r.t1) : ''}${r.shot ? ' · ' + r.shot : ''}${r.n > 1 ? ' · ×' + r.n : ''}`)),
           h('div', { class: 'dim mono ascan-info', title: r.infos.join('\n') }, r.infos.join(' | '))),
-        added.has(i) ? h('span', { class: 'dim' }, '✓ note') : b('→ note', `Create a VideoHub note (you can send it to ${agentName()})`, () => toNote(r, i), 'ghost'));
+        added.has(i) ? h('span', { class: 'dim' }, ic('check','Note')) : b(ic('note','Add note'), `Create a VideoHub note (you can send it to ${agentName()})`, () => toNote(r, i), 'ghost'));
     })));
   }
 

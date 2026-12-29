@@ -112,6 +112,43 @@ const FAM = { A: 'chunked (partial re-renders available)', B: 'worker parts', C:
 const isOpen = n => isOpenNote({ status: noteStatus(n.status) });
 
 export const TOOLS = {
+  hub_production: {
+    description: 'Read and manage local Production batches when the user says process a named batch. List or get the exact batch with reference paths, shared and per-video mixed-style instructions, stable IDs, suggested film folder, linked projects, results and preflight. Notes are optional: follow the owner’s Codex instructions and applicable style guides. Claim only the item you are building. The suggested filmFolder auto-associates; use link only when needed for an existing or differently located film. Mark review when ready. Never render without the user asking; Done is a manual UI decision.',
+    schema: {
+      action: z.enum(['list','get','claim','link','review','revision']).optional(),
+      batch: z.string().optional().describe('Batch ID or exact batch name.'),
+      item: z.string().optional().describe('Permanent Production item ID.'),
+      project: z.string().optional().describe('Editable film folder/name/ID to link.'),
+    },
+    run: async a => {
+      const action=a.action||'list';
+      const data=await call('GET','/api/production');
+      const matches=a.batch ? data.batches.filter(b=>b.id===a.batch||b.title.toLowerCase()===a.batch.toLowerCase()):data.batches;
+      if(a.batch&&matches.length!==1)throw new Error(matches.length?'More than one batch has that name. Use the batch ID.':'Batch not found.');
+      if(action==='list')return JSON.stringify(matches.map(({id,title,counts,folder})=>({id,title,counts,folder})),null,2);
+      const batch=a.item?matches.find(b=>b.items.some(i=>i.id===a.item)):matches[0];
+      if(!batch||(!a.batch&&!a.item))throw new Error('Choose a batch ID/name or item ID.');
+      const item=a.item?batch.items.find(i=>i.id===a.item):null;
+      if(a.item&&!item)throw new Error('Production item not found.');
+      if(action==='get')return JSON.stringify({...batch,items:item?[item]:batch.items},null,2);
+      if(!item)throw new Error('Provide the permanent item ID.');
+      if(action==='claim'){
+        if(item.done||item.status==='finished'||item.status==='rendering'||item.status==='review')throw new Error('This item already has a result, preview, or active render. Review/resume it, do not rebuild it.');
+        if(item.missing.length)throw new Error('Missing: '+item.missing.join(', '));
+        if(item.storedProjectLinks?.length&&!item.projects.length)throw new Error('A previously linked film is missing from the catalog; rescan or restore it rather than rebuilding.');
+        await call('PATCH','/api/production/items/'+item.id,{stage:'creating'});
+      }else if(action==='link'){
+        if(!a.project)throw new Error('Provide the film folder or ID.');
+        const p=await resolve(a.project);
+        await call('POST','/api/production/items/'+item.id+'/link',{project:p.id});
+      }else{
+        if(action==='review'&&!item.projects.length)throw new Error('Create the film in its assigned filmFolder or associate an existing film before review.');
+        await call('PATCH','/api/production/items/'+item.id,{stage:action});
+      }
+      const updated=await call('GET','/api/production');
+      return JSON.stringify(updated.batches.find(b=>b.id===batch.id).items.find(i=>i.id===item.id),null,2);
+    },
+  },
   hub_live: {
     description: 'Open the film in VideoHub\'s live preview WITHOUT RENDERING: it plays straight from its code, the user watches and leaves notes, and the preview reloads itself when the code changes. Call this as soon as a new film (or a big change) plays, BEFORE any render; then stop and wait for the user\'s notes. Render only when the user asks. If the page lacks window.renderOut(t) + window.READY, it says why.',
     schema: {

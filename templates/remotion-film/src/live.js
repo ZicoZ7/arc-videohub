@@ -4,6 +4,7 @@ import {createScene} from './scene.js';
 
 const settings = filmSettings(film);
 if (settings.style === '3d-film') settings.assetsBase = new URL('./film3d/', document.baseURI).href;
+if (settings.style === 'oyasu-club') settings.assetBase = new URL('./oyasu-assets/',document.baseURI).href;
 if (settings.style === '3d-film-pro') settings.assetsBase = new URL('./film3dpro/',document.baseURI).href;
 const scene = createScene(document.querySelector('canvas'), settings);
 const frameAt = (seconds) => Math.min(settings.durationInFrames - 1, Math.max(0, Math.floor(seconds * settings.fps + 1e-6)));

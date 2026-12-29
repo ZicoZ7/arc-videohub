@@ -32,3 +32,6 @@
 .rail-thumb { width: 22px; height: 30px; border-radius: 4px; display: grid; place-items: center; background: var(--studio-hover) center/cover no-repeat; box-shadow: 0 0 0 1px var(--studio-line); color: var(--studio-sub); }
 .rail-thumb .i { width: 14px; height: 14px; }
 .rail-film.on .rail-thumb { box-shadow: 0 0 0 2px var(--studio-accent); color: var(--studio-accent); }
+
+/* The Production label is longer than other rail labels; keep it readable in the existing rail width. */
+.rail-btn[data-nav="production"] > span{font-size:9px;letter-spacing:-.025em;max-width:54px;text-overflow:clip}

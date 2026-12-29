@@ -10,10 +10,11 @@ const PHASE = { prepare: 'Preparing', render: 'Drawing frames', validate: 'Check
 export async function nowPage(page, filmId = null) {
   let data = activityData() || await api('/api/activity').catch(() => null);
   let renders = data?.renders || [];
-  const sub = h('p', { class: 'sub' }, 'What your agents and renders are doing right now. Read from the session files the agents already write on this computer: no tokens, nothing leaves this PC.');
+  const sub = h('p', { class: 'sub' }, 'Agent activity and render progress in one place.');
+  page.classList.add('now-page');
   const filmTitle = () => (data?.sessions || []).find(s => s.film?.id === filmId)?.film?.title || 'this film';
   const filter = filmId ? h('div', { class: 'now-filter' }) : null;
-  page.append(h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Now'), sub)));
+  page.append(h('div', { class: 'now-page-head' }, h('div', {}, h('p',{class:'now-eyebrow'},'STUDIO MONITOR'),h('h1', {}, 'Now'), sub),h('span',{class:'now-local'},icon('shield'),'Local activity')));
   if (filter) page.append(filter);   // (append(null) would print "null")
   const body = h('div', { class: 'now' }), rendersBox = h('div', { class: 'queue' });
   page.append(body);
@@ -21,41 +22,40 @@ export async function nowPage(page, filmId = null) {
   function draw() {
     const now = Date.now();
     if (filter) filter.replaceChildren(icon('films'), h('span', {}, 'Showing ', h('b', {}, filmTitle())), h('a', { href: '#/now', class: 'btn ghost sm' }, icon('x'), 'Show all'));
-    body.replaceChildren();
-    if (data && data.enabled === false) {
-      body.append(h('div', { class: 'panel now-off' }, icon('eyeoff'), h('div', {}, h('b', {}, 'Agent activity is off.'), ' VideoHub does not read the agents’ session files. ', h('a', { href: '#/settings' }, 'Turn it on in Settings'), '.')));
-    } else if (!data) {
-      body.append(h('div', { class: 'empty' }, 'Could not read agent activity.'));
-    } else {
-      const g = groupSessions(data, filmId), hours = data.windowHours || 3;
-      const any = g.working.length + g.waiting.length + g.finished.length;
-      if (!any) body.append(data.ready === false ? h('div', { class: 'panel now-empty' }, h('div', { class: 'ne-icon' }, icon('spin', { cls: 'spin' })), h('div', {}, h('b', {}, 'Reading the agents’ session files…'), h('p', {}, 'The first look after VideoHub starts can take a few seconds.'))) : emptyState(filmId, hours));
-      const section = (title, list, hint) => list.length ? [h('h2', {}, title, h('span', { class: 'count' }, String(list.length)), hint ? h('span', { class: 'h2-hint' }, hint) : null), h('div', { class: 'now-grid' }, list.map(s => card(s, now)))] : [];
-      body.append(...section('Working', g.working), ...section('Waiting for you', g.waiting, 'Answer in VideoHub or in the agent’s own window'), ...section('Finished recently', g.finished, `last ${hours} h`));
-      const off = (data.unsupported || []).filter(u => !u.supported).map(u => u.agent === 'opencode' ? 'OpenCode' : u.agent);
-      if (off.length) body.append(h('p', { class: 'dim now-foot' }, `${off.join(', ')} sessions are not shown yet.`));
+    const g=groupSessions(data||{sessions:[]},filmId),hours=data?.windowHours||3;
+    const rs=renders.filter(r=>!filmId||r.project===filmId);
+    const stat=(title,value,ico,cls)=>h('div',{class:'now-stat '+cls},h('span',{class:'now-stat-icon'},icon(ico)),h('div',{},h('span',{class:'dim'},title),h('strong',{},String(value))));
+    const metrics=h('div',{class:'now-metrics'},
+      stat('Working',data?.enabled===false?'—':g.working.length,'pulse','working'),stat('Needs you',data?.enabled===false?'—':g.waiting.length,'note','waiting'),stat('Finished recently',data?.enabled===false?'—':g.finished.length,'ready','finished'),stat('Render queue',rs.length,'renders','rendering'));
+    const activity=h('section',{class:'now-activity-panel'},h('div',{class:'now-section-title'},h('h2',{},'Agent activity'),h('small',{class:'dim'},'Last '+hours+' hours')));
+    if(data?.enabled===false)activity.append(h('div',{class:'panel now-off'},icon('eyeoff'),h('div',{},h('b',{},'Agent activity is off.'),' ',h('a',{href:'#/settings'},'Turn it on in Settings'))));
+    else if(!data)activity.append(h('div',{class:'empty'},'Could not read agent activity.'));
+    else{
+      const any=g.working.length+g.waiting.length+g.finished.length;
+      if(!any)activity.append(data.ready===false?h('div',{class:'now-quiet'},icon('spin',{cls:'spin'}),h('strong',{},'Reading local sessions…')):emptyState(filmId,hours));
+      const section=(title,list,cls)=>list.length?h('div',{class:'now-session-section '+cls},h('h3',{},title,h('span',{class:'count'},String(list.length))),h('div',{class:'now-grid'},list.map(s=>card(s,now)))):null;
+      for(const el of [section('Needs your attention',g.waiting,'waiting'),section('Working now',g.working,'working'),section('Recently finished',g.finished,'finished')])if(el)activity.append(el);
     }
-    const rs = renders.filter(r => !filmId || r.project === filmId);
-    body.append(h('h2', {}, 'Renders', rs.length ? h('span', { class: 'count' }, String(rs.length)) : null, h('span', { class: 'spacer' }), h('a', { href: '#/renders', class: 'h2-link' }, 'Render queue →')), rendersBox);
+    const queue=h('section',{class:'now-render-panel'},h('div',{class:'now-section-title'},h('h2',{},'Render queue'),h('a',{href:'#/renders',class:'now-queue-link'},'Open queue',icon('right'))),rendersBox);
+    body.replaceChildren(metrics,h('div',{class:'now-workspace'},activity,queue));
+    const off=(data?.unsupported||[]).filter(u=>!u.supported).map(u=>u.agent==='opencode'?'OpenCode':u.agent);
+    body.append(h('div',{class:'now-privacy'},icon('shield'),h('span',{},'Read from local agent session files. No tokens used or data sent.'),off.length?h('span',{class:'dim'},off.join(', ')+' not supported yet.'):null));
     drawRenders(now);
   }
   function drawRenders(now = Date.now()) {
     const rs = renders.filter(r => !filmId || r.project === filmId);
-    rendersBox.replaceChildren(...(rs.length ? rs.map(r => renderRow(r, now)) : [h('div', { class: 'empty' }, 'No renders are running or waiting.')]));
+    rendersBox.replaceChildren(...(rs.length ? rs.map(r => renderRow(r, now)) : [h('div', { class: 'now-quiet' }, icon('renders'),h('strong',{},'Queue is clear'),h('span',{class:'dim'},'New render jobs appear here.'))]));
   }
   draw();
   const offA = onActivity(d => { data = d; if (d?.renders && !renders.length) renders = d.renders; draw(); });
-  const offR = onRenders(d => { if (d) { renders = nowRenders(d); drawRenders(); } });
+  const offR = onRenders(d => { if (d) { renders = nowRenders(d); draw(); } });
   // times tick on the page; the hub only sends real changes
   const clock = setInterval(() => { if (document.activeElement?.closest?.('.now')) return; draw(); }, 5000);
   return () => { offA(); offR(); clearInterval(clock); };
 }
 
 function emptyState(filmId, hours) {
-  return h('div', { class: 'panel now-empty' }, h('div', { class: 'ne-icon' }, icon('pulse')),
-    h('div', {}, h('b', {}, filmId ? `No agent session worked on this film in the last ${hours} hours.` : 'Nothing is running right now.'),
-      h('p', {}, 'When Claude Code or Codex works on a film, it appears here: what it is doing, its steps (“4 of 7”), how long it has been working, its last action and the skills it loaded. Renders show their progress and time left.'),
-      h('p', { class: 'dim' }, 'VideoHub only reads the session files the agents already write on this computer. It never asks an agent anything, so it costs no tokens, and nothing leaves this PC.')));
+  return h('div',{class:'now-quiet'},icon('pulse'),h('strong',{},filmId?'No recent activity for this film':'All quiet'),h('span',{class:'dim'},'Agent sessions will appear here when work begins.'));
 }
 
 function card(s, now) {
@@ -73,7 +73,7 @@ function card(s, now) {
       s.lastActivityAt ? h('time', { title: new Date(s.lastActivityAt).toLocaleString('en-US') }, agoText(s.lastActivityAt, now)) : null),
     h('h3', { class: 'nc-title', title: s.title }, s.title),
     h('div', { class: 'nc-film' }, filmLink, folder ? h('span', { class: 'mono dim', title: s.cwd }, folder) : null),
-    h('div', { class: 'ag-now ' + s.state }, h('div', { class: 'k' }, s.state === 'idle' ? 'Done' : s.state === 'waiting' ? 'Waiting' : 'Doing now', s.step?.total ? h('em', {}, stepLabel(s.step)) : null), h('p', {}, doingText(s)), steps),
+    (s.state==='idle'&&!s.step?.total)?null:h('div', { class: 'ag-now ' + s.state }, h('div', { class: 'k' }, s.state === 'idle' ? 'Done' : s.state === 'waiting' ? 'Waiting' : 'Doing now', s.step?.total ? h('em', {}, stepLabel(s.step)) : null), h('p', {}, doingText(s)), steps),
     h('div', { class: 'nc-stats' },
       s.step?.total ? h('span', { title: 'Steps done in the agent’s plan' }, icon('check'), stepText(s.step) + ' done') : null,
       elapsed != null ? h('span', { title: ended ? 'How long the last request took' : 'Time since your last request to the agent' }, icon('clock'), (ended ? 'took ' : '') + durText(elapsed)) : null,

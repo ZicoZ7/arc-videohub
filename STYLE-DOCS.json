@@ -6,7 +6,9 @@
     "references/CAMERA_AND_EDIT_DIRECTION.md",
     "references/PRODUCTION_DETAIL.md",
     "Videohub-main/skill/videohub/SKILL.md",
-    "references/CHARACTER_ASSETS.md"
+    "references/CHARACTER_ASSETS.md",
+    "references/STUDIO_PRODUCTION_STANDARD.md",
+    "Videohub-main/docs/PRODUCTION.md"
   ],
   "styles": {
     "basic": [
@@ -92,6 +94,20 @@
     ],
     "crew-skills": [
       "references/CREW_SKILLS.md"
+    ],
+    "roblox-inspired": [
+      "references/ROBLOX_INSPIRED.md",
+      "references/ROBLOX_STORY_DIRECTION.md"
+    ],
+    "roblox-inspired-pro": [
+      "references/ROBLOX_INSPIRED_PRO.md",
+      "references/ROBLOX_STORY_DIRECTION.md",
+      "templates/styles/roblox-inspired-pro/PBR-SOURCES.json"
+    ],
+    "oyasu-club": [
+      "references/OYASU_CLUB.md",
+      "templates/styles/oyasu-club/pbr/SOURCES.json",
+      "templates/styles/oyasu-club/pbr/ALPINE_REAL_ASSETS.json"
     ]
   },
   "files": [
@@ -113,11 +129,15 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "42640662538ad4a475fa314dea0a10f3a7c066c8949b03266b1ce932e2ea6de8"
+      "sha256": "b895118e58abb95fa4da1f194b0bee2de2e520e6197e02d272ac1dd688ce2609"
     },
     {
       "path": "Videohub-main/LICENSE",
       "sha256": "f6ce5ef9847906ba552f2daaab4e2399a0f54dc2d3e7c368a3d315df28ec9e28"
+    },
+    {
+      "path": "Videohub-main/docs/PRODUCTION.md",
+      "sha256": "990cb418ba515b30692e9ac54ae9d7e4e12526b6a0270983aba267777ae11a07"
     },
     {
       "path": "Videohub-main/server/resources/lemo-opuscar/LICENSE.txt",
@@ -125,7 +145,7 @@
     },
     {
       "path": "Videohub-main/skill/videohub/SKILL.md",
-      "sha256": "95199be04c1dde1d59c3eeb176a315c1b2b2bc4f0913fd1f869f035f0fea6ec7"
+      "sha256": "59d11ff87720110d73294272ec5a0cd6ea5300304db2d2c1efe2f1148d21c8de"
     },
     {
       "path": "Videohub-main/templates/new-film/README.md",
@@ -165,11 +185,11 @@
     },
     {
       "path": "references/ARC_LOCKIN_ASSETS.md",
-      "sha256": "611d1b0ef8f561fe7974be693f4ed7a805b8a7fe8a0e1fa685ca310e04cd1303"
+      "sha256": "4704ebcb3698855ffdd5b587839002cc47e86ec8e86771c8b6c4b10658908a92"
     },
     {
       "path": "references/BASIC.md",
-      "sha256": "9749d03d96d22ae5ddd667753aab7dc66547d3e3fbdcca005d4f0b5944f707d6"
+      "sha256": "2241ada855bc4c8557628382957ab5472af9ec2b4fa38db2f596a515f3a58204"
     },
     {
       "path": "references/CAMERA_AND_EDIT_DIRECTION.md",
@@ -177,7 +197,7 @@
     },
     {
       "path": "references/CHARACTER_ASSETS.md",
-      "sha256": "d3c195163424ff918112f88c7732c13d2408838b6c6163f4a165b63b6eb1508f"
+      "sha256": "e51a96c082099f1d644cad299c6a144a94d588daead3eea58a98be64636eec58"
     },
     {
       "path": "references/CREW_SKILLS.md",
@@ -193,7 +213,7 @@
     },
     {
       "path": "references/EXPLAINER_PRESENTER.md",
-      "sha256": "4bb29ab9800ae8356c477d80e42181e9cac6b05db62284cdd378058fd247f5ec"
+      "sha256": "dbf9f14ebb59be25f17c50a18581f35881d9deac1de7667db265d88be4f50bdd"
     },
     {
       "path": "references/EXPLAINER_PRO.md",
@@ -212,6 +232,10 @@
       "sha256": "861e35c417882631a4ca52eb1c7f92b509f28349b4e77ba5eb53cf3308d485fe"
     },
     {
+      "path": "references/OYASU_CLUB.md",
+      "sha256": "91e0a229c4f82b55266302aed770a586f0a5c74ecf4b536ccf7a940f10ac387c"
+    },
+    {
       "path": "references/PAPER_SYSTEMS.md",
       "sha256": "c6e7305a2e44194e0e943c2aa9f2198232a0b0bf1853271e0c9452e1b1e7347a"
     },
@@ -221,15 +245,31 @@
     },
     {
       "path": "references/PRODUCTION_DETAIL.md",
-      "sha256": "4bcb5dae0b55ff7526dd1b51a12ed89b8fd6ff0ea5d1ef0b6082ced7e3f0b93f"
+      "sha256": "211ea8dd0cf52e462abb1f0057944c92687cd13b943981ab80364445c88c4e97"
     },
     {
       "path": "references/PS2.md",
       "sha256": "ee32c5e09e245979780b5bc660ef247309e2db0b1f60d013a6f13716576375e1"
     },
     {
+      "path": "references/ROBLOX_INSPIRED.md",
+      "sha256": "8c8756c046932e42915967e8788d7f38dbfedfda3120bff3f56cdb4600728ddb"
+    },
+    {
+      "path": "references/ROBLOX_INSPIRED_PRO.md",
+      "sha256": "804dfa957b9d63ea1c105933e394514ff00ee1b6f8a764decffb9916f6049ee4"
+    },
+    {
+      "path": "references/ROBLOX_STORY_DIRECTION.md",
+      "sha256": "8ac25bf27790f19ba3900a743260d1da9f375ff37bafae41a0cd5257d66b3d83"
+    },
+    {
+      "path": "references/STUDIO_PRODUCTION_STANDARD.md",
+      "sha256": "b4dcf6b55036bac51a4a089f45d85e5394959b317f4544094e33555c78013388"
+    },
+    {
       "path": "references/VICE_CITY.md",
-      "sha256": "246963b335d598b6df664729eaaec10fe36b76dc336a9ee7b581028082211285"
+      "sha256": "80bfdb3e02a4bde7bc1f1950cc1ed82e74c7dee3ca291bad3068bfb32fded0a4"
     },
     {
       "path": "references/VICE_CITY_PRO.md",
@@ -237,7 +277,7 @@
     },
     {
       "path": "references/VIDEOHUB_WORKFLOW.md",
-      "sha256": "72640f8d80d1fac2a57b04e87f35cec7d42ded94f2492d08266cc63bccb09afd"
+      "sha256": "ed618469fc5a4bd74d400871086bbfbcd81e1a3b3bc467e0e2c6c37685eea097"
     },
     {
       "path": "references/VOX.md",
@@ -362,6 +402,18 @@
     {
       "path": "templates/styles/gym-explainer/webgl/README.md",
       "sha256": "00bbd41b907dd7d92a483e25f88fb7bb24014d8ec079a277c97a8591a1f0d315"
+    },
+    {
+      "path": "templates/styles/oyasu-club/pbr/ALPINE_REAL_ASSETS.json",
+      "sha256": "ad6b0eb85dcb46e5ab17aceeaa1752bbeab7cae4d72edbfe15544c9fafd459fc"
+    },
+    {
+      "path": "templates/styles/oyasu-club/pbr/SOURCES.json",
+      "sha256": "cf2fd97b716a63925d786f8be5838b8aad740a97adec09dec07bba17e33b5770"
+    },
+    {
+      "path": "templates/styles/roblox-inspired-pro/PBR-SOURCES.json",
+      "sha256": "18bece4e793f2151ff1ac3c3c5338e19c2eec4562535281e0992b22b0a188405"
     }
   ],
   "omitted": [

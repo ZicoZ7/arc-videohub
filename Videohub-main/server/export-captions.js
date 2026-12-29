@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { readJson } from './util.js';
 import { captionProfile,sourceTranscriptForCuts,editorialTokenLayout } from '../ui/review/captions.js';
@@ -47,6 +46,10 @@ function editorialAss(cues,width,height){
  return [...header,...lines].join('\r\n')+'\r\n';
 }
 export function captionAss(cues,width,height) {
+  const pro=cues.find(c=>String(c[3]||'').startsWith('block-pro'))?.[3];
+  if(pro){const portrait=height>=width,size=Math.round(width*(portrait?.063:.039)),margin=Math.round(height*(portrait?.13:.10)),outline=Math.max(1,width*(portrait?.0058:.0035)),side=Math.round(width*.06),font=pro==='block-pro-fantasy'?'Georgia':'Arial',ink=pro==='block-pro-boxing'?'&H002C249C':'&H00211814',fill=pro==='block-pro-fantasy'?'&H00CFF2FF':'&H00FFFFFF';const h=['[Script Info]','ScriptType: v4.00+','PlayResX: '+width,'PlayResY: '+height,'WrapStyle: 0','ScaledBorderAndShadow: yes','[V4+ Styles]','Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding','Style: BlockPro,'+font+','+size+','+fill+','+fill+','+ink+',&H55141010,-1,0,0,0,100,100,0,0,1,'+outline.toFixed(2)+',2,2,'+side+','+side+','+margin+',1','[Events]','Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'];return [...h,...cues.map(([a,b,t])=>'Dialogue: 0,'+stamp(a)+','+stamp(b)+',BlockPro,,0,0,0,,'+safeText(t))].join('\r\n')+'\r\n';}
+  const game=cues.some(c=>c[3]==='block-game'||c[3]==='block-game-mixed');
+  if(game){const portrait=height>=width,size=Math.round(width*(portrait?.078:.044)),margin=Math.round(height*(portrait?.27:.24)),outline=Math.max(1,width*(portrait?.0069:.004)),side=Math.round(width*.06);const header=['[Script Info]','ScriptType: v4.00+','PlayResX: '+width,'PlayResY: '+height,'WrapStyle: 0','ScaledBorderAndShadow: yes','[V4+ Styles]','Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding','Style: BlockGame,Arial Black,'+size+',&H00FFFFFF,&H00FFFFFF,&H00141010,&H55141010,-1,0,0,0,100,100,-1,0,1,'+outline.toFixed(2)+',2,2,'+side+','+side+','+margin+',1','[Events]','Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'];return [...header,...cues.map(([a,b,t])=>'Dialogue: 0,'+stamp(a)+','+stamp(b)+',BlockGame,,0,0,0,,'+safeText(t))].join('\r\n')+'\r\n';}
   const cinematic=cues.some(c=>c[3]==='cinematic-dialogue');
  if(cinematic){
   const portrait=height>=width,size=Math.round(width*(portrait?.0385:.0225)),margin=Math.round(height*.084),outline=Math.max(1,width*(portrait?.0019:.001)),side=Math.round(width*.09);
@@ -62,14 +65,4 @@ export function captionAss(cues,width,height) {
     '[Events]','Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'];
   return [...header,...cues.map(([a,b,t])=>'Dialogue: 0,'+stamp(a)+','+stamp(b)+',Review,,0,0,0,,'+
     String(t).replace(/[\r\n]+/g,' ').replace(/[{}\\]/g,''))].join('\r\n')+'\r\n';
-}
-
-export function usesLegacyRemotionCaptions(project, script) {
-  if (project.studio || !script || path.isAbsolute(script)) return false;
-  try {
-    const launcher = fs.readFileSync(path.join(project.path,script),'utf8');
-    if (!launcher.includes("new URL('./remotion.mjs'")) return false;
-    const runner = fs.readFileSync(path.join(project.path,'remotion.mjs'),'utf8');
-    return runner.includes('if (transcript?.burnIn === true) {') && runner.includes('--props=') && !runner.includes('VIDEOHUB_MANAGED_CC');
-  } catch { return false; }
 }

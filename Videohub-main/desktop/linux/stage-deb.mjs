@@ -88,7 +88,7 @@ const config={
   directories:{output:path.join(stage,'out')},
   files:['main.js','installed-runtime.js','hub-link.js','package.json'],
   extraResources:[{from:studio,to:'studio'},{from:path.dirname(runtime),to:'runtime'}],
-  linux:{target:['deb'],category:'AudioVideo',executableName:packageName},
+  linux:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),target:['deb'],category:'AudioVideo',executableName:packageName},
   deb:{packageName,depends:toolchain.debDepends},
 };
 fs.writeFileSync(path.join(stage,'electron-builder.json'),JSON.stringify(config,null,2));

@@ -8,6 +8,11 @@ function join(text, word) {
 // Explicit metadata wins; older films may be identified by their exact style title or slug.
 export const EDITORIAL_TOP = 'editorial-top';
 export const CINEMATIC_DIALOGUE = 'cinematic-dialogue';
+export const BLOCK_GAME = 'block-game';
+export const BLOCK_GAME_MIXED = 'block-game-mixed';
+export const BLOCK_PRO = 'block-pro';
+export const BLOCK_PRO_BOXING = 'block-pro-boxing';
+export const BLOCK_PRO_FANTASY = 'block-pro-fantasy';
 
 // Reference editorial typesetting: quiet connective words, strong key terms,
 // an outlined selection with two visible blue handles (not a filled karaoke box).
@@ -24,12 +29,13 @@ export function editorialTokenLayout(tokens){
 
 export function captionProfile(project={}, meta=project.meta||{}) {
   const override=meta.transcript?.captionProfile;
-  if(override===EDITORIAL_TOP||override===CINEMATIC_DIALOGUE||override==='standard')return override;
+  if(override===EDITORIAL_TOP||override===CINEMATIC_DIALOGUE||override===BLOCK_GAME||override===BLOCK_GAME_MIXED||[BLOCK_PRO,BLOCK_PRO_BOXING,BLOCK_PRO_FANTASY].includes(override)||override==='standard')return override;
   const normalize=x=>String(x||'').trim().toLowerCase().replace(/[\s_]+/g,'-');
   const style=normalize(meta.style||meta.mainStyle||project.style||project.mainStyle);
-  if(style)return style==='explainer-pro'?EDITORIAL_TOP:'standard';
-  const title=String(meta.title||project.title||'').trim();
+  if(style)return style==='roblox-inspired-pro'?(meta.study==='fantasy'?BLOCK_PRO_FANTASY:meta.study==='football'?BLOCK_PRO:BLOCK_PRO_BOXING):style==='explainer-pro'?EDITORIAL_TOP:['roblox-inspired','roblox-inspired-3d','block-game-3d'].includes(style)?BLOCK_GAME:'standard';
+  const title=String(meta.title||project.title||'').trim();if(/Roblox-inspired(?: 3D)? Pro/i.test(title))return BLOCK_PRO_BOXING;
   const slug=normalize(String(project.name||project.path||'').split(/[\\/]/).at(-1));
+  if(/(?:^|\|\s*)Roblox-inspired(?: 3D)?\s*$/i.test(title)||/(?:^|-)roblox-inspired(?:-3d)?(?:-|$)/.test(slug))return BLOCK_GAME;
   if(/gym[-\s]explainer[-\s]pro/i.test(title)||/gym-explainer-pro/.test(slug))return 'standard';
   if(/(?:^|\|\s*)Explainer Pro(?:\s*\+[^|]+)?\s*$/i.test(title)||/(?:^|-)explainer-pro(?:-arc)?$/.test(slug))return EDITORIAL_TOP;
   return 'standard';
@@ -97,6 +103,12 @@ export function cinematicDialogueCues(words,phrases=[]){
  return cues.map(([a,b,t],i)=>mark([a,Math.min(Math.max(a+.44,b+.12),cues[i+1]?.[0]??Infinity),t]));
 }
 
+// Reference block-game style: timed single words, uppercase by default or explicit natural case.
+export function blockGameCues(words,phrases=[],profile=BLOCK_GAME){
+ const format=t=>[BLOCK_GAME_MIXED,BLOCK_PRO,BLOCK_PRO_BOXING,BLOCK_PRO_FANTASY].includes(profile)?String(t).trim():String(t).trim().toUpperCase();
+ const rows=words.length?words:phrases;return rows.flatMap(([a,b,w],i)=>{const text=format(w),end=Math.min(Math.max(b+.03,a+.14),rows[i+1]?.[0]??Infinity);return text&&end>a?[[a,end,text,profile]]:[]});
+}
+
 export function captionCueAt(cues, time) {
   let lo = 0, hi = cues.length;
   while (lo < hi) {
@@ -113,14 +125,14 @@ export function captionAt(cues,time){return captionCueAt(cues,time)?.[2]||'';}
 // Rebuild word-level caption phrases independently within each surviving source interval.
 // This prevents a deleted word being carried into a neighbouring retained caption.
 export function sourceTranscriptForCuts(edit,words=[],phrases=[],profile='standard'){
- const build=profile===EDITORIAL_TOP?editorialCaptionCues:profile===CINEMATIC_DIALOGUE?cinematicDialogueCues:captionCues;
+ const build=profile===EDITORIAL_TOP?editorialCaptionCues:profile===CINEMATIC_DIALOGUE?cinematicDialogueCues:([BLOCK_GAME,BLOCK_GAME_MIXED,BLOCK_PRO,BLOCK_PRO_BOXING,BLOCK_PRO_FANTASY].includes(profile))?(w,p)=>blockGameCues(w,p,profile):captionCues;
  if(!edit?.removed?.length)return {words,phrases,cues:build(words,phrases)};
  const result={words:[],phrases:[],cues:[]};
  const clip=(rows,a,b)=>rows.flatMap(([s,e,t])=>{const x=Math.max(s,a),y=Math.min(e,b);return y>x?[[x,y,t]]:[]});
  for(const [a,b] of keptTimes(edit)){
    const w=clip(words,a,b),p=words.length?[]:clip(phrases,a,b);
    const cues=build(w,p).map(([s,e,...rest])=>[Math.max(a,s),Math.min(b,e),...rest]).filter(([s,e])=>e>s);
-   const timelinePhrases=profile===EDITORIAL_TOP?captionCues(w,p).map(([s,e,t])=>[Math.max(a,s),Math.min(b,e),t]).filter(([s,e])=>e>s):cues;
+   const timelinePhrases=[EDITORIAL_TOP,BLOCK_GAME,BLOCK_GAME_MIXED,BLOCK_PRO,BLOCK_PRO_BOXING,BLOCK_PRO_FANTASY].includes(profile)?captionCues(w,p).map(([s,e,t])=>[Math.max(a,s),Math.min(b,e),t]).filter(([s,e])=>e>s):cues;
    result.words.push(...w);result.phrases.push(...(words.length?timelinePhrases:p));result.cues.push(...cues);
  }
  return result;

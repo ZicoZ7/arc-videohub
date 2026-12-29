@@ -26,7 +26,7 @@ const MEDIA = /\.(png|jpe?g|webp|bmp|gif|mp4|mov|webm|mkv|avi)$/i;
 const LOG = path.join(DATA_DIR, 'janitor-log.jsonl');
 // what the hub plugs in: linkGoes(file) (ciktilar.js: the file's only other hard link is its outputs-folder link, which
 // the cleanup sends along) and skillDirs() (agent skills folders, never tidied). Defaults: no link goes, no skills folder.
-let hooks = { linkGoes: () => false, skillDirs: () => [] };
+let hooks = { linkGoes: () => false, skillDirs: () => [], otherCleanupBusy:()=>false };
 export const configure = o => { hooks = { ...hooks, ...o }; };
 const freedOf = (size, nlink, file) => freedBytes(size, nlink, file, f => { try { return !!hooks.linkGoes(f); } catch { return false; } });
 // the render leftovers VideoHub asks about by itself (server/leftovers.js, the banner's "Clean now"): intermediates and
@@ -129,10 +129,10 @@ async function renderCopies(p) {
   const here = o => norm(path.dirname(o.path)) === norm(p.path);
   const ino = st => st.dev + ':' + st.ino;
   for (const o of p.outputs || []) {
-    if (!SCRIPT_COPY.test(o.name) || !here(o)) continue;
+    if (o.outputTitle || !SCRIPT_COPY.test(o.name) || !here(o)) continue;
     let st; try { st = fs.lstatSync(o.path, { bigint: true }); } catch { continue; }
     if (!st.isFile()) continue;   // a link to another place is never removed
-    for (const v of (p.outputs || []).filter(v => v !== o && here(v) && isVersioned(v.name)).sort((a, b) => b.mtime - a.mtime)) {
+    for (const v of (p.outputs || []).filter(v => v !== o && here(v) && (v.outputTitle || isVersioned(v.name))).sort((a, b) => b.mtime - a.mtime)) {
       let vs; try { vs = fs.statSync(v.path, { bigint: true }); } catch { continue; }
       if (vs.size !== st.size || ino(vs) === ino(st)) continue;   // another size, or the same file under two names
       if (!(await sameContent({ path: o.path, size: Number(st.size) }, { path: v.path, size: Number(vs.size) }))) continue;
@@ -389,6 +389,7 @@ export async function recyclePaths(items) {
 // rules: only items of these rules move, whatever the ids say (the banner's "Clean now": PROMPT_RULES); kind: what the
 // run was (the UI says so); via: logged with the approval in janitor-log.jsonl
 export async function startClean(ids, { rules = null, kind = 'cleanup', via = null } = {}) {
+  if(hooks.otherCleanupBusy())throw Object.assign(new Error('Production Trash is being cleared; wait for it to finish.'),{code:409});
   if (job && job.state !== 'done') throw Object.assign(new Error('A cleanup is already running; wait for it to finish.'), { code: 409 });
   if (!Array.isArray(ids) || !ids.length) throw Object.assign(new Error('Nothing selected'), { code: 400 });
   if (via) logLine({ action: 'approved', via, count: ids.length });
@@ -403,6 +404,7 @@ export async function startClean(ids, { rules = null, kind = 'cleanup', via = nu
 // through the same machinery: one run at a time, the same checks, progress and results. kind/films tell the UI what
 // it was; binFallback: a single file the Recycle Bin refuses as too large goes to the archive instead (reversible too)
 export function startCleanItems(cands, { kind = 'finish', films = [], binFallback = true } = {}) {
+  if(hooks.otherCleanupBusy())throw Object.assign(new Error('Production Trash is being cleared; wait for it to finish.'),{code:409});
   if (job && job.state !== 'done') throw Object.assign(new Error('A cleanup is already running; wait for it to finish.'), { code: 409 });
   if (!Array.isArray(cands) || !cands.length) throw Object.assign(new Error('Nothing selected'), { code: 400 });
   return begin(cands.length, { kind, films }, async () => ({ pick: cands.map(c => ({ ...c, binFallback })), missing: 0 }));

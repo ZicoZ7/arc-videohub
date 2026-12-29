@@ -66,3 +66,12 @@ test('macOS explains the missing core limit while retaining available protection
   assert.ok(!descendants(p).some(n => n['data-guard-setting'] === 'CapActive'));
   assert.ok(descendants(p).some(n => n['data-guard-setting'] === 'LowPrio'));
 });
+
+// Catch double-decoded UTF-8 before text and controls ship. Legitimate Unicode is allowed.
+test('all app UI text sources and Studio controls are well-formed UTF-8',()=>{
+ const bad=/\u00c2[\u0080-\u00bf]|\u00c3[\u0080-\u00bf\u2010-\u203f\u0192]|\u00e2[\u0080-\u00bf\u2000-\u2122\u0152\u0153\u0192]|\u00f0[\u0080-\u00bf\u0178\u2010-\u203f]|\ufffd/;
+ const ui=new URL('./',import.meta.url);for(const name of fs.readdirSync(ui)){if(!/\.(html|js|css)$/.test(name)||name.endsWith('.test.js'))continue;const text=fs.readFileSync(new URL(name,ui),'utf8');assert.doesNotMatch(text,bad,name);}
+ const html=fs.readFileSync(new URL('studio.html',ui),'utf8');const closes=[...html.matchAll(/aria-label="Close preview"[^>]*>([\s\S]*?)<\/button>/g)];assert.ok(closes.length>=4);for(const [,label] of closes){assert.match(label.trim(),/^<svg\b[\s\S]*<path\b[\s\S]*<\/svg>$/);assert.match(label,/aria-hidden="true"/);assert.match(label,/viewBox="0 0 24 24"/);}
+
+ const server=fs.readFileSync(new URL('../server/studio.js',ui),'utf8');assert.doesNotMatch(server,bad);
+});

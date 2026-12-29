@@ -34,6 +34,7 @@ test('Windows shell and file actions preserve verbatim quoting', () => {
   h.reveal('C:\\Films\\a b.mp4', { select: true });
   assert.equal(h.calls[0].file, 'explorer.exe'); assert.deepEqual(h.calls[0].args, ['/select,"C:\\Films\\a b.mp4"']);
   assert.equal(h.calls[0].opts.windowsVerbatimArguments, true);
+  assert.equal(h.calls[0].opts.windowsHide, false, 'Explorer windows must be visible');
   h.openPath('C:\\Films'); assert.deepEqual(h.calls[1].args, ['"C:\\Films"']);
   h.openUrlWindow('http://127.0.0.1:7799'); assert.equal(h.calls[2].file, 'cmd'); assert.deepEqual(h.calls[2].args, ['/c', 'start', '', 'http://127.0.0.1:7799']);
 });
@@ -219,4 +220,22 @@ test('Windows shortcut and startup ownership resolve junction aliases and preser
   assert.equal((await startup.getAutostartState()).owned,true);
   const unknown=shortcutFixture({hubDir:hub,target,arguments:args,realpath:()=>{throw new Error('unreadable junction');}}), state=await unknown.getShortcut();
   assert.equal(state.owned,false); assert.equal(state.identityKnown,false); assert.equal(state.install,alias);
+});
+
+test('Production folder action activates an already-open Explorer folder without duplicate opens',async()=>{
+ const target='C:\\Films\\Day 1';const h=harness({result:{code:0,stdout:'activated',stderr:''}});
+ await h.reveal(target,{activate:true});
+ assert.equal(h.calls.length,1);assert.equal(h.calls[0].file,'powershell.exe');
+ assert.equal(h.calls[0].opts.env.VIDEOHUB_REVEAL_FOLDER,target);
+ assert.doesNotMatch(h.calls[0].args.at(-1),/DllImport|ExecutionPolicy|EncodedCommand/);
+});
+
+test('Production recycle manifest only authorizes regular files within the reviewed root',async()=>{
+ const target='C:\\Production\\8\\References\\video.mp4',root='C:\\Production\\8';
+ const h=harness(),results=[],done=h.recycleStream([{path:target,size:12,fileOnly:true,ownedRoot:root}],(...args)=>results.push(args));
+ const manifest=JSON.parse([...h.files.values()][0]),command=h.calls[0].args.at(-1);
+ assert.equal(manifest[0].fileOnly,true);assert.equal(manifest[0].ownedRoot,root);
+ assert.match(command,/Production only authorizes a regular file/);assert.match(command,/Production folder redirected/);assert.match(command,/ReparsePoint/);
+ assert.match(command,/Not an owned Production path/);assert.doesNotMatch(command,/DeletePermanently|Remove-Item/);
+ h.children[0].stdout.emit('data','{"n":0,"code":-1}\n');h.children[0].emit('close',0);await done;assert.equal(results[0][1],-1);
 });

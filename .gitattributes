@@ -10,3 +10,13 @@ studio-demos/vice-city-library/shots.json text eol=lf
 studio-demos/vice-city-pro-library/shots.json text eol=lf
 studio-demos/wojak-library/shots.json text eol=lf
 studio-demos/wojak-pro-library/shots.json text eol=lf
+
+templates/styles/roblox-inspired-pro/PBR-SOURCES.json text eol=lf
+templates/styles/oyasu-club/pbr/SOURCES.json text eol=lf
+templates/styles/oyasu-club/pbr/ALPINE_REAL_ASSETS.json text eol=lf
+
+# Bundled generated shaders contain upstream GLSL indentation.
+Videohub-main/ui/style-previews/diorama-preview.js whitespace=-blank-at-eol,-space-before-tab
+Videohub-main/ui/style-previews/oyasu-club-preview.js whitespace=-blank-at-eol,-space-before-tab
+Videohub-main/ui/style-previews/roblox-inspired-preview.js whitespace=-blank-at-eol,-space-before-tab
+Videohub-main/ui/style-previews/roblox-inspired-pro-preview.js whitespace=-blank-at-eol,-space-before-tab

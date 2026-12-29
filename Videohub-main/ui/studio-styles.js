@@ -1,7 +1,13 @@
+import {advanceSilentPreview} from './motion-preview-clock.js';
 import {renderMarkdown} from './markdown.js';
 
+let standardGuidePromise;
+async function withProductionStandard(text){
+ if(!standardGuidePromise)standardGuidePromise=request('/style-previews/studio-production-standard.json').then(x=>x.text).catch(()=>null);
+ const standard=await standardGuidePromise;return standard?text+'\n\n---\n\n'+standard:text;
+}
 const mainStyles=[
-  ['basic','Basic'],['vice-city','Vice City'],['vice-city-pro','Vice City Pro'],['3d-film','3D Film'],['wojak','Wojak Basic'],['wojak-pro','Wojak Pro'],
+  ['basic','Basic'],['vice-city','Skin Basic'],['vice-city-pro','Vice City Pro'],['3d-film','3D Film'],['wojak','Wojak Basic'],['wojak-pro','Wojak Pro'],
   ['glass-edit','Glass Edit'],
   ['pixel-explain','Pixel Explain'],
   ['vox','Vox'],
@@ -9,8 +15,8 @@ const mainStyles=[
   ['diagram-motion','Diagram Motion'],
   ['paper-systems','Paper Systems'],
   ['3d-film-pro','3D Film Pro'],
-  ['ps2','PS2'],
-  ['gym-explainer','Gym Explainer'],['arc-lockin-assets','arc LockIn Assets'],['crew-skills','Crew Skills'],
+  ['ps2','PS2'],['roblox-inspired','Roblox-inspired 3D (Basic)'],['roblox-inspired-pro','Roblox-inspired 3D Pro'],
+  ['oyasu-club','Oyasu Club'],['gym-explainer','Gym Explainer'],['arc-lockin-assets','arc LockIn Assets'],['crew-skills','Crew Skills'],
 ];
 const gymFilmSlugs={
   'cable-pushdown':'gym-explainer-cable-ratios',
@@ -65,6 +71,37 @@ async function gymProjectMotion(study, hair, background='milky'){
   }};
 }
 
+async function diagramCharacterMotion() {
+  const study='characters';
+  const project=await request('/api/find?q=diagram-motion-noodle-bar-cast');
+  if(!/^[a-f0-9]{12}$/i.test(project?.id||''))throw Error('Character demo project is unavailable.');
+  const live=await request('/api/project/'+project.id+'/live');
+  if(!live?.ok||live.page!=='index.html'||!(live.dur>0&&live.fps>0))throw Error('Character demo live preview is unavailable.');
+  const settings={study,fps:live.fps,duration:live.dur,durationInFrames:Math.round(live.dur*live.fps)};
+  return {settings,width:720,height:1280,mix:()=>silentClock(settings.duration),create(canvas){
+    const frame=element('iframe'),ctx=canvas.getContext('2d');
+    frame.hidden=true;frame.title='Diagram Motion Character Turnarounds and Expressions';
+    frame.src='/live/'+project.id+'/index.html';
+    let child,timer;
+    const ready=new Promise((resolve,reject)=>{
+      const deadline=Date.now()+20000;
+      timer=setInterval(()=>{
+        const win=frame.contentWindow,source=frame.contentDocument?.querySelector('canvas');
+        if(win?.READY===true&&typeof win.renderOut==='function'&&source){
+          clearInterval(timer);child={win,source};resolve();
+        }else if(Date.now()>deadline){
+          clearInterval(timer);reject(Error('The character study did not load.'));
+        }
+      },50);
+    });
+    document.body.append(frame);
+    return {ready,dispose(){clearInterval(timer);frame.remove();},drawFrame(i){
+      child.win.renderOut(Math.max(0,Math.min(settings.durationInFrames-1,i))/settings.fps);
+      ctx.drawImage(child.source,0,0,720,1280);
+    }};
+  }};
+}
+
 async function paperSystemsMotion(study) {
   const base='/style-previews/paper-systems/';
   const {paperSystemsMix}=await import('/style-previews/paper-systems/sound.mjs');
@@ -113,6 +150,9 @@ async function anatomyMotion(study,presentation,sex='male'){
 }
 
 const motionStudies = {
+  'oyasu-club': {detail:'Cinematic alpine lifestyle, original Oyasu outfits, snow sports and warm après-ski scenes',defaultStudy:'ref1',async load(study){const {oyasuStudies,createOyasuClubScene}=await import('/style-previews/oyasu-club-preview.js?v=realism-motion-v11');const settings=oyasuStudies[study];if(!settings)throw Error('Unknown Oyasu Club film');const bytes=silentClock(settings.duration); /* Public showcase: no private reference soundtrack. */ return {settings,width:720,height:1280,create:createOyasuClubScene,mix:()=>bytes};}},
+  'roblox-inspired-pro': {detail:'Sculpted characters, layered hair, expressive faces, cinematic materials and story-driven cameras',defaultStudy:'boxing',async load(study,{quality='preview'}={}){const {proStudies,createRobloxProScene,proSilence,qualityPresets}=await import('/style-previews/roblox-inspired-pro-preview.js?v=pro-character-families-v26');const settings=proStudies[study];if(!settings)throw Error('Unknown Pro study');const size=qualityPresets[quality]??qualityPresets.preview;return {settings:{...settings,preloadStory:true},...size,create:createRobloxProScene,mix:proSilence};}},
+  'roblox-inspired': {detail:'Original articulated block cast, cinematic game locations, lighting & UI',defaultStudy:'day',async load(study){const {robloxStudies,createRobloxInspiredScene,robloxSilence}=await import('/style-previews/roblox-inspired-preview.js?v=basic-story-casting-v3');const settings=robloxStudies[study];if(!settings)throw Error('Unknown block-game study');return {settings,width:720,height:1280,create:createRobloxInspiredScene,mix:robloxSilence};}},
   'crew-skills': {
     detail:'Replaceable footage · workspace, stack, comparison, showcase fan',defaultStudy:'workspace',
     async load(study,{crewTheme='matched'}={}){const {crewSkillsStudies,createCrewSkillsScene}=await import('/api/studio/crew-skills/scene.mjs');const settings={...crewSkillsStudies[study],...(crewTheme==='matched'?{}:{theme:crewTheme})};return {settings,width:720,height:1280,create:createCrewSkillsScene,mix:()=>silentClock(settings.duration)};}
@@ -152,7 +192,7 @@ const motionStudies = {
     detail:'Retro 3D cutscenes & location montages',
     defaultStudy:'montage',
     async load(study) {
-      
+      if(study==='corporate'||study==='manual')return await loadLocalPS2Reference(study);
       const {ps2Studies,createPS2Scene,ps2Mix,preparePS2Cast}=await import('/style-previews/ps2-preview.js');
       await preparePS2Cast('/style-previews/ps2-cast/');
       const settings=ps2Studies[study];
@@ -178,7 +218,6 @@ const motionStudies = {
     defaultStudy:'bedding',
     async load(study,{sex}={}) {
       if(study==='presenter-arc'||study==='presenter-illustrated')return presenterOverlayMotion(study,'diagram-motion');
-      
       if(study.startsWith('anatomy:'))return anatomyMotion(study,'diagram',sex);
       const [scene,sound] = await Promise.all([
         import('/api/studio/diagram-motion/built.mjs'),import('/api/studio/diagram-motion/built-sound.mjs'),
@@ -249,6 +288,38 @@ function image(url,name='') {
   return img;
 }
 
+// These studies use the owner's local reference audio. Never stage the WAVs
+// into the packaged style catalog or silently substitute a generic soundtrack.
+const ps2ReferenceEntries={
+ corporate:{slug:'ps2-corporate-year',label:'One Year in Corporate (Full, 14.375s)',module:'corporate-preview.mjs',settings:'corporateSettings',create:'createCorporate'},
+ manual:{slug:'ps2-manual-or-automatic',label:'Manual or Automatic (Full, 15.12s)',module:'manual-preview.mjs',settings:'manualSettings',create:'createManual'}
+};
+const ps2LocalProjects=()=>request('/api/projects').then(x=>x.projects??[]);
+const ps2ProjectFor=(projects,slug)=>projects.find(q=>String(q.path??'').replaceAll('\\','/').split('/').filter(Boolean).at(-1)===slug);
+async function loadLocalPS2Reference(id){
+  const item=ps2ReferenceEntries[id],project=ps2ProjectFor(await ps2LocalProjects(),item.slug);
+  if(!project)throw Error('This full reference play version is not present on this computer.');
+  const prefix='/live/'+encodeURIComponent(project.id)+'/';
+  const [mod,track]=await Promise.all([
+    import(prefix+item.module),
+    fetch(prefix+'audio/mix.wav').then(async response=>{
+      if(!response.ok)throw Error('Original audio could not be loaded');
+      return new Uint8Array(await response.arrayBuffer());
+    })
+  ]);
+  const settings=mod[item.settings],create=mod[item.create];
+  if(!settings||typeof create!=='function'||typeof mod.preparePS2Cast!=='function')throw Error('The local PS2 snapshot is incomplete.');
+  await mod.preparePS2Cast(prefix+'ps2-cast/');
+  return {settings,width:settings.width,height:settings.height,create,mix:()=>track};
+}
+async function addLocalPS2Versions(){
+ const selector=byId('ps2-study');if(!selector)return;
+ const projects=await ps2LocalProjects();
+ for(const [value,entry] of Object.entries(ps2ReferenceEntries)){
+  if(!ps2ProjectFor(projects,entry.slug)||[...selector.options].some(x=>x.value===value))continue;
+  const op=element('option',entry.label);op.value=value;selector.add(op);
+ }
+}
 function motionPreview(id, name, studyPreview){
   const get=part=>byId(id+'-'+part);
   const dialog=get('preview'),canvas=get('canvas'),play=get('play'),seek=get('seek');
@@ -259,52 +330,55 @@ function motionPreview(id, name, studyPreview){
   let localAnatomyStudies={};
   const basicGymOptions=gymModeSelect?[...choose.options].map(o=>[o.value,o.textContent]):[];
   let selectedGymMode=null,basicChoice='bench-split',proChoice=null;
-  let scene,config,animation,soundUrl;
+  let scene,config,animation,soundUrl;const encoded=id==='oyasu-club'?get('encoded'):null;let usingEncoded=false;
+  const renderClock=id==='roblox-inspired-pro';let playhead=0,lastTick=0;
   function pause(){
     cancelAnimationFrame(animation);
     animation=undefined;
-    audio.pause();
+    audio.pause();encoded?.pause();
     play.textContent='Play';
   }
-  function tick(){
-    const frame=Math.min(seek.max,Math.floor(audio.currentTime*config.fps));
+  function tick(now){
+    if(renderClock){playhead=advanceSilentPreview(playhead,now-lastTick,config.fps,Number(seek.max));lastTick=now;}
+    const frame=renderClock?Math.floor(playhead):Math.min(seek.max,Math.floor((usingEncoded?encoded.currentTime:audio.currentTime)*config.fps));
     if(frame!==seek.valueAsNumber){
       seek.value=frame;
-      scene.drawFrame(frame);
+      if(!usingEncoded)scene.drawFrame(frame);
     }
-    if(audio.ended) pause();
+    if(renderClock?frame>=Number(seek.max):(usingEncoded?encoded.ended:audio.ended)) pause();
     else animation=requestAnimationFrame(tick);
   }
   seek.oninput=()=>{
     pause();
-    audio.currentTime=seek.valueAsNumber/config.fps;
-    scene.drawFrame(seek.valueAsNumber);
+    if(usingEncoded)encoded.currentTime=seek.valueAsNumber/config.fps;else audio.currentTime=seek.valueAsNumber/config.fps;
+    if(renderClock)playhead=seek.valueAsNumber;
+    if(!usingEncoded)scene.drawFrame(seek.valueAsNumber);
   };
   play.onclick=async()=>{
     if(animation!==undefined){pause();return;}
-    if(audio.ended||seek.valueAsNumber===Number(seek.max)){audio.currentTime=0;seek.value=0;scene.drawFrame(0);}
+    const media=usingEncoded?encoded:audio;if(media.ended||seek.valueAsNumber===Number(seek.max)){media.currentTime=0;seek.value=0;if(!usingEncoded)scene.drawFrame(0);}
     try{
-      await audio.play();
+      if(renderClock){playhead=seek.valueAsNumber;lastTick=performance.now();}else await media.play();
       if(!dialog.open){pause();return;}
       play.textContent='Pause';
       animation=requestAnimationFrame(tick);
     }catch(error){feedback.textContent='Could not play the motion study. '+error.message;}
   };
   mute.onclick=()=>{
-    audio.muted=!audio.muted;
+    audio.muted=!audio.muted;if(encoded)encoded.muted=audio.muted;
     mute.textContent=audio.muted?'Unmute':'Mute';
     mute.setAttribute('aria-pressed',String(audio.muted));
   };
   get('close').onclick=()=>dialog.close();
-  dialog.onclose=pause;
+  dialog.onclose=()=>{pause();if(id==='roblox-inspired'||id==='roblox-inspired-pro'||id==='oyasu-club'){scene?.dispose?.();scene=null;config=null;if(soundUrl){URL.revokeObjectURL(soundUrl);soundUrl=null;}audio.removeAttribute('src');if(encoded){encoded.pause();encoded.removeAttribute('src');encoded.load();encoded.hidden=true;canvas.hidden=false;usingEncoded=false;}}};
   guide.onclick=async()=>{
     doc.hidden=!doc.hidden;
     guide.setAttribute('aria-expanded',String(!doc.hidden));
     if(doc.hidden||doc.childElementCount)return;
     doc.textContent='Loading style guide…';
     try{
-      const {text}=await request(['ps2','3d-film-pro','paper-systems'].includes(id)?'/style-previews/'+id+'-guide.json':'/api/studio/'+id+'/guide');
-      doc.replaceChildren(renderMarkdown(text));
+      const {text}=await request(['ps2','3d-film-pro','paper-systems','roblox-inspired','roblox-inspired-pro'].includes(id)?'/style-previews/'+id+'-guide.json':'/api/studio/'+id+'/guide');
+      doc.replaceChildren(renderMarkdown(await withProductionStandard(text)));
     }catch(error){doc.textContent=error.message;}
   };
 
@@ -335,17 +409,28 @@ function motionPreview(id, name, studyPreview){
     pause();
     feedback.textContent='';
     if(gymModeSelect){gymModeSelect.disabled=gymSexSelect.disabled=choose.disabled=true;try{await configureGymStudies();}catch(error){feedback.textContent='3D Pro could not load: '+error.message;gymModeSelect.disabled=gymSexSelect.disabled=choose.disabled=false;return;}}
-    const study=choose?.value ?? studyPreview.defaultStudy;
+    const study=choose?.value ?? studyPreview.defaultStudy,quality='preview';
     const hair=hairSelect?.value??'off',cardMode=cardModeSelect?.value??(id==='arc-lockin-assets'?'glass':'solid'),crewTheme=crewThemeSelect?.value??'matched';
     const currentAnatomy=study.startsWith('anatomy:')?localAnatomyStudies[study.slice(8)]:null;
     if(anatomySexSelect){anatomySexSelect.hidden=(currentAnatomy?.sexes?.length??0)<2;for(const op of anatomySexSelect.options)op.disabled=!!currentAnatomy&&!currentAnatomy.sexes?.includes(op.value);if(currentAnatomy&&!currentAnatomy.sexes?.includes(anatomySexSelect.value))anatomySexSelect.value=currentAnatomy.sexes[0];}
     const background=gymBackgroundSelect?.value??'milky',gymMode=gymModeSelect?.value??'',sex=gymSexSelect?.value??(currentAnatomy?anatomySexSelect?.value:'male')??'male';
-    if(config?.uiStudy===study && config.hair===hair && config.cardMode===cardMode && config.crewTheme===crewTheme && config.gymMode===gymMode && config.sex===sex && config.background===background && scene){if(gymModeSelect)gymModeSelect.disabled=gymSexSelect.disabled=choose.disabled=false;return;}
+    if(config?.uiStudy===study && (config.quality??'preview')===quality && config.hair===hair && config.cardMode===cardMode && config.crewTheme===crewTheme && config.gymMode===gymMode && config.sex===sex && config.background===background && scene){if(gymModeSelect)gymModeSelect.disabled=gymSexSelect.disabled=choose.disabled=false;return;}
     const frameToRestore=config&&(config.uiStudy===study||id==='paper-systems')&&config.gymMode===gymMode?seek.valueAsNumber:0;
     play.disabled=seek.disabled=mute.disabled=true;if(anatomySexSelect)anatomySexSelect.disabled=true;
     if(choose) choose.disabled=true; if(hairSelect) hairSelect.disabled=true; if(cardModeSelect) cardModeSelect.disabled=true;if(crewThemeSelect)crewThemeSelect.disabled=true;
     try{
-      const {settings, width, height, create, mix}=await studyPreview.load(study,{hair,cardMode,crewTheme,gymMode,sex,background});
+      if(encoded){
+        const status=await request('/api/studio/oyasu-club/encoded/status').catch(()=>({available:[]}));
+        if(status.available?.includes(study)){
+          const {oyasuStudies}=await import('/style-previews/oyasu-club-preview.js?v=realism-motion-v11');const settings=oyasuStudies[study];
+          scene?.dispose?.();scene=null;if(soundUrl){URL.revokeObjectURL(soundUrl);soundUrl=null;}audio.removeAttribute('src');
+          usingEncoded=true;canvas.hidden=true;encoded.hidden=false;encoded.muted=audio.muted;encoded.src='/api/studio/oyasu-club/encoded/'+study;
+          await new Promise((resolve,reject)=>{const loaded=()=>{clean();resolve();},failed=()=>{clean();reject(Error('Encoded preview could not load.'));},clean=()=>{clearTimeout(timer);encoded.removeEventListener('loadedmetadata',loaded);encoded.removeEventListener('error',failed);};const timer=setTimeout(failed,20000);encoded.addEventListener('loadedmetadata',loaded,{once:true});encoded.addEventListener('error',failed,{once:true});encoded.load();});
+          config={...settings,uiStudy:study,quality,hair,cardMode,crewTheme,gymMode,sex,background};seek.max=settings.durationInFrames-1;seek.value=0;play.disabled=seek.disabled=mute.disabled=false;return;
+        }
+        usingEncoded=false;encoded.pause();encoded.removeAttribute('src');encoded.hidden=true;canvas.hidden=false;
+      }
+      const {settings, width, height, create, mix}=await studyPreview.load(study,{hair,cardMode,crewTheme,gymMode,sex,background,quality});
       canvas.width=width;
       canvas.height=height;
       scene?.dispose?.();
@@ -356,7 +441,7 @@ function motionPreview(id, name, studyPreview){
       soundUrl=nextUrl;
       audio.src=soundUrl;
       scene=nextScene;
-      config={...settings,uiStudy:study,hair,cardMode,crewTheme,gymMode,sex,background};
+      config={...settings,uiStudy:study,hair,cardMode,crewTheme,gymMode,sex,background,quality};
       seek.max=config.durationInFrames-1;
       seek.value=Math.min(frameToRestore,+seek.max);
       scene.drawFrame(seek.valueAsNumber);
@@ -372,7 +457,7 @@ function motionPreview(id, name, studyPreview){
   if(choose) choose.onchange=load; if(hairSelect) hairSelect.onchange=load; if(cardModeSelect) cardModeSelect.onchange=load;if(crewThemeSelect)crewThemeSelect.onchange=load;
   return async()=>{
     dialog.showModal();
-    
+    if(id==='ps2')await addLocalPS2Versions().catch(()=>{});
     await appendAnatomyStudies();
     if(id==='arc-lockin-assets'&&!choose.dataset.arcCatalog){
       try {
@@ -429,7 +514,7 @@ export async function initStyles(statusPromise){
     try{
       const doc=await loadDocument(style,kind);
       if(selected===style&&openDocument===kind){
-        viewer.replaceChildren(renderMarkdown(doc.text));
+        viewer.replaceChildren(renderMarkdown(kind==='guide'?await withProductionStandard(doc.text):doc.text));
         viewer.scrollTop=0;
       }
     }catch(error){if(selected===style&&openDocument===kind) viewer.textContent=error.message;}
@@ -442,7 +527,7 @@ export async function initStyles(statusPromise){
     copy.disabled=true;
     try{
       const doc=await loadDocument(style,'guide');
-      await navigator.clipboard.writeText(doc.text);
+      await navigator.clipboard.writeText(await withProductionStandard(doc.text));
       if(selected===style) feedback.textContent='Style prompt copied.';
     }catch(error){if(selected===style) feedback.textContent=error.message;}
     finally{copy.disabled=false;}

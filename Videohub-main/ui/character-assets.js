@@ -1,6 +1,6 @@
 const nativeFamilies=[
- {id:'basic',name:'Basic',kind:'2d',detail:'Original people and animals',cover:'basic'},
- {id:'vice-city',name:'Vice City',kind:'2d',detail:'Retro city cast',cover:'vice-city'},
+ {id:'basic',name:'Basic',kind:'3d',detail:'Inked dimensional white-faced people and animals',cover:'basic'},
+ {id:'vice-city',name:'Skin Basic',kind:'3d',detail:'Inked dimensional people with original skin colors',cover:'vice-city'},
  {id:'wojak',name:'Wojak Basic',kind:'2d',detail:'Expressive illustrated characters',cover:'wojak'},
  {id:'wojak-pro',name:'Wojak Pro',kind:'3d',detail:'Dimensional illustrated cast',cover:'wojak-pro'},
  {id:'vice-city-pro',name:'Vice City Pro',kind:'3d',detail:'Dimensional retro cast',cover:'vice-city-pro'},
@@ -12,12 +12,18 @@ const named=(x)=>x.replace(/(^.|-.)/g,m=>m.toUpperCase());
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>Object.assign(document.createElement(tag),{textContent:text??'',className:cls??''});
 const pick=(id,label)=>new Option(label,id);
+export const blockFamilyEntries=(cast,family)=>Object.entries(cast).filter(([,spec])=>!family||(family==='rounded'?spec.silhouette==='rounded':spec.silhouette!=='rounded'));
 export async function initCharacterAssets(statusPromise,mountNative,unmountNative){
   const status=await statusPromise;
   const root=$('assets'),cards=$('character-asset-cards'),filter=$('character-asset-filter'),search=$('character-asset-search'),detail=$('character-asset-info'),selector=$('character-asset-model'),canvas=$('character-asset-canvas'),flat=$('character-asset-flat'),actions=$('character-asset-actions'),angle=$('character-asset-angle'),zoom=$('character-asset-zoom'),play=$('character-asset-play'),clip=$('character-asset-clip'),name=$('character-asset-name'),note=$('character-asset-feedback'),panel=$('character-asset-preview');
-  let inspector=null,animation=0,selected=null,selEpoch=0,motion=[],dModule,dFullModule,aModule,time=0,available=[];const variants=$('character-asset-variants'),costume=$('character-asset-costume'),costumeLabel=$('character-asset-costume-label'),expression=$('character-asset-expression'),expressionLabel=$('character-asset-expression-label'),focus=$('character-asset-focus'),focusLabel=$('character-asset-focus-label'),quaterniusControls=$('quaternius-customization'),hair=$('quaternius-hair'),beard=$('quaternius-beard'),beardLabel=$('quaternius-beard-label'),tone=$('quaternius-tone'),hairTone=$('quaternius-hair-tone'),quality=$('character-asset-quality'),qualityLabel=$('character-asset-quality-label'),nativeHair=$('vitruvian-hair'),nativeHairLabel=$('vitruvian-hair-label'),lookLabel=$('vitruvian-look-label'),lighting=$('vitruvian-look'),wardrobeLabel=$('vitruvian-wardrobe-label'),wardrobe=$('vitruvian-wardrobe'),identityLabel=$('vitruvian-identity-label'),identity=$('vitruvian-identity'),hairQuick=$('vitruvian-hair-quick'),hairCards=$('vitruvian-hair-cards'),hairCloseup=$('vitruvian-hair-closeup'),wardrobeQuick=$('vitruvian-wardrobe-quick'),wardrobeCards=$('vitruvian-wardrobe-cards'),bodyQuick=$('vitruvian-body-quick'),bodyCards=$('vitruvian-body-cards'); let fittedOutfits=[],fittedChoice='original',bodyChoice='athletic',bodyPresets=[];
+  let blockInspector=null,blockOutfit='original',inspector=null,animation=0,selected=null,selEpoch=0,motion=[],dModule,dFullModule,aModule,time=0,available=[];const variants=$('character-asset-variants'),costume=$('character-asset-costume'),costumeLabel=$('character-asset-costume-label'),expression=$('character-asset-expression'),expressionLabel=$('character-asset-expression-label'),focus=$('character-asset-focus'),focusLabel=$('character-asset-focus-label'),quaterniusControls=$('quaternius-customization'),hair=$('quaternius-hair'),beard=$('quaternius-beard'),beardLabel=$('quaternius-beard-label'),tone=$('quaternius-tone'),hairTone=$('quaternius-hair-tone'),quality=$('character-asset-quality'),qualityLabel=$('character-asset-quality-label'),nativeHair=$('vitruvian-hair'),nativeHairLabel=$('vitruvian-hair-label'),lookLabel=$('vitruvian-look-label'),lighting=$('vitruvian-look'),wardrobeLabel=$('vitruvian-wardrobe-label'),wardrobe=$('vitruvian-wardrobe'),identityLabel=$('vitruvian-identity-label'),identity=$('vitruvian-identity'),hairQuick=$('vitruvian-hair-quick'),hairCards=$('vitruvian-hair-cards'),hairCloseup=$('vitruvian-hair-closeup'),wardrobeQuick=$('vitruvian-wardrobe-quick'),wardrobeCards=$('vitruvian-wardrobe-cards'),bodyQuick=$('vitruvian-body-quick'),bodyCards=$('vitruvian-body-cards'); let fittedOutfits=[],fittedChoice='original',bodyChoice='athletic',bodyPresets=[];
   let groups=nativeFamilies.filter(a=>status.edition!=='community'||status.styles?.includes(a.id)).map(a=>({...a,mode:'native'}));
-  if(status.edition!=='community'||status.styles?.includes('arc-lockin-assets')) {
+  if(status.edition!=='community'||status.styles?.includes('roblox-inspired-pro'))groups.push(
+    {id:'roblox-inspired-pro',name:'Roblox-inspired 3D Pro',kind:'3d',detail:'Original block and school cast; sculpted hair, expressive faces and fitted clothing',mode:'block3d',blockPro:true,castFamily:'block',cover:'roblox-inspired-pro'},
+    {id:'rounded-3d-pro',name:'Rounded 3D Pro',kind:'3d',detail:'Six original rounded characters; soft silhouettes, expressive dot faces, independent hair and outfits',mode:'block3d',blockPro:true,castFamily:'rounded',cover:'rounded-3d-pro'}
+  );
+  if(status.edition!=='community'||status.styles?.includes('roblox-inspired'))groups.push({id:'roblox-inspired',name:'Roblox-inspired 3D',kind:'3d',detail:'Original block cast, swappable outfits, motions and expressions',mode:'block3d',cover:'roblox-inspired'});
+  if(status.edition!=='community') {
     try{const r=await fetch('/api/studio/character-assets');if(!r.ok)throw Error('Asset catalog unavailable');available=await r.json();}catch(e){note.textContent=e.message}
     for(const label of ['Gym Explainer Pro','Vitruvian','Quaternius','Quaternius Classic']){
             let models=available.filter(m=>m.group===label&&!m.wardrobeFor);
@@ -40,6 +46,7 @@ export async function initCharacterAssets(statusPromise,mountNative,unmountNativ
   function draw(){
     if(!selected)return;
     if(!flat.hidden){
+      if(selected.mode==='block3d'&&blockInspector){blockInspector.draw({angle:Number(angle.value)*Math.PI/180,zoom:Number(zoom.value),seconds:time,action:clip.value,expression:expression.value,focus:focus.value,light:lighting.value});return;}
       const c=flat.getContext('2d');c.fillStyle='#d4d8dc';c.fillRect(0,0,flat.width,flat.height);
       if(selected.mode==='diagram'&&dModule){dFullModule?.drawDiagramFullBody(c,selector.value,320,510,.80*Number(zoom.value),Number(angle.value)*Math.PI/180,{expression:clip.value||'calm',blink:Math.sin(time*2)>.97?1:0});}
       if(selected.mode==='arc'&&aModule){aModule.drawArcMascot(c,180,140,280,{face:selector.value,move:clip.value||'idle',costume:costume.value||null,t:time});}
@@ -54,6 +61,14 @@ export async function initCharacterAssets(statusPromise,mountNative,unmountNativ
     const previous=preserve?{costume:costume.value,angle:angle.value,zoom:zoom.value,focus:focus.value,clip:clip.value,expression:expression.value,hair:nativeHair.value,identity:identity.value,body:bodyChoice,outfit:fittedChoice}:null;
         stop();if(selected.mode!=="arc")costumeLabel.hidden=true;const epoch=++selEpoch;time=0;note.textContent='';clip.replaceChildren();expression.replaceChildren();expressionLabel.hidden=true;focusLabel.hidden=true;quaterniusControls.hidden=true;qualityLabel.hidden=true;nativeHairLabel.hidden=true;hairQuick.hidden=true;hairCards.replaceChildren();wardrobeQuick.hidden=true;wardrobeCards.replaceChildren();bodyQuick.hidden=true;bodyCards.replaceChildren();fittedOutfits=[];bodyPresets=[];bodyChoice=previous?.body??"athletic";lookLabel.hidden=true;wardrobeLabel.hidden=true;identityLabel.hidden=true;focus.value='body';hairCloseup.textContent='Face close-up';angle.value='0';zoom.value='1';
     for(const button of variants.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.model===selector.value));
+    blockInspector?.dispose();blockInspector=null;
+    if(selected.mode==='block3d'){
+      inspector?.clear();canvas.hidden=true;flat.hidden=false;actions.hidden=false;angle.disabled=zoom.disabled=false;
+      const m=selected.blockPro?await import('/style-previews/roblox-inspired-pro-preview.js?v=pro-character-families-v26'):await import('/style-previews/roblox-inspired-preview.js?v=basic-story-casting-v3');if(epoch!==selEpoch)return;
+      blockOutfit=preserve?blockOutfit:'original';wardrobeLabel.hidden=false;wardrobe.replaceChildren(pick('original','Original outfit'),...Object.entries(m.cast).filter(([k,v])=>!m.fitFamily||m.fitFamily(v)===m.fitFamily(m.cast[selector.value])).map(([k,v])=>pick(k,v.name+' · '+v.outfit)));wardrobe.value=blockOutfit;
+      expressionLabel.hidden=focusLabel.hidden=lookLabel.hidden=false;expression.replaceChildren(...m.expressions.map(k=>pick(k,named(k))));clip.replaceChildren(...(selected.blockPro?['idle','guard','walk','run','talk','wave','inspect','point','startled','hold','orbit']:['idle','walk','run','talk','wave','inspect','point','startled','hold','orbit']).map(k=>pick(k,named(k))));lighting.replaceChildren(...[['studio','Studio'],['bright','Bright daylight'],['night','Moonlit thriller'],['autumn','Autumn sunset']].map(([k,v])=>pick(k,v)));
+      blockInspector=m.createBlockCastInspector(flat,selector.value,blockOutfit);play.disabled=false;note.textContent=selected.castFamily==='rounded'?'Rounded original cast · expressive dot faces · soft articulated bodies · fitted clothing':selected.blockPro?'Premium original cast · story-ready body profiles · fitted clothing · expressive face and physical joints':'Original rigid articulated block anatomy · separate garments · nine expressions · ten poses · original asset, no Roblox meshes.';draw();return;
+    }
     if(selected.mode==='diagram'||selected.mode==='arc'){
       inspector?.clear();canvas.hidden=true;flat.hidden=false;actions.hidden=false;angle.disabled=zoom.disabled=selected.mode==='arc';
       if(selected.mode==='diagram'){clip.replaceChildren(...Object.keys(dModule.diagramFaces).map(k=>pick(k,named(k))));note.textContent='Original 2D cast • expression preview';}
@@ -104,13 +119,13 @@ export async function initCharacterAssets(statusPromise,mountNative,unmountNativ
     }catch(e){if(epoch===selEpoch){note.textContent='Could not load the model: '+e.message;actions.hidden=true;}}
   }
   async function choose(group){
-    stop();++selEpoch;selected=group;for(const button of cards.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.asset===group.id));
+    stop();blockInspector?.dispose();blockInspector=null;++selEpoch;selected=group;for(const button of cards.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.asset===group.id));
     name.textContent=group.name;detail.textContent=group.detail;
     if(group.mode==='native'){
       inspector?.clear();panel.hidden=true;unmountNative(false);await mountNative(group.id);return;
     }
         unmountNative(true);panel.hidden=false;selector.replaceChildren();clip.replaceChildren();note.textContent='';variants.replaceChildren();variants.hidden=true;costumeLabel.hidden=group.mode!=='arc';
-    if(group.mode==='gym-basic'){
+    if(group.mode==='block3d'){const m=group.blockPro?await import('/style-previews/roblox-inspired-pro-preview.js?v=pro-character-families-v26'):await import('/style-previews/roblox-inspired-preview.js?v=basic-story-casting-v3');if(selected!==group)return;const entries=blockFamilyEntries(m.cast,group.castFamily);selector.replaceChildren(...entries.map(([k,v])=>pick(k,v.name)));for(const [k,v] of entries){const b=node('button',null,'character-model-tile');b.type='button';b.dataset.model=k;const img=node('img');img.src='/style-previews/character-thumbs/models/'+(group.blockPro?'block-pro-':'block-')+k+'.jpg';img.alt='';img.loading='lazy';img.onerror=()=>img.remove();b.append(img,node('span',v.name));b.onclick=()=>{selector.value=k;selectModel().catch(e=>note.textContent=e.message)};variants.append(b);}variants.hidden=false;}else if(group.mode==='gym-basic'){
       selector.replaceChildren(pick('male','Male athlete'),pick('female','Female athlete'));
     }else if(group.mode==='diagram'||group.mode==='diagram3d') {
       dModule??=await import('/api/studio/diagram-motion/characters.mjs');if(group.mode==='diagram')dFullModule??=await import('/api/studio/diagram-motion/turntable.mjs');
@@ -145,19 +160,19 @@ export async function initCharacterAssets(statusPromise,mountNative,unmountNativ
   }}
   selector.onchange=()=>selectModel().catch(e=>{note.textContent=e.message;});
     hair.onchange=beard.onchange=()=>inspector?.setHair(hair.value,beard.value==='1').catch(e=>{note.textContent=e.message;});
-  tone.onchange=()=>inspector?.setSkinTone(tone.value).catch(e=>{note.textContent=e.message;});hairTone.oninput=()=>inspector?.setHairTone(hairTone.value);nativeHair.onchange=()=>{for(const b of hairCards.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.hair===nativeHair.value));inspector?.setHairVariant(nativeHair.value).catch(e=>{note.textContent=e.message;});};hairCloseup.onclick=()=>{focus.value=focus.value==='face'?'body':'face';hairCloseup.textContent=focus.value==='face'?'Full body':'Face close-up';draw();};lighting.onchange=()=>inspector?.setLook(lighting.value);identity.onchange=()=>{try{inspector?.setIdentity(identity.value);const current=selected?.models?.find(m=>m.id===selector.value);const base=current?.baseAssetId??current?.id;const card=selected?.models?.find(m=>m.baseAssetId===base&&m.identityPreset===identity.value);if(card){selector.value=card.id;for(const btn of variants.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.model===card.id));}}catch(e){note.textContent=e.message;}};quality.onchange=()=>selectModel(true).catch(e=>{note.textContent=e.message;});wardrobe.onchange=()=>selectModel(true).catch(e=>{note.textContent=e.message;});
-  clip.onchange=syncMotion;costume.onchange=()=>{if(selected?.mode==="glb")inspector?.setArcAccessory(costume.value);else draw();};expression.onchange=()=>inspector?.setExpression(expression.value);focus.onchange=draw;angle.oninput=zoom.oninput=draw;
+  tone.onchange=()=>inspector?.setSkinTone(tone.value).catch(e=>{note.textContent=e.message;});hairTone.oninput=()=>inspector?.setHairTone(hairTone.value);nativeHair.onchange=()=>{for(const b of hairCards.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.hair===nativeHair.value));inspector?.setHairVariant(nativeHair.value).catch(e=>{note.textContent=e.message;});};hairCloseup.onclick=()=>{focus.value=focus.value==='face'?'body':'face';hairCloseup.textContent=focus.value==='face'?'Full body':'Face close-up';draw();};lighting.onchange=()=>selected?.mode==='block3d'?draw():inspector?.setLook(lighting.value);identity.onchange=()=>{try{inspector?.setIdentity(identity.value);const current=selected?.models?.find(m=>m.id===selector.value);const base=current?.baseAssetId??current?.id;const card=selected?.models?.find(m=>m.baseAssetId===base&&m.identityPreset===identity.value);if(card){selector.value=card.id;for(const btn of variants.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.model===card.id));}}catch(e){note.textContent=e.message;}};quality.onchange=()=>selectModel(true).catch(e=>{note.textContent=e.message;});wardrobe.onchange=()=>{if(selected?.mode==='block3d')blockOutfit=wardrobe.value;selectModel(true).catch(e=>{note.textContent=e.message;});};
+  clip.onchange=syncMotion;costume.onchange=()=>{if(selected?.mode==="glb")inspector?.setArcAccessory(costume.value);else draw();};expression.onchange=()=>selected?.mode==='block3d'?draw():inspector?.setExpression(expression.value);focus.onchange=draw;angle.oninput=zoom.oninput=draw;
   play.onclick=()=>{if(animation){stop();return;}play.textContent='Pause';play.setAttribute('aria-pressed','true');const start=performance.now(),offset=time,initial=Number(angle.value);function tick(now){
     if(root.hidden){stop();return;}time=offset+(now-start)/1000;
-    if(!flat.hidden){if(selected.mode==='diagram')angle.value=String((initial+time*35)%360);draw();}
+    if(!flat.hidden){if(selected.mode==='diagram'||(selected.mode==='block3d'&&clip.value==='orbit'))angle.value=String((initial+time*35)%360);draw();}
     else if(clip.value===''){angle.value=String((initial+time*35)%360);draw();}
     else{const duration=motion.find(a=>a.id===clip.value)?.seconds||1;time%=duration;draw();}
     animation=requestAnimationFrame(tick);
   }animation=requestAnimationFrame(tick)};
   $('character-asset-save').onclick=()=>{const a=node('a');a.href=(flat.hidden?canvas:flat).toDataURL('image/png');a.download=(selector.value||selected.id)+'.png';a.click();};
   $('character-asset-reset').onclick=()=>{stop();time=0;angle.value='0';zoom.value='1';draw();};
-  window.addEventListener('hashchange',()=>{if(location.hash!=='#assets'){stop();inspector?.clear();}});
-  window.addEventListener('pagehide',()=>{stop();inspector?.dispose();},{once:true});
+  window.addEventListener('hashchange',()=>{if(location.hash!=='#assets'){stop();inspector?.clear();blockInspector?.dispose();blockInspector=null;}});
+  window.addEventListener('pagehide',()=>{stop();inspector?.dispose();blockInspector?.dispose();},{once:true});
   filter.onchange=search.oninput=renderCards;renderCards();
   await choose(groups.find(g=>g.id==='quaternius'&&g.models?.some(m=>m.available))??groups.find(g=>g.id==='basic')??groups[0]);
   return {resume(){if(selected)choose(selected).catch(e=>{note.textContent=e.message;})}};

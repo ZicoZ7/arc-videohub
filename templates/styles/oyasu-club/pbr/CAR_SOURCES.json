@@ -1,0 +1,18 @@
+[
+  {
+    "name": "alpine_coupe",
+    "source": "https://mint.gg/free-3d-models/matte-black-coupe",
+    "download": "https://cdn.mint.gg/owned-artifacts/847b8d656d79215c7e2ebf2c79fd9168f5195f4ed2f86ab98bf6399b1e60c289",
+    "license": "CC0 1.0",
+    "triangles": 18576,
+    "sha256": "581aa5398df0ec21d8130d48fcbcd2973a3a90d8cfa88ce197e122b122f175fd"
+  },
+  {
+    "name": "alpine_roadster",
+    "source": "https://mint.gg/free-3d-models/red-convertible-car",
+    "download": "https://cdn.mint.gg/owned-artifacts/48c95586d9659a9fad98a8608fb861887fde81196cf1c7679bd3a0840e5c7d35",
+    "license": "CC0 1.0",
+    "triangles": 18740,
+    "sha256": "32ac21d82b82a3a83f9d307b8dabda796dd72eb1bb41822e102b1d4d18fe1841"
+  }
+]

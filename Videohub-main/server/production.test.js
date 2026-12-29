@@ -1,0 +1,140 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Each node:test file gets its own data and workspace; never open the real board.
+const scratch=fs.mkdtempSync(path.join(path.resolve('.test-tmp'),'production-'));
+process.env.VIDEOHUB_DATA_DIR=path.join(scratch,'data');
+process.env.VIDEOHUB_BASE_DIR=path.join(scratch,'workspace');
+process.env.HOME=process.env.USERPROFILE=path.join(scratch,'home');
+process.env.APPDATA=path.join(scratch,'home','AppData');
+const {createBatch,updateBatch,addItem,importLocal,updateItem,board,linkProject,renderDestination,recordRender,assetFor,setTrashed,trashOverview,previewPurge,purgeTrash}=await import('./production.js');
+const {linkOutput,linkGoes}=await import('./ciktilar.js');
+
+test('batch uses permanent IDs, local files, briefs, and persistent rendering state',async()=>{
+ const batch=createBatch({title:'Day 1',style:'Paper Systems + PS2 Athlete',brief:'Vertical, natural acting'});
+ const input=path.join(scratch,'ref-a.mp4');fs.writeFileSync(input,'fixture');
+ const input2=path.join(scratch,'ref-b.mp4');fs.writeFileSync(input2,'fixture two');
+ const r=await importLocal(batch.id,{paths:[input,input2]});assert.equal(r.accepted.length,2);assert.equal(r.failed.length,0);
+ let b=board().batches[0];assert.equal(b.counts.ready,2);
+ const item=b.items[0];assert.equal(item.references[0].size,7);assert(fs.existsSync(input));
+ assert.equal(fs.readFileSync(assetFor(item.id,item.references[0].id),'utf8'),'fixture');
+ updateBatch(batch.id,{title:'Renamed Day 1'});updateItem(item.id,{title:'New creative title',style:'Explainer Pro + Arc 3D presenter',brief:'Use captions and clear gestures'});
+ b=board().batches[0];assert.equal(b.items[0].id,item.id);assert.equal(b.folder,batch.folder);assert.equal(b.items[0].folder,item.folder);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(item.folder,'brief.json'),'utf8')).style,'Explainer Pro + Arc 3D presenter');
+ const pdir=item.filmFolder;fs.mkdirSync(pdir,{recursive:true});fs.writeFileSync(path.join(pdir,'render.js'),'// scratch project');
+ const project={id:'p1',path:pdir,title:'Editable film',rootType:'container',meta:{},outputs:[]};
+ assert.equal(renderDestination(project).itemId,item.id,'assigned folder associates without manual link');
+ assert.equal(board([project]).batches[0].items[0].projects[0].id,'p1');linkProject(item.id,project);
+ assert.equal(board([project]).batches[0].items[0].status,'creating');
+ const other=b.items[1];assert.throws(()=>linkProject(other.id,project),/already belongs/);
+ const marker=JSON.parse(fs.readFileSync(path.join(pdir,'.videohub','project.json'),'utf8'));assert.equal(marker.productionItemId,item.id);
+ updateItem(item.id,{stage:'review'});assert.equal(board([project]).batches[0].items[0].status,'review');
+ const dest=renderDestination(project);assert.equal(dest.itemId,item.id);
+ assert.equal(board([project],[{id:'job',project:'p1',state:'running',progress:.5,production:dest}]).batches[0].items[0].status,'rendering');
+ assert.throws(()=>updateItem(item.id,{done:true}),/Select a finished video/);
+ const made=path.join(pdir,'Selected YouTube Title.mp4');fs.writeFileSync(made,'final fixture');
+ const result=linkOutput(made,{outputTitle:'Selected YouTube Title',kind:'final',production:dest});
+ assert.equal(path.dirname(result),dest.dir);assert.equal(path.basename(result),'Selected YouTube Title.mp4');
+ assert.equal(fs.readFileSync(result,'utf8'),'final fixture');assert.equal(linkGoes(made),false);
+ recordRender({itemId:item.id,projectId:'p1',source:made,linked:result,jobId:'job',version:1});
+ recordRender({itemId:item.id,projectId:'p1',source:made,linked:result,jobId:'job',version:1});
+ let info=board([project]).batches[0].items[0];assert.equal(info.status,'finished');assert.equal(info.results.length,1);
+ updateItem(item.id,{done:true});assert.equal(board([project]).batches[0].counts.done,1);
+ const next=path.join(pdir,'Selected YouTube Title (2).mp4');fs.writeFileSync(next,'revised fixture');
+ const nextResult=linkOutput(next,{outputTitle:'Selected YouTube Title',production:dest});
+ recordRender({itemId:item.id,projectId:'p1',source:next,linked:nextResult,jobId:'job2',version:2});
+ info=board([project]).batches[0].items[0];assert.equal(info.done,false);assert.equal(info.results.length,2);assert.equal(info.status,'finished');
+ assert.throws(()=>recordRender({itemId:item.id,linked:input}),/does not belong/);
+ assert.equal(fs.readFileSync(result,'utf8'),'final fixture');
+ const ordinary=path.join(scratch,'normal.mp4');fs.writeFileSync(ordinary,'unrelated');
+ const ordinaryLink=linkOutput(ordinary,{title:'Normal'});assert(!ordinaryLink.includes('Production'));
+});
+test('only missing reference blocks a new item; notes are optional',async()=>{
+ const batch=createBatch({title:'Day 2'}),item=addItem(batch.id,{title:'Research'});
+ const info=board().batches.find(b=>b.id===batch.id).items[0];
+ assert.deepEqual(info.missing,['reference']);assert.equal(info.status,'draft');
+ const result=await importLocal(batch.id,{paths:['../../secret.txt',path.join(scratch,'missing.mp4')]});
+ assert.equal(result.accepted.length,0);assert.equal(result.failed.length,2);assert.equal(board().batches.find(b=>b.id===batch.id).items.length,1);
+ const added=await importLocal(batch.id,{paths:[path.join(scratch,'ref-a.mp4')]});assert.equal(added.accepted.length,1);assert.equal(board().batches.find(b=>b.id===batch.id).items[1].status,'ready');
+});
+
+
+test('trash and restore batch, item and files without removing media or project associations',async()=>{
+ const batch=createBatch({title:'Trash test'});
+ const original=path.join(scratch,'ref-a.mp4');
+ await importLocal(batch.id,{paths:[original]});
+ const item=board().batches.find(b=>b.id===batch.id).items[0],ref=item.references[0];
+ const entry={kind:'asset',batchId:batch.id,itemId:item.id,assetId:ref.id};
+ setTrashed(entry);
+ let state=board(),current=state.batches.find(b=>b.id===batch.id).items[0];
+ assert.equal(current.references.length,0);assert.equal(current.status,'draft');
+ assert.equal(state.trash.find(t=>t.assetId===ref.id).title,ref.name);
+ assert(fs.existsSync(ref.path));assert(fs.existsSync(original));assert.throws(()=>assetFor(item.id,ref.id),/unavailable/);
+ setTrashed(entry,[],[],true);assert.equal(assetFor(item.id,ref.id),ref.path);
+ const pdir=item.filmFolder;fs.mkdirSync(pdir,{recursive:true});const project={id:'trash-film',path:pdir,title:'Film',meta:{},outputs:[]};
+ const card={kind:'item',batchId:batch.id,itemId:item.id},group={kind:'batch',batchId:batch.id};
+ assert.throws(()=>setTrashed(card,[project],[{project:project.id,state:'running'}]),/queued or running/);
+ const dest=renderDestination(project);const final=path.join(dest.dir,'test.mp4');fs.writeFileSync(final,'fixture');
+ const result=recordRender({itemId:item.id,projectId:project.id,linked:final});updateItem(item.id,{done:true});
+ const finalEntry={...entry,assetId:result.id};setTrashed(finalEntry);current=board([project]).batches.find(b=>b.id===batch.id).items[0];
+ assert.equal(current.results.length,0);assert.equal(current.done,false);assert.equal(current.selectedResult,null);assert(fs.existsSync(final));
+ setTrashed(finalEntry,[],[],true);assert.equal(board([project]).batches.find(b=>b.id===batch.id).items[0].selectedResult,result.id);
+ setTrashed(card);assert.equal(board().batches.find(b=>b.id===batch.id).items.length,0);assert.equal(renderDestination(project).itemId,item.id);
+ assert.throws(()=>updateItem(item.id,{title:'Hidden'}),/not found/);
+ setTrashed(group);state=board();assert(!state.batches.find(b=>b.id===batch.id));assert(state.trash.some(t=>t.batchId===batch.id&&t.kind==='batch'));
+ assert.throws(()=>setTrashed(card,[],[],true),/Restore the batch first/);
+ setTrashed(group,[],[],true);setTrashed(card,[],[],true);current=board([project]).batches.find(b=>b.id===batch.id).items[0];
+ assert.equal(current.id,item.id);assert.equal(current.references[0].id,ref.id);assert.equal(current.results[0].id,result.id);assert.equal(current.projects[0].id,project.id);
+ assert(!board().trash.some(t=>t.batchId===batch.id));
+});
+
+test('reviewed Production purge recycles only registered owned paths and preserves originals and editable films',async()=>{
+ const batch=createBatch({title:'Purge test'}),original=path.join(scratch,'purge-origin.mp4');fs.writeFileSync(original,'original reference bytes');
+ const imported=await importLocal(batch.id,{paths:[original]});assert.equal(imported.failed.length,0);
+ const item=board().batches.find(b=>b.id===batch.id).items[0],ref=item.references[0];
+ const film=item.filmFolder;fs.mkdirSync(film,{recursive:true});fs.writeFileSync(path.join(film,'keep.js'),'editable source');
+ const project={id:'purge-project',path:film,title:'Keep',rootType:'container',meta:{},outputs:[]};
+ const result=path.join(item.folder,'Results','film.mp4');const source=path.join(film,'film.mp4');fs.writeFileSync(source,'render result');fs.linkSync(source,result);
+ recordRender({itemId:item.id,projectId:project.id,linked:result,source});
+ const unknown=path.join(item.folder,'my-manual-notes.txt');fs.writeFileSync(unknown,'not a registered file');
+ const entry={kind:'batch',batchId:batch.id};setTrashed(entry);
+ const row=trashOverview([project]).entries.find(t=>t.batchId===batch.id);
+ assert.equal(row.mediaFiles,2);assert.equal(row.files,3);assert(row.bytes>row.reclaimable,'shared hard links do not promise reclaimed space');
+ const plan=previewPurge([row.key],[project]);assert.equal(plan.entries.length,1);assert.equal(plan.filesToRecycle.length,3);assert(!plan.filesToRecycle.some(f=>f.path===source||f.path===original||f.path===unknown));
+ assert.throws(()=>previewPurge([row.key],[project],[{project:project.id,state:'running'}]),/queued or running/);
+ let touched=[];const bin=path.join(scratch,'fake-os-trash');fs.mkdirSync(bin,{recursive:true});
+ const fake=async files=>files.map((f,n)=>{assert(f.fileOnly&&f.ownedRoot===batch.folder);assert.equal(fs.lstatSync(f.path).isFile(),true);touched.push(f.path);fs.renameSync(f.path,path.join(bin,'entry-'+n));return{path:f.path,ok:true};});
+ await assert.rejects(()=>purgeTrash([row.key],'wrong',[project],[],fake),/changed since review/);assert.equal(touched.length,0);
+ const done=await purgeTrash([row.key],plan.fingerprint,[project],[],fake);assert.equal(done.removed.length,1);assert.equal(done.recycled,3);assert.equal(done.failed.length,0);
+ assert(fs.existsSync(original));assert(fs.existsSync(source));assert(fs.existsSync(unknown));assert(fs.existsSync(path.join(film,'keep.js')));
+ assert(!fs.existsSync(ref.path));assert(!fs.existsSync(result));assert(!trashOverview().entries.some(t=>t.batchId===batch.id));assert.equal(renderDestination(project),null);
+});
+test('partial OS recycle failure retains Trash entry, retry recognizes missing paths; stale review and redirected file are rejected',async()=>{
+ const batch=createBatch({title:'Partial purge'}),origin=path.join(scratch,'ref-a.mp4');
+ await importLocal(batch.id,{paths:[origin]});const item=board().batches.find(b=>b.id===batch.id).items[0];
+ const asset=item.references[0];setTrashed({kind:'item',batchId:batch.id,itemId:item.id});
+ let row=trashOverview().entries.find(t=>t.itemId===item.id);const plan=previewPurge([row.key]);
+ const bin=path.join(scratch,'fake-partial-bin');fs.mkdirSync(bin,{recursive:true});
+ const partial=await purgeTrash([row.key],plan.fingerprint,[],[],async files=>files.map(f=>{
+   if(f.path===asset.path)return{path:f.path,ok:false,error:'Bin not available'};
+   fs.renameSync(f.path,path.join(bin,path.basename(f.path)));return{path:f.path,ok:true};
+ }));
+ assert.equal(partial.removed.length,0);assert.equal(partial.failed.length,1);assert(fs.existsSync(asset.path));assert(trashOverview().entries.some(t=>t.itemId===item.id));
+ row=trashOverview().entries.find(t=>t.itemId===item.id);assert.equal(row.missing,1);
+ const retry=previewPurge([row.key]);assert.equal(retry.files,1);
+ const result=await purgeTrash([row.key],retry.fingerprint,[],[],async files=>files.map(f=>{fs.renameSync(f.path,path.join(bin,path.basename(f.path)));return{path:f.path,ok:true};}));
+ assert.equal(result.removed.length,1);assert(fs.existsSync(origin));
+ const other=addItem(batch.id,{title:'missing-file'});
+ await importLocal(batch.id,{paths:[origin],itemId:other.id});const a=board().batches.find(b=>b.id===batch.id).items.find(i=>i.id===other.id).references[0];
+ setTrashed({kind:'asset',batchId:batch.id,itemId:other.id,assetId:a.id});
+ const key=trashOverview().entries.find(t=>t.assetId===a.id).key;
+ const old=previewPurge([key]);fs.renameSync(a.path,a.path+'.saved');
+ fs.writeFileSync(a.path,'changed path content');
+ await assert.rejects(()=>purgeTrash([key],old.fingerprint,[],[],async()=>{throw Error('must not recycle');}),/changed since review/);
+ assert(fs.existsSync(a.path));
+ // A directory at the registered media path must never be handed to OS trash.
+ fs.unlinkSync(a.path);fs.mkdirSync(a.path);assert.throws(()=>previewPurge([key]),/not a regular Production file/);
+ assert(fs.statSync(a.path).isDirectory());assert(fs.existsSync(origin));
+});

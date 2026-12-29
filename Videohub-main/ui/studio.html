@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>Studio · arc LockIn Crew VideoHub</title>
-  <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+  <title>Studio &middot; arc LockIn Crew VideoHub</title>
+  <link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/studio-theme.css">
   <link rel="stylesheet" href="/rail.css">
@@ -18,19 +18,14 @@
 <body class="studio-page">
   <nav class="rail" id="rail" aria-label="Main"></nav>
   <div class="studio-shell">
-  <div class="local-strip">LOCAL WORKSPACE <span aria-hidden="true">✦</span> Video stays on this computer</div>
   <header class="bar">
-    <a class="brand" href="/#/"><img src="/icon.svg?v=2" width="34" height="34" alt="">arc LockIn Crew VideoHub<span> / Studio</span></a>
+    <a class="brand" href="/#/" aria-label="VideoHub home"><img src="/icon.svg?v=3" width="25" height="25" alt=""><span class="studio-brand-title">Studio</span><span class="studio-brand-detail">Creative workspace</span></a>
     <div class="studio-header-actions" id="studio-header-actions">
-    <a class="back" href="/#/">VideoHub home <span aria-hidden="true">↗</span></a>
+    <span class="studio-local" title="Video stays on this computer"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.5v5.5c0 4.4-3 7.8-7 9-4-1.2-7-4.6-7-9V6zM9 12l2.2 2.2L15.5 10"/></svg><span>Local workspace</span></span>
+    <a class="back" href="/#/" title="VideoHub home" aria-label="VideoHub home"><span>VideoHub home</span> <svg class="ui-action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10M19.5 4.5L11 13M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/></svg></a>
     </div>
   </header>
   <main>
-    <section id="linux-render-setup" class="panel" hidden aria-label="Linux export setup">
-      <h2>Set up MP4 export on Linux</h2>
-      <p>VideoHub needs a native Chrome, Chromium or Edge browser for export. Preview and transcription work without it. Snap and Flatpak browser packages are not supported for export.</p>
-      <p>On Ubuntu, <a href="https://support.google.com/chrome/answer/95346#zippy=%2Clinux" target="_blank" rel="noopener noreferrer">get Chrome’s Debian/Ubuntu .deb from Google</a>, install it and reopen VideoHub. The app does not install a browser or change browser settings.</p>
-    </section>
     <section id="community-first-run" class="panel community-setup" hidden aria-label="Community setup"></section>
     <section id="ffmpeg-setup" class="panel" hidden aria-label="FFmpeg setup">
       <h2>Set up video and audio tools</h2>
@@ -40,29 +35,29 @@
       <progress class="local-progress" aria-label="Download progress" hidden max="100"></progress>
       <p class="status" role="status"></p>
     </section>
-    <header class="workspace-hero">
+    <header class="workspace-hero studio-showcase-hero">
       <div class="workspace-hero-copy">
+        <p class="studio-eyebrow">CREATIVE WORKSPACE</p>
         <h1>Animation Studio</h1>
-        <p>Transcribe recordings, edit your timeline, and review films as they’re built.</p>
+        <p>Transcribe recordings, edit your timeline, and review films as they&rsquo;re built.</p>
       </div>
-      <div class="workspace-hero-art" aria-hidden="true"><img id="hero-image" src="/studio-hero.png" alt=""><span>VICE CITY</span></div>
+      <div class="workspace-hero-art" aria-hidden="true"><img id="hero-image" src="/studio-showcase.jpg" width="1376" height="768" alt=""></div>
     </header>
     <nav aria-label="Studio sections" class="tabs">
-      <a href="#transcribe" data-tab="transcribe">Transcribe</a>
-      <a href="#films" data-tab="films">Film library</a>
-      <a href="#cast" data-tab="cast">Cast &amp; poses</a>
-      <a href="#assets" data-tab="assets">2D &amp; 3D Assets</a>
-      <a href="#styles" data-tab="styles">Styles</a>
-      <a href="#locations" data-tab="locations">3D sets &amp; sound</a>
+      <a href="#transcribe" data-tab="transcribe"><svg class="studio-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5h6a3 3 0 0 1 3 3v3a6 6 0 0 1-12 0v-3a3 3 0 0 1 3-3zM3 11a9 9 0 0 0 18 0M12 20v2M8 22h8"/></svg><span>Transcribe</span></a>
+      <a href="#films" data-tab="films"><svg class="studio-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M7 6l2 4M12 6l2 4M17 6l2 4"/></svg><span>Film library</span></a>
+      <a href="#cast" data-tab="cast"><svg class="studio-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM4 11l8 2 8-2M12 9v7M6 21l6-5 6 5"/></svg><span>Cast &amp; poses</span></a>
+      <a href="#assets" data-tab="assets"><svg class="studio-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8zM3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/></svg><span>2D &amp; 3D Assets</span></a>
+      <a href="#styles" data-tab="styles"><svg class="studio-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.8s.8-1.7 2.4-1.7h1.8c2.1 0 3.7-1.6 3.7-3.7 0-4-3.8-7.6-8.5-7.6zM7.5 9h.1M11 6.9h.1M15.5 8h.1M8 14h.1"/></svg><span>Styles</span></a>
+      <a href="#locations" data-tab="locations"><svg class="studio-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4.5L20 8v8l-8 4.5L4 16zM4 8l8 4.5L20 8M12 12.5v8"/></svg><span>3D sets &amp; sound</span></a>
     </nav>
 
     <section id="transcribe" class="section" aria-label="Transcribe">
       <div class="layout">
         <form id="transcription-form" class="panel">
-          <h2>Add media</h2>
-          <p class="muted">Choose a video or audio file from this computer.</p>
+          <div class="studio-panel-heading"><span class="studio-panel-icon"><svg class="studio-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4.5M7.5 9L12 4.5 16.5 9M4.5 15v4.5h15V15"/></svg></span><div><h2>Add media</h2><p class="muted">Choose a video or audio file from this computer.</p></div></div>
           <div id="drop" class="drop">
-            <span class="drop-icon" aria-hidden="true">↥</span>
+            <span class="drop-icon" aria-hidden="true"><svg class="ui-action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4.5M7.5 9L12 4.5 16.5 9M4.5 15v4.5h15V15"/></svg></span>
             <label class="button accent" for="media">Choose video or audio</label>
             <input id="media" type="file" accept="audio/*,video/*,.mkv,.flac,.m4a,.opus,.wma,.avi,.aiff">
             <p id="picked" class="muted">Or drag a file here</p>
@@ -91,8 +86,8 @@
         </form>
 
         <div class="panel results">
-          <h2>Transcript</h2>
-          <p id="empty" class="muted">Your text and word-by-word timeline will appear here.</p>
+          <div class="studio-panel-heading"><span class="studio-panel-icon"><svg class="studio-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4.5 4.5v12.5H6zM13.5 3.5V8.5h5M9 12h6M9 15h6M9 18h3.5"/></svg></span><div><h2>Transcript</h2><p class="muted">Edit words and timing after transcription.</p></div></div>
+          <div id="empty" class="studio-transcript-empty"><svg class="studio-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10M7 12h10M7 16h6M19 19H5V5h14z"/></svg><strong>No transcript yet</strong><span>Choose media to begin. Your text and word-by-word timeline will appear here.</span></div>
           <div id="result" hidden>
             <p id="attachment" class="status" hidden></p>
             <label for="transcript-text">Script</label>
@@ -123,7 +118,7 @@
       <div class="panel film-panel">
         <div class="film-heading">
           <div><h2>Film library</h2><p class="muted">Watch the live build or a saved version. Pause on a frame, draw a marker or attach a reference image, then send the note.</p></div>
-          <a id="full-review" class="button" hidden>Full-size review ↗</a>
+          <a id="full-review" class="button" hidden>Full-size review <svg class="ui-action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10M19.5 4.5L11 13M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/></svg></a>
         </div>
         <div class="fields film-fields">
           <label>Film<select id="library-film"></select></label>
@@ -161,7 +156,7 @@
         <div class="panel controls">
           <h2>Character controls</h2>
           <label for="cast-style">Art style</label>
-          <select id="cast-style"><option value="vice-city">Vice City</option><option value="vice-city-pro">Vice City Pro</option><option value="basic">Basic</option><option value="3d-film">3D Film</option><option value="3d-film-pro">3D Film Pro</option><option value="ps2">PS2</option><option value="wojak">Wojak Basic</option><option value="wojak-pro">Wojak Pro</option></select>
+          <select id="cast-style"><option value="vice-city">Skin Basic</option><option value="vice-city-pro">Vice City Pro</option><option value="basic">Basic</option><option value="3d-film">3D Film</option><option value="3d-film-pro">3D Film Pro</option><option value="ps2">PS2</option><option value="wojak">Wojak Basic</option><option value="wojak-pro">Wojak Pro</option></select>
           <div id="toon-cast-controls">
           <label for="character">Character</label><select id="character"></select>
           <label for="pose">Pose</label><select id="pose"></select>
@@ -274,10 +269,10 @@
         </div>
         <div id="alternative-style-cards" class="style-cards"></div>
         <button id="alternative-style-more" class="button" type="button" hidden>Show more</button>
-        <p id="alternative-style-status" class="status" role="status">Loading alternative styles…</p>
+        <p id="alternative-style-status" class="status" role="status">Loading alternative styles&hellip;</p>
       </div>
       <dialog id="glass-edit-preview" class="panel style-dialog" aria-labelledby="glass-edit-title">
-        <div class="film-heading"><h2 id="glass-edit-title">Glass Edit</h2><button id="glass-edit-close" type="button" aria-label="Close preview">×</button></div>
+        <div class="film-heading"><h2 id="glass-edit-title">Glass Edit</h2><button id="glass-edit-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="glass-edit-canvas" width="1280" height="720" aria-label="Glass Edit motion study"></canvas>
         <div class="actions">
           <button id="glass-edit-play" type="button" disabled>Play</button>
@@ -293,14 +288,14 @@
         <p id="glass-edit-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="pixel-explain-preview" class="panel style-dialog" aria-labelledby="pixel-explain-title">
-        <div class="film-heading"><h2 id="pixel-explain-title">Pixel Explain</h2><button id="pixel-explain-close" type="button" aria-label="Close preview">×</button></div>
+        <div class="film-heading"><h2 id="pixel-explain-title">Pixel Explain</h2><button id="pixel-explain-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="pixel-explain-canvas" width="540" height="960" aria-label="Lantern Market motion study"></canvas>
         <div class="actions">
           <button id="pixel-explain-play" type="button" disabled>Play</button>
           <button id="pixel-explain-mute" type="button" aria-pressed="false" disabled>Mute</button>
           <select id="pixel-explain-study" aria-label="Pixel Explain study">
-            <option value="market">Lantern Market · Character-led</option>
-            <option value="layout">Stall Layout · Props &amp; Diagrams</option>
+            <option value="market">Lantern Market &middot; Character-led</option>
+            <option value="layout">Stall Layout &middot; Props &amp; Diagrams</option>
           </select>
           <input id="pixel-explain-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
           <button id="pixel-explain-guide" type="button" aria-controls="pixel-explain-document" aria-expanded="false">Style guide</button>
@@ -309,7 +304,7 @@
         <p id="pixel-explain-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="explainer-pro-preview" class="panel style-dialog" aria-labelledby="explainer-pro-title">
-        <div class="film-heading"><h2 id="explainer-pro-title">Explainer Pro</h2><button id="explainer-pro-close" type="button" aria-label="Close preview">x</button></div>
+        <div class="film-heading"><h2 id="explainer-pro-title">Explainer Pro</h2><button id="explainer-pro-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="explainer-pro-canvas" width="720" height="1280" aria-label="Explainer Pro motion study"></canvas>
         <div class="actions">
           <button id="explainer-pro-play" type="button" disabled>Play</button>
@@ -341,7 +336,7 @@
         <p id="explainer-pro-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="paper-systems-preview" class="panel style-dialog" aria-labelledby="paper-systems-title">
-        <div class="film-heading"><h2 id="paper-systems-title">Paper Systems</h2><button id="paper-systems-close" type="button" aria-label="Close preview">x</button></div>
+        <div class="film-heading"><h2 id="paper-systems-title">Paper Systems</h2><button id="paper-systems-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="paper-systems-canvas" width="720" height="1280" aria-label="Market Loop, 60-second Paper Systems showcase"></canvas>
         <div class="actions">
           <button id="paper-systems-play" type="button" disabled>Play</button>
@@ -354,7 +349,7 @@
         <p id="paper-systems-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="diagram-motion-preview" class="panel style-dialog" aria-labelledby="diagram-motion-title">
-        <div class="film-heading"><h2 id="diagram-motion-title">Diagram Motion</h2><button id="diagram-motion-close" type="button" aria-label="Close preview">x</button></div>
+        <div class="film-heading"><h2 id="diagram-motion-title">Diagram Motion</h2><button id="diagram-motion-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="diagram-motion-canvas" width="720" height="1280" aria-label="Diagram Motion study"></canvas>
         <div class="actions">
           <button id="diagram-motion-play" type="button" disabled>Play</button>
@@ -366,6 +361,7 @@
             <option value="microwave">Microwave and Takeout Containers</option>
             <option value="highway">Highway Crosswind</option>
             <option value="potatoes">Potatoes in the Cupboard and Fridge</option>
+            <option value="characters">Character Turnarounds and Expressions</option>
             <optgroup label="Optional Presenter Overlay">
             <option value="presenter-arc">Arc 3D Presenter - hood up &amp; glasses</option>
             <option value="presenter-illustrated">Illustrated Presenter</option>
@@ -379,7 +375,7 @@
         <p id="diagram-motion-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="3d-film-pro-preview" class="panel style-dialog" aria-labelledby="3d-film-pro-title">
-        <div class="film-heading"><h2 id="3d-film-pro-title">3D Film Pro</h2><button id="3d-film-pro-close" type="button" aria-label="Close preview">x</button></div>
+        <div class="film-heading"><h2 id="3d-film-pro-title">3D Film Pro</h2><button id="3d-film-pro-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="3d-film-pro-canvas" width="960" height="540" aria-label="3D Film Pro motion study"></canvas>
         <div class="actions">
           <button id="3d-film-pro-play" type="button" disabled>Play</button>
@@ -391,7 +387,7 @@
         <p id="3d-film-pro-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="gym-explainer-preview" class="panel style-dialog" aria-labelledby="gym-explainer-title">
-        <div class="film-heading"><h2 id="gym-explainer-title">Gym Explainer</h2><button id="gym-explainer-close" type="button" aria-label="Close preview">x</button></div>
+        <div class="film-heading"><h2 id="gym-explainer-title">Gym Explainer</h2><button id="gym-explainer-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="gym-explainer-canvas" width="720" height="1280" aria-label="Gym Explainer study"></canvas>
         <div class="actions">
           <button id="gym-explainer-play" type="button" disabled>Play</button>
@@ -406,7 +402,7 @@
             <option value="pull-up">Pull-up Range</option>
             <option value="dumbbell-press">Dumbbell Press</option>
           </select>
-          <select id="gym-explainer-hair" aria-label="3D Basic character variant" hidden><option value="off">Bald</option><option value="on">Hair</option><option value="shirt">Men’s T-shirt</option></select>
+          <select id="gym-explainer-hair" aria-label="3D Basic character variant" hidden><option value="off">Bald</option><option value="on">Hair</option><option value="shirt">Men&rsquo;s T-shirt</option></select>
           <input id="gym-explainer-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
           <button id="gym-explainer-guide" type="button" aria-controls="gym-explainer-document" aria-expanded="false">Style guide</button>
         </div>
@@ -414,7 +410,7 @@
         <p id="gym-explainer-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="ps2-preview" class="panel style-dialog" aria-labelledby="ps2-title">
-        <div class="film-heading"><h2 id="ps2-title">PS2</h2><button id="ps2-close" type="button" aria-label="Close preview">x</button></div>
+        <div class="film-heading"><h2 id="ps2-title">PS2</h2><button id="ps2-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="ps2-canvas" width="540" height="960" aria-label="PS2 motion study"></canvas>
         <div class="actions">
           <button id="ps2-play" type="button" disabled>Play</button>
@@ -430,7 +426,7 @@
         <p id="ps2-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="vox-preview" class="panel style-dialog" aria-labelledby="vox-title">
-        <div class="film-heading"><h2 id="vox-title">Vox</h2><button id="vox-close" type="button" aria-label="Close preview">×</button></div>
+        <div class="film-heading"><h2 id="vox-title">Vox</h2><button id="vox-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="vox-canvas" width="540" height="960" aria-label="Vox motion study"></canvas>
         <div class="actions">
           <button id="vox-play" type="button" disabled>Play</button>
@@ -439,9 +435,9 @@
             <option value="collage">Lighthouse Signals - Editorial Collage</option>
             <option value="cyanotype">Paper That Remembers Light - Cyanotype</option>
             <option value="funicular">Up the Hill - Cable Railway</option>
-            <option value="files">Two of Three · Interface and data</option>
-            <option value="greenwich">Why Greenwich? · Geography</option>
-            <option value="people">The Spare Key · Pixel People</option>
+            <option value="files">Two of Three &middot; Interface and data</option>
+            <option value="greenwich">Why Greenwich? &middot; Geography</option>
+            <option value="people">The Spare Key &middot; Pixel People</option>
           </select>
           <input id="vox-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
           <button id="vox-guide" type="button" aria-controls="vox-document" aria-expanded="false">Style guide</button>
@@ -450,13 +446,42 @@
         <p id="vox-feedback" class="status" role="status"></p>
       </dialog>
 
+      <dialog id="roblox-inspired-preview" class="panel style-dialog" aria-labelledby="roblox-inspired-title">
+        <div class="film-heading"><h2 id="roblox-inspired-title">Roblox-inspired 3D</h2><button id="roblox-inspired-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+        <canvas id="roblox-inspired-canvas" width="720" height="1280" aria-label="Original block-game 3D study"></canvas>
+        <div class="actions">
+          <button id="roblox-inspired-play" type="button" disabled>Play</button><button id="roblox-inspired-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="roblox-inspired-study" aria-label="Roblox-inspired study"><optgroup label="Cinematic scenes"><option value="day">North Hall &middot; urban daylight &amp; classroom (30 sec)</option><option value="coast">Beacon Coast - cinematic sea thriller (30 sec)</option><option value="autumn">Amber grove &middot; golden autumn (30 sec)</option><option value="interface">Signal device &middot; game UI (30 sec)</option></optgroup><optgroup label="Original native cast"><option value="cast-ash">Ash &middot; blue trackwear (30 sec)</option><option value="cast-mia">Mia &middot; lilac overalls (30 sec)</option><option value="cast-jules">Jules &middot; knitwear (30 sec)</option><option value="cast-ren">Ren &middot; rust jacket (30 sec)</option><option value="cast-sail">Sailor &middot; workwear (30 sec)</option><option value="cast-kai">Kai &middot; short athletic build (30 sec)</option></optgroup></select>
+          <input id="roblox-inspired-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="roblox-inspired-guide" type="button" aria-controls="roblox-inspired-document" aria-expanded="false">Style guide</button>
+        </div><section id="roblox-inspired-document" class="style-document" tabindex="0" hidden></section><p id="roblox-inspired-feedback" class="status" role="status"></p>
+      </dialog>
+        <dialog id="roblox-inspired-pro-preview" class="panel style-dialog" aria-labelledby="roblox-inspired-pro-title">
+        <div class="film-heading"><h2 id="roblox-inspired-pro-title">Roblox-inspired 3D Pro</h2><button id="roblox-inspired-pro-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+        <canvas id="roblox-inspired-pro-canvas" width="720" height="1280" aria-label="Cinematic Pro character and environment study"></canvas>
+        <div class="actions">
+          <button id="roblox-inspired-pro-play" type="button" disabled>Play</button><button id="roblox-inspired-pro-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="roblox-inspired-pro-study" aria-label="Roblox Pro study"><optgroup label="Cinematic scenes"><option value="boxing">Iron Quay - The last count (30 sec)</option><option value="football">Harbor Stadium - The dream (30 sec)</option><option value="fantasy">The Crown Relic - A royal dispute (30 sec)</option></optgroup><optgroup label="Pro character material studies"><option value="cast-leon">Leon - Red boxing (30 sec)</option><option value="cast-ivan">Ivan - Black and gold boxing (30 sec)</option><option value="cast-coach">Coach Ellis (30 sec)</option><option value="cast-alya">Alya - Traveler (30 sec)</option><option value="cast-rio">Rio - Football (30 sec)</option><option value="cast-regent">Regent - Royal (30 sec)</option><option value="cast-guard">Sentinel - Armor (30 sec)</option></optgroup><optgroup label="School character profiles"><option value="cast-school-student">School student - Block (30 sec)</option><option value="cast-school-female">School student - Feminine (30 sec)</option></optgroup><optgroup label="Rounded 3D Pro profiles"><option value="cast-round-hoodie">Casual hoodie (30 sec)</option><option value="cast-round-curly">Curly-haired woman (30 sec)</option><option value="cast-round-plaid">Older man - Plaid (30 sec)</option><option value="cast-round-cardigan">Blonde cardigan (30 sec)</option><option value="cast-round-bob">Bob haircut (30 sec)</option><option value="cast-round-senior">Senior woman (30 sec)</option></optgroup></select>
+          <input id="roblox-inspired-pro-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="roblox-inspired-pro-guide" type="button" aria-controls="roblox-inspired-pro-document" aria-expanded="false">Style guide</button>
+        </div><section id="roblox-inspired-pro-document" class="style-document" tabindex="0" hidden></section><p id="roblox-inspired-pro-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="oyasu-club-preview" class="panel style-dialog" aria-labelledby="oyasu-club-title">
+        <div class="film-heading"><h2 id="oyasu-club-title">Oyasu Club</h2><button id="oyasu-club-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+        <canvas id="oyasu-club-canvas" width="720" height="1280" aria-label="Oyasu Club cinematic alpine film"></canvas>
+        <video id="oyasu-club-encoded" playsinline preload="metadata" hidden aria-label="Encoded Oyasu Club film with original soundtrack" style="width:100%;height:auto;max-height:60vh;object-fit:contain;background:#070910"></video>
+        <div class="actions"><button id="oyasu-club-play" type="button" disabled>Play</button><button id="oyasu-club-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="oyasu-club-study" aria-label="Oyasu Club full film"><option value="ref1">Snow Mountain Club - Winter Resort (22 sec)</option><option value="ref2">Alpine After Hours (19 sec)</option><option value="ref3">Midnight Mountain Sessions (22 sec)</option><option value="ref4">Golden Sun / Blue Hour (21 sec)</option><option value="ref5">Alpine After Dark (25 sec)</option></select>
+          <input id="oyasu-club-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled><button id="oyasu-club-guide" type="button" aria-controls="oyasu-club-document" aria-expanded="false">Style guide</button>
+        </div><section id="oyasu-club-document" class="style-document" tabindex="0" hidden></section><p id="oyasu-club-feedback" class="status" role="status"></p>
+      </dialog>
       <dialog id="crew-skills-preview" class="panel style-dialog" aria-labelledby="crew-skills-title">
-        <div class="film-heading"><h2 id="crew-skills-title">Crew Skills</h2><button id="crew-skills-close" type="button" aria-label="Close preview">x</button></div>
+        <div class="film-heading"><h2 id="crew-skills-title">Crew Skills</h2><button id="crew-skills-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="crew-skills-canvas" width="720" height="1280" aria-label="Crew Skills presentation study"></canvas>
         <div class="actions">
           <button id="crew-skills-play" type="button" disabled>Play</button>
           <button id="crew-skills-mute" type="button" aria-pressed="false" disabled>Mute</button>
-          <select id="crew-skills-study" aria-label="Crew Skills version"><option value="workspace">Editor Workspace</option><option value="stack">Floating Stack</option><option value="comparison">Before → After (authored demo)</option><option value="showcase">Showcase Fan</option></select>
+          <select id="crew-skills-study" aria-label="Crew Skills version"><option value="workspace">Editor Workspace</option><option value="stack">Floating Stack</option><option value="comparison">Before &#8594; After (authored demo)</option><option value="showcase">Showcase Fan</option></select>
           <select id="crew-skills-backdrop" aria-label="Crew Skills backdrop"><option value="matched">Backdrop: Matched</option><option value="black">Backdrop: Dark graphite</option><option value="white">Backdrop: Light</option><option value="dusk">Backdrop: Sunset field</option><option value="paper">Backdrop: Midnight blue</option></select>
           <input id="crew-skills-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
           <button id="crew-skills-guide" type="button" aria-controls="crew-skills-document" aria-expanded="false">Style guide</button>
@@ -465,7 +490,7 @@
         <p id="crew-skills-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="arc-lockin-assets-preview" class="panel style-dialog" aria-labelledby="arc-lockin-assets-title">
-        <div class="film-heading"><h2 id="arc-lockin-assets-title">arc LockIn Assets</h2><button id="arc-lockin-assets-close" type="button" aria-label="Close preview">x</button></div>
+        <div class="film-heading"><h2 id="arc-lockin-assets-title">arc LockIn Assets</h2><button id="arc-lockin-assets-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <canvas id="arc-lockin-assets-canvas" width="720" height="1280" aria-label="Arc spatial UI study"></canvas>
         <div class="actions">
           <button id="arc-lockin-assets-play" type="button" disabled>Play</button>
@@ -484,7 +509,7 @@
         <p id="arc-lockin-assets-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="alternative-style-preview" class="panel style-dialog">
-        <div class="film-heading"><h2 id="alternative-style-title"></h2><button id="alternative-style-close" type="button" aria-label="Close preview">×</button></div>
+        <div class="film-heading"><h2 id="alternative-style-title"></h2><button id="alternative-style-close" type="button" aria-label="Close preview"><svg class="ui-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
         <div id="alternative-style-media"></div>
         <div class="actions">
           <button id="alternative-style-guide" type="button" aria-expanded="false" aria-controls="alternative-style-document">Style guide</button>
@@ -502,10 +527,10 @@
     <section id="locations" class="section" hidden aria-label="3D sets and sound">
       <div class="layout">
         <div class="panel art-panel">
-          <div id="set-view" class="set-view"><p>Loading the set library…</p></div>
+          <div id="set-view" class="set-view"><p>Loading the set library&hellip;</p></div>
           <div class="art-caption set-control">
             <div class="set-fields">
-              <label>Art style<select id="sets-style"><option value="vice-city">Vice City</option><option value="vice-city-pro">Vice City Pro</option><option value="basic">Basic</option><option value="3d-film">3D Film</option><option value="wojak">Wojak Basic</option><option value="wojak-pro">Wojak Pro</option></select></label>
+              <label>Art style<select id="sets-style"><option value="vice-city">Skin Basic</option><option value="vice-city-pro">Vice City Pro</option><option value="basic">Basic</option><option value="3d-film">3D Film</option><option value="wojak">Wojak Basic</option><option value="wojak-pro">Wojak Pro</option></select></label>
               <label id="sets-browse-label" hidden>Browse<select id="sets-browse"><option value="location">Locations</option><option value="prop">Standalone props</option></select></label>
               <label id="location-label">Location<select id="location"></select></label>
               <label id="prop-label" hidden>Prop<select id="location-prop"></select></label>

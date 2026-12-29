@@ -10,7 +10,7 @@ const put = (el, ...kids) => { for (const c of kids.flat(Infinity)) if (c != nul
 const KINDS = ['visual', 'timing', 'sound', 'text', 'general'];
 // a note's range in frames (inclusive), or null
 const framesOf = (n, fps) => n.t2 == null ? null : (n.frames || [Math.floor(n.t * (n.fps || fps) + 1e-6), Math.floor(n.t2 * (n.fps || fps) + 1e-6)]);
-const STATUS_LABEL = { 'open': 'open', get claude() { return `with ${agentName()}`; }, 'fixed': '✓ fixed', 'approved': 'approved', 'reopened': 'still there' };
+const STATUS_LABEL = { 'open': 'open', get claude() { return `with ${agentName()}`; }, 'fixed': 'fixed', 'approved': 'approved', 'reopened': 'still there' };
 
 export function createNotesPanel(ctx) {
   const filterSel = h('select', { onchange: () => render() }, h('option', { value: 'open' }, 'Open'), h('option', { value: 'fixed' }, 'Fixed'), h('option', { value: 'all' }, 'All'), h('option', { value: 'file' }, 'This version'));
@@ -93,7 +93,7 @@ export function createNotesPanel(ctx) {
     const nowA = h('button', { class: 'ghost', title: 'First frame = current player frame', onclick: () => { d.useRange = true; const r = ctx.range(); ctx.setRange(ctx.frame(), r.b ?? ctx.frame()); } }, 'start = now');
     const nowB = h('button', { class: 'ghost', title: 'Last frame = current player frame', onclick: () => { d.useRange = true; const r = ctx.range(); ctx.setRange(r.a ?? ctx.frame(), ctx.frame()); } }, 'end = now');
     const rangeLen = h('span', { class: 'muted' });
-    const rangeBox = h('div', { class: 'rbox' }, h('div', { class: 'rrow' }, 'frame', inA, '→', inB, rangeLen),
+    const rangeBox = h('div', { class: 'rbox' }, h('div', { class: 'rrow' }, 'frame', inA, icon('right'), inB, rangeLen),
       h('div', { class: 'row' }, nowA, nowB, h('span', { class: 'dim', style: { fontSize: '11.5px' } }, 'seek to a frame, then click now · or use I / O')));
     const text = h('textarea', { placeholder: 'What is wrong, and how should it look? (e.g. the sign is floating; place it against the wall)', onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ctx.closeDraft(); } } });
     text.value = d.text || ''; text.oninput = () => { d.text = text.value; };
@@ -115,7 +115,7 @@ export function createNotesPanel(ctx) {
       } catch { toast('Could not open the reference image.', true); }
     });
     const shapesInfo = h('span', { class: 'dim' });
-    const close = h('button',{class:'ghost rv2-close',type:'button','aria-label':'Close note draft',title:'Close note draft · keep it in Drafts',onclick:()=>ctx.closeDraft()},'×');
+    const close = h('button',{class:'ghost rv2-close',type:'button','aria-label':'Close note draft',title:'Close note draft · keep it in Drafts',onclick:()=>ctx.closeDraft()},icon('x'));
     comp = { text, head, back, close, shapesInfo, rangeChk, inA, inB, rangeLen, rangeBox };
     composerBox.append(h('div', { class: 'rv2-composer' }, head,
       h('label', { class: 'row', style: { gap: '6px' } }, rangeChk, 'Range (from frame to frame)'), rangeBox,
@@ -166,7 +166,7 @@ export function createNotesPanel(ctx) {
       };
       let kind = n.kind; const chips = KINDS.map(k => h('span', { class: 'chip' + (k === kind ? ' on' : ''), onclick: e => { e.stopPropagation(); kind = k; chips.forEach(c => c.classList.remove('on')); e.target.classList.add('on'); } }, k));
       put(cardEl, h('div', { class: 'hd' }, h('b', { class: 'mono' }, '#' + n.id), h('span', { class: 'mono' }, TC(n.t))), h('div', { class: 'chips' }, chips), ta,
-        h('div', { class: 'rrow', onclick: e => e.stopPropagation() }, 'range: frame', eA, '→', eB, h('span', { class: 'dim', style: { fontSize: '11.5px' } }, 'blank = no range')),
+        h('div', { class: 'rrow', onclick: e => e.stopPropagation() }, 'range: frame', eA, icon('right'), eB, h('span', { class: 'dim', style: { fontSize: '11.5px' } }, 'blank = no range')),
         h('div', { class: 'acts', onclick: e => e.stopPropagation() }, h('button', { onclick: () => { editing = null; render(); } }, 'Cancel'),
           h('button', { class: 'primary', onclick: async () => {
             let rp; try { rp = rangePatch(); } catch (e) { toast(e.message, true); return; }
@@ -176,9 +176,9 @@ export function createNotesPanel(ctx) {
           } }, 'Save')));
       return cardEl;
     }
-    put(cardEl, 
+    put(cardEl,
       h('div', { class: 'hd' }, h('b', { class: 'mono' }, '#' + n.id), h('span', { class: 'mono' }, TC(n.t) + (n.t2 != null ? '–' + TC(n.t2) : '')), h('span', {}, n.kind + (n.layer ? ' · ' + n.layer : '')), h('span', { class: 'spacer' }),
-        (st => { if (!st) return pill(n.status, STATUS_LABEL[n.status] || n.status); const e = pill(st.cls, st.label, st.cls === 'queued' ? 'send' : null); if (st.title) e.title = st.title; return e; })(sentState(n, agentName()))),
+        (st => { if (!st) return pill(n.status, STATUS_LABEL[n.status] || n.status, n.status==='fixed'?'check':null); const e = pill(st.cls, st.label, st.cls === 'queued' ? 'send' : null); if (st.title) e.title = st.title; return e; })(sentState(n, agentName()))),
       n.text ? h('div', { class: 'tx' }, n.text) : null,
       n.say ? h('div', { class: 'say', title: 'Narration at the time of the note' }, '«' + n.say + '»') : null,
       framesOf(n, ctx.fps()) ? h('div', { class: 'rline' }, (([a, b]) => `range: frame ${a} → ${b} · ${((b - a + 1) / (n.fps || ctx.fps())).toFixed(2)} s`)(framesOf(n, ctx.fps())),

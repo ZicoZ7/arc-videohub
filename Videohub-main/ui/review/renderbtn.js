@@ -55,6 +55,18 @@ export function createRenderButton(p, { notes, getSpeed = () => 1, beforeRender 
       h('input', { type: 'radio', name: 'rmode', checked: mode === m, onchange: () => { mode = m; updInfo(); } }), h('div', {}, h('b', {}, label), h('div', { class: 'dim', style: { fontSize: '12.5px' } }, sub)));
     // what comes out and where
     const inf = ro.info || {}, next = inf.next || {};
+    const titleOptions = Array.isArray(ro.titleOptions) ? ro.titleOptions : [];
+    let selectedTitle = titleOptions[0] || null;
+    const titleCard = (entry, i) => h('label', { class: 'render-title-card' + (entry ? '' : ' render-title-original') },
+      h('input', { type: 'radio', name: 'render-output-title', value: entry ? String(i) : 'project', checked: entry ? i === 0 : false,
+        onchange: e => { if (!e.target.checked) return; selectedTitle = entry; updInfo(); } }),
+      h('span', { class: 'render-title-card-body' },
+        h('span', { class: 'render-title-copy' }, entry ? h('span', { class: 'render-title-number' }, `Option ${i + 1}`) : null,
+          h('span', { class: 'render-title-text' }, entry ? entry.title : 'Use original project filename')),
+        h('span', { class: 'render-title-check', 'aria-hidden': 'true' })));
+    const titleSelect = titleOptions.length ? h('fieldset', { class: 'render-title-options', 'aria-label': 'YouTube title for the saved video' },
+      h('legend', {}, 'YouTube title for the saved video'),
+      ...titleOptions.map(titleCard), titleCard(null, -1)) : null;
     const MMSS = s => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
     const fileEl = h('b', { class: 'mono' }), dirEl = h('span', { class: 'mono dim', style: { fontSize: '12px', wordBreak: 'break-all' } }), infoEl = h('div', { class: 'rfacts' });
     function updInfo() {
@@ -74,7 +86,7 @@ export function createRenderButton(p, { notes, getSpeed = () => 1, beforeRender 
       if (mode === 'partial' && inf.partSecPerChunk) facts.push(['Estimated render', `~${Math.max(1, Math.round(inf.partSecPerChunk))} s per chunk`]);
       if (inf.bytesPerSec && outputDuration) facts.push(['Estimated file size', `~${Math.max(1, Math.round(inf.bytesPerSec * outputDuration * (prev ? 0.3 : 1) * (fps && inf.fps ? fps / inf.fps : 1) / 1048576))} MB`]);
       infoEl.replaceChildren(...facts.map(([k, v]) => h('div', {}, h('span', { class: 'dim' }, k), h('b', {}, v))));
-      fileEl.textContent = (prev ? next.preview : next.file) || '';
+      fileEl.textContent = (selectedTitle ? (prev ? selectedTitle.preview : selectedTitle.file) : (prev ? next.preview : next.file)) || '';
       dirEl.textContent = (prev ? next.previewDir : inf.dir) || '';
     }
     let copyTo = ''; try { copyTo = localStorage.getItem('vh-copyto-' + id) || ''; } catch { }
@@ -83,6 +95,7 @@ export function createRenderButton(p, { notes, getSpeed = () => 1, beforeRender 
     const pick = folderButton(() => copyTo || lastDir || null, (p) => { copyTo = p; copyIn.value = p; }, 'Which folder should the MP4 be saved to?', 'Choose folder…');
     const outBox = h('div', { class: 'rout' },
       h('div', {}, h('span', { class: 'dim' }, 'Output file: '), fileEl), h('div', {}, h('span', { class: 'dim', style: { fontSize: '12px' } }, 'Folder: '), dirEl),
+      ro.production ? h('div', {}, h('span', { class: 'dim' }, 'Production Results (automatic): '), h('b', {}, ro.production.dir)) : null,
       h('div', { class: 'row', style: { gap: '6px', marginTop: '6px', alignItems: 'center' } }, h('span', { class: 'dim', style: { fontSize: '12.5px', whiteSpace: 'nowrap' } }, 'Also save the MP4 to:'), copyIn, pick, h('button', { type: 'button', class: 'ghost', title: 'Do not copy', onclick: () => { copyTo = ''; copyIn.value = ''; } }, '✕')));
     updInfo();
     const ok = await confirmBox('Render', h('div', { class: 'rdialog' },
@@ -91,7 +104,7 @@ export function createRenderButton(p, { notes, getSpeed = () => 1, beforeRender 
       ro.preview ? opt('preview', 'Quick preview', 'Half resolution, 30 fps: a faster render for checking the film before the final version.') : null,
       h('div', { class: 'rsec' }, 'Output'), infoEl,
       h('div', { class: 'rsec' }, 'Settings'), settings,
-      h('div', { class: 'rsec' }, 'Save to'), outBox,
+      h('div', { class: 'rsec' }, 'Save to'), titleSelect, outBox,
       h('p', { class: 'dim', style: { fontSize: '12.5px' } }, 'Added to the VideoHub queue (one render at a time, with RAM protection). Progress appears on this button.')), 'Render');
     if (!ok) return;
     try {
@@ -99,7 +112,7 @@ export function createRenderButton(p, { notes, getSpeed = () => 1, beforeRender 
       const env = {};
       if (set.fps && mode === 'full' && set.fps !== ro.fps?.default) env.FPS = String(set.fps);
       if (ro.codecs && set.codec !== (ro.codecDefault || 'auto')) env[ro.codecEnv || 'CODEC'] = set.codec;
-      job = await api('/api/jobs', { method: 'POST', body: { project: id, mode, notes: mode === 'partial' ? fixed : [], workers: set.workers, playbackSpeed, env, copyTo: copyTo || undefined, ...editSettings } });
+      job = await api('/api/jobs', { method: 'POST', body: { project: id, mode, notes: mode === 'partial' ? fixed : [], workers: set.workers, playbackSpeed, env, copyTo: copyTo || undefined, ...editSettings, outputTitle: selectedTitle?.title } });
       try { if (copyTo) { localStorage.setItem('vh-copyto-' + id, copyTo); localStorage.setItem('vh-copyto-last', copyTo); } else localStorage.removeItem('vh-copyto-' + id); } catch { }
       show(); toast(mode === 'partial' ? `Partial render queued: ${job.chunks?.length || ''} chunks` : mode === 'preview' ? 'Preview render queued' : 'Full render queued');
       if (job.ramNote) toast(job.ramNote);

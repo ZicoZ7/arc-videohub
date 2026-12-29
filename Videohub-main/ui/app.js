@@ -13,6 +13,9 @@ import { filesPage } from './files.js';
 import { openFinishDialog, openFinishAll } from './finish.js';
 import { titleIdeasPanel, xPostsPanel } from './title-ideas.js';
 import { skillsPage } from './skills.js';
+import { productionPage } from './production.js';
+import { productionTrashPanel } from './production-trash.js';
+import { openPop } from './review/dock.js';
 import { agentSetupPanel } from './agent-setup.js';
 import { appUpdatePanel } from './app-update.js';
 import { initLeftovers, headline, ruleLine } from './leftovers.js';
@@ -80,7 +83,7 @@ es.addEventListener('open', () => { clearTimeout(downTimer); downTimer = null; i
 // no pop-up messages for things the user did not just do: lists and badges update silently
 let userScan = false, uiVersion = null, reloadPending = false;
 export const markUserScan = () => { userScan = true; };
-const busyWriting = () => !!document.querySelector('.composer, .rv2-composer, .rv2-drafts:not([hidden]), .nc textarea, .textin:not([hidden])');
+const busyWriting = () => !!document.querySelector('.composer, .rv2-composer, .rv2-drafts:not([hidden]), .nc textarea, .textin:not([hidden]), .prod-input:focus');
 function reloadWhenIdle() {
   if (busyWriting()) { reloadPending = true; return; }   // never lose a note being written
   location.reload();
@@ -133,7 +136,7 @@ es.addEventListener('job', e => {
   if (ev?.type === 'done' && j) longToast(h('div', { class: 'render-finished' },
     h('b', {}, 'Render finished: ' + j.projectName + (j.version ? ' v' + j.version : '')),
     j.outputPath ? outputActions({ file: j.outputPath, exists: true, projectId: j.project, rel: j.output }) : null,
-    h('a', { href: '#/outputs' }, 'Saved videos →')));
+    h('a', { href: '#/outputs' }, 'Saved videos', icon('right'))));
   if (ev?.type === 'failed' && j) longToast(h('span', {}, ic('warn', `Render failed: ${j.projectName} — ${j.error || ''} `), h('a', { href: '#/renders' }, 'Details')), true);
 });
 function longToast(node, err) { const el = h('div', { class: err ? 'err' : '' }, node); $('#toast').append(el); setTimeout(() => el.remove(), 15000); }
@@ -171,7 +174,7 @@ function updateLive() {
 }
 
 // ---------- router
-const pages = { now: nowPage, skills: skillsPage, files: filesPage, plan: planPage, outputs: outputsPage, projects: projectsPage, p: projectPage, review: reviewPage, renders: rendersPage, disk: diskPage, settings: settingsPage };
+const pages = { production: productionPage, now: nowPage, skills: skillsPage, files: filesPage, plan: planPage, outputs: outputsPage, projects: projectsPage, p: projectPage, review: reviewPage, renders: rendersPage, disk: diskPage, settings: settingsPage };
 let cleanup = null, renderGen = 0;
 async function render() {
   await agentReady;
@@ -234,22 +237,24 @@ function renderSpeedControl(c) {
 // ---------- Films (route "projects": the catalog of film projects)
 const state ={ q: '', status: '', family: '', root: '', sort: 'updated' };
 async function projectsPage(page) {
+  page.classList.add('hub-page','films-refresh');
   const sub = h('p', { class: 'sub' }, 'Scanning…');
   const search = h('label', { class: 'search', title: 'Search by name or folder' }, icon('search'),
     h('input', { type: 'search', placeholder: 'Search films', value: state.q, oninput: e => { state.q = e.target.value; draw(); } }));
   const rescan = h('button', { title: 'Look for new and changed films in the watched folders', onclick: async () => { markUserScan(); await api('/api/scan', { method: 'POST' }); toast('Scan started…'); } }, ic('refresh', 'Rescan'));
-  page.append(h('header', { class: 'workspace-hero' },
-    h('div', { class: 'workspace-hero-copy' }, h('h1', {}, 'Films'), sub),
-    h('div', { class: 'workspace-hero-art', 'aria-hidden': 'true' }, h('img', { src: '/studio-hero.png', alt: '' }))));
+  page.append(h('header', { class: 'hub-page-heading films-heading' },
+    h('div', {}, h('p',{class:'hub-eyebrow'},'LOCAL LIBRARY'),h('h1', {}, 'Films'), sub),
+    h('div',{class:'film-heading-art','aria-hidden':'true'},h('img',{src:'/studio-showcase.jpg',alt:''}))));
   const data = await api('/api/projects');
   const ps = data.projects;
   const total = ps.reduce((s, p) => s + (p.sizes?.total || 0), 0);
   const open = ps.reduce((s, p) => s + (p.notesOpen || 0), 0);
   sub.textContent = (ps.length === 1 ? '1 film' : `${ps.length} films`) + (open ? ` · ${open} open note${open === 1 ? '' : 's'}` : '') + ' · ' + (data.at ? `last scan ${AGO(data.at)}` : 'scanning…');
   const tiles = h('div', { class: 'tiles film-stats' },
-    tile('indexed project files', h('span', { title: 'Includes saved videos, source, assets and audio in watched film folders.' }, GB(total))),
-    tile('render leftovers', h('span', { id: 'cleanTile', title: 'Space the render leftovers would free (silent renders, script copies, old chunks, temporary files); open them on the Cleanup page' }, '…'), () => location.hash = '#/disk/leftovers'),
-    tile('open notes', open),
+    tile('Films', ps.length, null, 'films'),
+    tile('Project files', h('span', { title: 'Includes saved videos, source, assets and audio in watched film folders.' }, GB(total)),null,'folder'),
+    tile('Render leftovers', h('span', { id: 'cleanTile', title: 'Space the render leftovers would free (silent renders, script copies, old chunks, temporary files); open them on the Cleanup page' }, '…'), () => location.hash = '#/disk/leftovers','broom'),
+    tile('Open notes', open,null,'note'),
   );
   page.append(tiles);
   if (!ps.length && !data.scanning) page.append(await welcomePanel());
@@ -266,6 +271,8 @@ async function projectsPage(page) {
     sel('sort', [['updated', 'Recently updated'], ['size', 'Largest'], ['bloat', 'Most bloated'], ['notes', 'With open notes'], ['name', 'By name']], 'Sort'),
     rescan,
   ));
+  const shown=h('span',{class:'dim','aria-live':'polite'});
+  page.append(h('div',{class:'hub-list-heading'},h('h2',{},'Film library'),shown));
   const grid = h('div', { class: 'grid' }); page.append(grid);
   function draw() {
     thumbObserver.disconnect();
@@ -274,11 +281,12 @@ async function projectsPage(page) {
     const bloat = p => p.finalSize ? p.sizes.total / p.finalSize : 0;
     list.sort({ updated: (a, b) => b.updated - a.updated, size: (a, b) => b.sizes.total - a.sizes.total, bloat: (a, b) => bloat(b) - bloat(a), notes: (a, b) => b.notesOpen - a.notesOpen, name: (a, b) => a.title.localeCompare(b.title, 'en-US') }[state.sort]);
     grid.innerHTML = '';
+    shown.textContent=list.length===ps.length?list.length+(list.length===1?' film':' films'):list.length+' of '+ps.length+' films';
     if (!list.length && ps.length) grid.append(h('div', { class: 'empty' }, 'No matching films.'));
     for (const p of list.slice(0, 300)) grid.append(projectCard(p));
   }
   draw();
-  return () => { thumbObserver.disconnect(); };
+  return () => { thumbObserver.disconnect(); filmMenu?.close(); };
 }
 // load a card's picture only when it scrolls into view
 const thumbObserver = new IntersectionObserver(entries => {
@@ -302,34 +310,42 @@ const thumbObserver = new IntersectionObserver(entries => {
     img.src = `/api/thumb/${el.dataset.thumb}?${el.dataset.live ? 'source=live&' : ''}v=${encodeURIComponent(el.dataset.version || '')}`;
   }
 }, { rootMargin: '200px' });
-function tile(k, v, onclick) { return h('div', { class: 'tile' + (onclick ? ' click' : ''), onclick }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v)); }
+function tile(k,v,onclick,ico='info'){return h(onclick?'button':'div',{type:onclick?'button':null,class:'tile hub-metric'+(onclick?' click':''),onclick},h('span',{class:'hub-metric-icon'},icon(ico)),h('div',{class:'hub-metric-copy'},h('div',{class:'k'},k),h('div',{class:'v'},v)),onclick?icon('right',{cls:'hub-metric-link'}):null);}
+let filmMenu=null;
 function projectCard(p) {
   const out = p.sizes?.output || 0, junk = (p.sizes?.total || 0) - out;
   const ratio = p.finalSize ? p.sizes.total / p.finalSize : 0;
   let cur = null; try { cur = JSON.parse(localStorage.getItem('vh-film') || 'null')?.id; } catch { }
   // the picture plays the film; the rest of the card opens it too (live preview, else the newest video, else its details)
-  const thumb = h('div', { class: 'thumb' + (p.outputsCount ? ' playable' : ''), title: p.live ? 'Live preview from the latest code' : p.outputsCount ? 'Play the latest render' : null,
+  const thumb = h('div', { class: 'thumb' + (p.outputsCount||p.live ? ' playable' : ''), role:'button',tabindex:0,'aria-label':'Open '+p.title,onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openProject(p);}}, title: p.live ? 'Live preview from the latest code' : p.outputsCount ? 'Play the latest render' : null,
     onclick: e => { e.stopPropagation(); openProject(p); } },
     h('span', { class: 'fstatus' }, statusPill(p)),
     p.notesOpen ? h('span', { class: 'fnotes', title: p.notesOpen + (p.notesOpen === 1 ? ' open note' : ' open notes') }, icon('note'), p.notesOpen) : null,
-    p.latestDur ? h('span', { class: 'dur' }, DUR(p.latestDur)) : null, p.outputsCount ? h('span', { class: 'play' }, icon('play')) : null,
+    p.latestDur ? h('span', { class: 'dur' }, DUR(p.latestDur)) : null, (p.outputsCount||p.live) ? h('span', { class: 'play' }, icon('play')) : null,
     p.live ? h('span', { class: 'livebadge', title: 'Live preview available: plays from code, no render needed' }, icon('dot'), 'Live') : null);
-  if (!p.outputsCount) thumb.append(h('div', { class: 'noimg' }, p.emptyNote || 'no video yet'));
+  if (!p.outputsCount) thumb.append(h('div', { class: 'noimg' }, p.live?h('span',{class:'film-live-placeholder'},icon('play'),'Live preview ready'):(p.emptyNote||'No video yet')));
   if (p.outputsCount || p.live) { thumb.dataset.thumb = p.id; thumb.dataset.version = p.thumbVersion || p.updated || ''; if (p.live) thumb.dataset.live = '1'; if (p.outputsCount) thumb.dataset.render = '1'; thumbObserver.observe(thumb); }
   const agentMark = h('a', { class: 'agent-mark', href: '#/now/' + encodeURIComponent(p.id), title: 'An agent is working on this film now · open Now', hidden: !workingFilms(activityCache).has(p.id), onclick: e => e.stopPropagation() }, icon('spin', { cls: 'spin' }), 'Agent working');
+  const menuButton=h('button',{class:'cardbtn film-card-menu',type:'button',title:'Film options','aria-label':'Options for '+p.title,'aria-haspopup':'menu','aria-expanded':'false'},icon('more'));
+  menuButton.onclick=e=>{
+    e.stopPropagation();if(filmMenu?.anchor===menuButton){filmMenu.close();return;}filmMenu?.close();
+    const item=(ico,label,run,danger=false)=>h('button',{class:danger?'film-menu-danger':'',role:'menuitem',type:'button',onclick:()=>{filmMenu?.close();run();}},icon(ico),label);
+    const content=h('div',{class:'film-context-menu',role:'menu'},
+      item('info','Film details',()=>location.hash='#/p/'+p.id),
+      item('folder','Open local folder',()=>openFolder(p.id)),
+      item('trash','Remove film',()=>removeProject(p,()=>render()),true));
+    menuButton.setAttribute('aria-expanded','true');
+    const pop=openPop({anchor:menuButton,host:document.body,content,onClose:()=>{filmMenu=null;menuButton.setAttribute('aria-expanded','false');}});filmMenu={...pop,anchor:menuButton};content.querySelector('button')?.focus();
+  };
   return h('div', { class: 'card' + (cur === p.id ? ' current' : ''), 'data-film': p.id, onclick: () => openProject(p) }, thumb,
     h('div', { class: 'body' },
-      h('div', { class: 't', title: p.label }, p.title),
-      h('div', { class: 'meta' }, agentMark, pill('fam', FAMILY[p.family] || p.family), h('span', {}, GB(p.sizes?.total)), p.finalSize ? h('span', { class: ratio > 3 ? 'red' : '' }, `final ${GB(p.finalSize)}${ratio > 1.5 ? ` · ${ratio.toFixed(1)}×` : ''}`) : null,
-        h('span', { class: 'spacer' }), h('span', { title: new Date(p.updated).toLocaleString('en-US') }, AGO(p.updated))),
+      h('div',{class:'film-title-row'},h('div', { class: 't', title: p.label }, p.title),menuButton),
+      h('div', { class: 'meta' }, agentMark, pill('fam', FAMILY[p.family] || p.family), h('span', {}, GB(p.sizes?.total)),p.finalSize?h('span',{class:ratio>3?'red':'',title:'Latest final size'},'Final '+GB(p.finalSize)):null,h('span',{class:'spacer'}),h('span',{title:new Date(p.updated).toLocaleString('en-US')},AGO(p.updated))),
       h('div', { class: 'cardfoot' },
-        p.live ? h('button', { class: 'ghost cardlink', title: 'Open the live preview (from code, no render)', onclick: e => { e.stopPropagation(); openProject(p); } }, ic('code', 'Live code')) : null,
-        p.latest ? h('button', { class: 'ghost cardlink', title: 'Latest saved MP4; may differ from the live code', onclick: e => { e.stopPropagation(); location.hash = `#/review/${p.id}/${encodeURIComponent(p.latest)}`; } }, ic('video', 'Latest MP4')) : null,
-        p.notesTotal ? h('span', { class: 'dim', style: { fontSize: '11.5px', marginLeft: '4px' } }, `${p.notesTotal} notes`) : null,
-        h('span', { class: 'spacer' }),
-        h('button', { class: 'cardbtn', title: 'Film details: versions, notes, status, disk', onclick: e => { e.stopPropagation(); location.hash = '#/p/' + p.id; } }, icon('info')),
-        h('button', { class: 'cardbtn', title: 'Open folder in file manager', onclick: e => { e.stopPropagation(); openFolder(p.id); } }, icon('folder')),
-        h('button', { class: 'cardbtn rm', title: `Remove film… (from the list or to the ${trashName()})`, onclick: e => { e.stopPropagation(); removeProject(p, () => render()); } }, icon('trash'))),
+        p.live ? h('button', { class: 'film-preview-button', title: 'Open the live preview (from code, no render)', onclick: e => { e.stopPropagation(); openProject(p); } }, ic('play', 'Live preview')) : null,
+        p.latest ? h('button', { class: p.live?'ghost cardlink':'film-preview-button', title: 'Latest saved MP4; may differ from the live code', onclick: e => { e.stopPropagation(); location.hash = `#/review/${p.id}/${encodeURIComponent(p.latest)}`; } }, ic('video', 'Latest MP4')) : null,
+        !p.live&&!p.latest?h('button',{class:'ghost cardlink',onclick:e=>{e.stopPropagation();location.hash='#/p/'+p.id;}},ic('info','Film details')):null,
+        p.notesTotal?h('span',{class:'dim film-note-count'},icon('note'),p.notesTotal):null),
       h('div', { class: 'bloat', title: `Videos ${GB(out)} · Other project files ${GB(junk)}` }, h('i', { style: { width: (100 * out / Math.max(1, p.sizes?.total)) + '%', background: 'var(--ok)' } }), h('i', { style: { width: (100 * junk / Math.max(1, p.sizes?.total)) + '%', background: 'var(--wait)' } })),
     ));
 }
@@ -540,9 +556,10 @@ export async function startCleanRun(url, body, after) {
 
 // ---------- Renders
 async function rendersPage(page) {
-  page.append(h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Renders')),
-    h('span', { class: 'spacer' }), h('a', { class: 'btn', href: '#/outputs' }, ic('video', 'Saved videos'))));
-  const live = h('div', { class: 'current-renders' }), hist = h('details', { class: 'render-history' }, h('summary', {}, 'Render activity log')), settings = h('div', { class: 'current-render-settings' });
+  page.classList.add('hub-page','renders-refresh');
+  page.append(h('div', { class: 'hub-page-heading' }, h('div', {}, h('p',{class:'hub-eyebrow'},'RENDER QUEUE'),h('h1', {}, 'Renders'),h('p',{class:'sub'},'Monitor progress and manage render protection.')),
+    h('a', { class: 'btn', href: '#/outputs' }, ic('video', 'Saved videos'))));
+  const live = h('div', { class: 'current-renders' }), hist = h('details', { class: 'render-history',open:true }, h('summary', {}, icon('clock'),'Render history',h('span',{class:'spacer'}),icon('chev',{cls:'history-chevron'}))), settings = h('div', { class: 'current-render-settings' });
   let timedRows = new Map();
   const tickTimers = () => {
     const now = Date.now();
@@ -552,20 +569,21 @@ async function rendersPage(page) {
     }
   };
   const clock = setInterval(tickTimers, 1000);
-  page.append(h('h2', {}, 'Current renders'), live, h('h2', {}, 'Render speed and protection'), settings);
-  page.append(hist);
+  const summary=h('div',{class:'hub-render-summary'});
+  page.append(summary,h('section',{class:'hub-section hub-render-queue'},h('div',{class:'hub-section-heading'},h('h2',{},'Current queue'),h('span',{class:'dim'},'One job at a time by default')),live),
+    h('div',{class:'hub-render-lower'},h('section',{class:'hub-section'},h('div',{class:'hub-section-heading'},h('h2',{},'Render speed and protection'),icon('shield')),settings),h('section',{class:'hub-section'},hist)));
   api('/api/guard/settings').then(gs => settings.append(guardPanel(gs))).catch(() => settings.append(h('div', { class: 'empty' }, 'Could not load render settings.')));
   const draw = d => {
     if (!d) return;
     const g = d.guard || {}, active = activeRenders(d);
     timedRows = new Map(active.map(r => [r.key, r]));
     live.innerHTML = '';
-    live.append(h('div', { class: 'tiles' },
-      tile('Render protection', g.running ? h('span', { class: 'green' }, 'on') : h('span', { class: 'muted', title: g.reason }, 'off')),
-      tile('Free RAM', g.running ? `${(g.ramAvailMB / 1024).toFixed(1)} GB` : '—'),
-      tile('CPU limit', g.capabilities?.cpuAffinity === false ? h('span', { title: g.capabilities.cpuLimitReason }, 'unavailable') : g.running ? (g.capNow >= 100 ? 'unlimited' : g.capNow + '%') : '—'),
-      tile('Running', active.filter(r => r.state === 'running').length),
-    ));
+    summary.replaceChildren(h('div',{class:'tiles hub-render-metrics'},
+      tile('Running',active.filter(r=>r.state==='running').length,null,'renders'),
+      tile('Queued',active.filter(r=>r.state==='queued').length,null,'hourglass'),
+      tile('Protection',g.running?h('span',{class:'green'},'On'):h('span',{class:'muted',title:g.reason},'Off'),null,'shield'),
+      tile('Free RAM',g.running?`${(g.ramAvailMB / 1024).toFixed(1)} GB`:'—',null,'pulse'),
+      tile('CPU limit',g.capabilities?.cpuAffinity===false?h('span',{title:g.capabilities.cpuLimitReason},'Unavailable'):g.running?(g.capNow>=100?'Unlimited':g.capNow+'%'):'—',null,'sliders')));
     // slow every render down at once (and back): frees the computer for a moment without stopping anything
     if (g.running && (g.renders || []).length) live.append(h('div', { class: 'row', style: { gap: '8px', margin: '4px 0 8px' } },
       h('button', { title: 'Run every render at the lowest speed, so the computer is free for you', onclick: () => cmd('slow') }, ic('slow', 'Slow all down')),
@@ -605,7 +623,7 @@ async function rendersPage(page) {
     });
     live.append(rows.length ? h('div', { class: 'panel active-render-table' }, h('table', { class: 't' },
       h('tr', {}, h('th', {}, 'Project / session'), h('th', {}, 'Running task'), h('th', {}, 'Progress'), h('th', { class: 'num' }, 'Elapsed'), h('th', { class: 'num' }, 'Estimated remaining'), h('th', { class: 'num' }, 'CPU'), h('th', { class: 'num' }, 'RAM'), h('th', {})), rows))
-      : h('div', { class: 'empty' }, 'No renders are running.'));
+      : h('div',{class:'hub-empty-state'},icon('renders'),h('strong',{},'Your queue is clear'),h('span',{class:'dim'},'Approved renders will appear here.')));
     const sn = (d.snipp || []).filter(s => s.state === 'running' || Date.now() - s.updated < 864e5);
     if (sn.length) live.append(h('h2', {}, 'Snipp exports'), h('div', { class: 'panel', style: { padding: '4px 6px' } }, h('table', { class: 't' }, sn.map(s => h('tr', {}, h('td', {}, s.name), h('td', {}, pill(s.state === 'done' ? 'approved' : s.state === 'running' ? 'revision' : 'done', s.state)), h('td', {}, s.progress != null ? `${Math.round(s.progress * 100)}%` : ''), h('td', { class: 'num dim' }, AGO(s.updated)))))));
   };
@@ -656,9 +674,9 @@ function guardPanel(gs, { full = false } = {}) {
   // full power for a while, then the current settings come back by themselves (also after a restart)
   const temp = gs.temp && Date.parse(gs.temp.until) > Date.now() ? gs.temp : null;
   const hhmm = iso => new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-  const tempRow = h('div', { class: 'row', style: { gap: '8px', margin: '0 0 10px' } }, h('span', { class: 'muted', style: { width: '120px' } }, 'Temporary'),
+  const tempRow = h('div', { class: 'row gtemp', style: { gap: '8px', margin: '0 0 10px' } }, h('span', { class: 'muted', style: { width: '120px' } }, 'Temporary'),
     temp ? [h('span', { class: 'accent' }, `Full power until ${hhmm(temp.until)}, then previous settings`), h('button', { onclick: async () => { await api('/api/guard/temp', { method: 'POST', body: { cancel: true } }); toast('Previous settings restored'); redraw(); } }, 'End now')]
-      : [h('span', { class: 'dim' }, 'Full power, then automatically restore previous settings:'), [1, 2, 4, 8].map(hr => h('button', { onclick: async () => { const r = await api('/api/guard/temp', { method: 'POST', body: { hours: hr } }); toast(`Full power until ${hhmm(r.until)}`); redraw(); } }, `${hr} h`))]);
+      : [h('span', { class: 'dim' }, 'Full power, then restore settings:'), [1, 2, 4, 8].map(hr => h('button', { onclick: async () => { const r = await api('/api/guard/temp', { method: 'POST', body: { hours: hr } }); toast(`Full power until ${hhmm(r.until)}`); redraw(); } }, `${hr} h`))]);
   box.append(
     h('div', { class: 'sub', style: { marginBottom: '8px' } }, affinity ? 'Render protection is part of VideoHub: renders started from VideoHub get a CPU limit and low priority, and slow down when free RAM runs low.' : 'Render protection is part of VideoHub: renders started from VideoHub use low priority and slow down when available RAM runs low.'),
     ...(affinity ? [presets, tempRow, slider('CapActive', 'Render power', 10, 100, 5, pct)] : [h('p', { class: 'dim' }, limitReason)]),
@@ -669,7 +687,7 @@ function guardPanel(gs, { full = false } = {}) {
     slider('CriticalMB', 'Critical RAM', 200, 2000, 100, v => `${(v / 1024).toFixed(1)} GB`, 'below this, the oldest render also slows down'),
     toggle('Startup', 'Start VideoHub at login and keep it running', 'opens no window and starts render protection immediately; when disabled, starts when you open VideoHub and exits 2 min after closing the window if no renders are running'));
   if (full) box.append(more);
-  else { more.hidden = true; const link = h('button', { class: 'ghost', onclick: () => { more.hidden = !more.hidden; link.textContent = more.hidden ? 'RAM and other settings ▾' : 'Show less ▴'; } }, 'RAM and other settings ▾'); box.append(link, more); }
+  else { more.hidden = true; const link = h('button', { class: 'ghost', onclick: () => { more.hidden = !more.hidden; link.replaceChildren(...ic(more.hidden?'chev':'chevup',more.hidden?'RAM and other settings':'Show less')); } }, ic('chev','RAM and other settings')); box.append(link, more); }
   return box;
 }
 
@@ -677,12 +695,13 @@ function guardPanel(gs, { full = false } = {}) {
 // #/disk/leftovers: the banner's "Review" (and the Films page's tile): exactly the render leftovers VideoHub asked about
 // are selected (without a question open: every item of those rules), their groups open, one button above cleans them
 async function diskPage(page, mode) {
+  page.classList.add('hub-page','cleanup-refresh');
   const asked = mode === 'leftovers';
-  page.append(h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Cleanup'), h('p', { class: 'sub' }, `Temporary files go to the ${trashName()}, and older versions go to the archive. Cleanup keeps the latest videos and project source.`))));
+  page.append(h('div',{class:'hub-page-heading'},h('div',{},h('p',{class:'hub-eyebrow'},'STORAGE'),h('h1',{},'Cleanup'),h('p',{class:'sub'},'Review unused render files and archive finished work safely.')),h('span',{class:'hub-local-label'},icon('shield'),'Review before cleanup')));
   const askedBox = h('div', {}); page.append(askedBox);
-  const finished = h('div', { class: 'fin-page' }); page.append(finished);
+  const finished = h('section', { class: 'fin-page hub-section cleanup-finished' });
   const stopFinished = finishedFilms(finished);
-  const retentionBox=h('div',{class:'fin-page'}); page.append(retentionBox);
+  const retentionBox=h('section',{class:'fin-page hub-section cleanup-retention'});
   const stopRetention=retentionPanel(retentionBox);
   const wait = h('div', { class: 'empty' }, 'Measuring folders… (large projects may take 10–30 s)'); page.append(wait);
   let d, lo = null; try { [d, lo] = await Promise.all([api('/api/disk'), asked ? api('/api/leftovers').catch(() => null) : null]); } catch (e) { stopFinished(); stopRetention(); throw e; }
@@ -690,19 +709,22 @@ async function diskPage(page, mode) {
   const loRules = new Set(Object.keys(lo?.labels || {})), loIds = lo?.prompt ? new Set(lo.prompt.ids) : null;
   const isAsked = c => asked && (loIds ? loIds.has(c.id) : loRules.has(c.rule) && c.action === 'recycle');
   const T = d.totals || {}, parts = DISK_PARTS;
-  page.append(h('div', { class: 'panel', style: { marginTop: '14px' } }, h('div', { class: 'row' }, h('b', {}, `Watched folders: ${GB(T.total)}`), h('span', { class: 'spacer' }), h('span', { class: 'muted' }, `Archive: ${d.archiveDir}${d.archiveOk ? '' : ' (drive unavailable!)'}`)),
+  const usagePanel=h('section', { class: 'panel cleanup-usage' }, h('div', { class: 'row' }, h('b', {}, `Watched folders: ${GB(T.total)}`), h('span', { class: 'spacer' }), h('span', { class: 'muted' }, `Archive: ${d.archiveDir}${d.archiveOk ? '' : ' (drive unavailable!)'}`)),
     h('div', { class: 'stack', style: { marginTop: '10px' } }, parts.map(([k, , c]) => T[k] ? h('i', { style: { width: (100 * T[k] / T.total) + '%', background: c }, title: GB(T[k]) }) : null)),
-    h('div', { class: 'legend' }, parts.filter(([k]) => T[k]).map(([k, t, c]) => h('span', {}, h('b', { style: { background: c } }), `${t} ${GB(T[k])}`)))));
+    h('div', { class: 'legend' }, parts.filter(([k]) => T[k]).map(([k, t, c]) => h('span', {}, h('b', { style: { background: c } }), `${t} ${GB(T[k])}`))));
   const safeBytes = d.candidates.filter(c => c.preset === 'safe').reduce((n, c) => n + FREED(c), 0);
   const heldChunks = (d.projects || []).filter(p => p.chunksKept).reduce((n,p) => n+(p.chunks || 0),0);
   page.append(h('div', { class: 'tiles storage-tiles' },
-    tile('Safe to clean', GB(safeBytes)),
-    tile('Chunks kept for revision', GB(heldChunks)),
-    tile('Videos', GB(T.output))),
+    tile('Safe leftovers',GB(safeBytes),null,'broom'),
+    tile('Kept for revisions',GB(heldChunks),null,'lock'),
+    tile('Saved videos',GB(T.output),null,'video'),
+    tile('Watched folders',GB(T.total),null,'folder')),usagePanel,
     h('div', { class: 'panel storage-help' },
-      h('b', {}, 'Two options after rendering'),
+      h('div',{class:'row'},icon('shield'),h('b', {}, 'Cleanup protects your films')),
       h('p', { class: 'sub' }, 'If revisions are ongoing, clean silent copies, old chunks and temporary files; keep the current chunks. When the film is finished, complete the review on its project page, then clean the chunks too.'),
       h('span', { class: 'dim' }, 'Final videos, source code and audio are kept. Review the file list before confirming each action.')));
+  const productionTrash=productionTrashPanel({compact:true});
+  page.append(h('section',{class:'hub-section cleanup-production-trash'},h('div',{class:'hub-section-heading'},h('h2',{},'Production Trash'),h('span',{class:'dim'},'Separate from render leftovers')),productionTrash.el));
   // presets: "Safe" (never needed again), "Deep" (+ recent QA, old versions to the archive, chunks of finished films), "Custom"
   const inPreset = (c, k) => k === 'safe' ? c.preset === 'safe' : (c.preset === 'safe' || c.preset === 'deep');
   const presetSum = k => d.candidates.filter(c => inPreset(c, k)).reduce((s, c) => s + FREED(c), 0);
@@ -713,7 +735,7 @@ async function diskPage(page, mode) {
     .map(([k, t, help]) => h('button', { 'data-k': k, title: help, class: k === 'safe' && !asked ? 'primary' : '', onclick: () => setPreset(k) }, `${t} · ${GB(presetSum(k))}`));
   const allBtn = h('button', { class: 'primary', 'data-clean': '1', onclick: () => runClean(d.candidates.filter(c => checked.has(c.id)), () => render()) });
   const rows = (d.projects || []).filter(r => r.deep >= (50 << 20) || r.chunks >= (50 << 20));
-  page.append(h('h2', {}, 'Render leftovers · all projects'),
+  page.append(h('h2',{class:'hub-block-title'},'Render leftovers'),
     h('div', { class: 'panel' },
       h('div', { class: 'sub', style: { marginBottom: '8px' } }, `Cleanup sends files to the ${trashName()} (old versions to the archive). You can also change individual selections in the list below.`),
       h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Preset:'), presetBtns, h('span', { class: 'spacer' }), allBtn),
@@ -725,10 +747,11 @@ async function diskPage(page, mode) {
   const groups = {}; for (const c of d.candidates) (groups[c.rule] ||= []).push(c);
   const bar = h('div', { class: 'stickybar' }); const btn = h('button', { class: 'primary', 'data-clean': '1' }); const info = h('span', {});
   const askedBtn = h('button', { class: 'primary', 'data-clean': '1', onclick: () => runClean(d.candidates.filter(c => checked.has(c.id)), () => render()) });
-  const upd = () => { const sel = d.candidates.filter(c => checked.has(c.id)), size = GB(sel.reduce((s, c) => s + FREED(c), 0)); info.textContent = `${sel.length} items selected · frees ${size}`; btn.textContent = 'Clean selected'; allBtn.textContent = `Clean render leftovers in all projects (${size})`; askedBtn.textContent = `Clean selected (${sel.length} · frees ${size})`; btn.dataset.empty = allBtn.dataset.empty = askedBtn.dataset.empty = sel.length ? '0' : '1'; lockCleanButtons(); document.querySelectorAll('[data-rule]').forEach(el => { const g = groups[el.dataset.rule]; el.querySelector('.size').textContent = `${GB(g.filter(c => checked.has(c.id)).reduce((s, c) => s + FREED(c), 0))} / ${GB(g.reduce((s, c) => s + FREED(c), 0))}`; el.querySelector('input').checked = g.every(c => checked.has(c.id)); el.querySelector('input').indeterminate = !el.querySelector('input').checked && g.some(c => checked.has(c.id)); }); };
+  const upd = () => { const sel = d.candidates.filter(c => checked.has(c.id)), size = GB(sel.reduce((s, c) => s + FREED(c), 0)); info.textContent = `${sel.length} items selected · frees ${size}`; btn.replaceChildren(icon('broom'),'Review cleanup'); allBtn.replaceChildren(icon('broom'),'Review selected · '+size); askedBtn.replaceChildren(icon('broom'),`Review selected (${sel.length} · frees ${size})`); btn.dataset.empty = allBtn.dataset.empty = askedBtn.dataset.empty = sel.length ? '0' : '1'; lockCleanButtons(); document.querySelectorAll('[data-rule]').forEach(el => { const g = groups[el.dataset.rule]; el.querySelector('.size').textContent = `${GB(g.filter(c => checked.has(c.id)).reduce((s, c) => s + FREED(c), 0))} / ${GB(g.reduce((s, c) => s + FREED(c), 0))}`; el.querySelector('input').checked = g.every(c => checked.has(c.id)); el.querySelector('input').indeterminate = !el.querySelector('input').checked && g.some(c => checked.has(c.id)); }); };
   btn.onclick = () => runClean(d.candidates.filter(c => checked.has(c.id)), () => render());
-  page.append(h('h2', {}, 'Detailed list'));
-  if (!d.candidates.length) page.append(h('div', { class: 'empty' }, 'Nothing to clean.'));
+  const detailList=h('div',{class:'cleanup-detail-list'});
+  page.append(h('section',{class:'hub-section cleanup-files'},h('div',{class:'hub-section-heading'},h('h2',{},'Files selected for cleanup'),h('span',{class:'dim'},'Expand a group to inspect its files')),detailList));
+  if (!d.candidates.length) detailList.append(h('div',{class:'hub-empty-state'},icon('ready'),h('strong',{},'Nothing to clean'),h('span',{class:'dim'},'No leftover files were found.')));
   for (const [rule, items] of Object.entries(groups).sort((a, b) => b[1].reduce((s, c) => s + c.size, 0) - a[1].reduce((s, c) => s + c.size, 0))) {
     const list = h('div', { class: 'items', hidden: !items.some(isAsked) });
     for (const c of items.sort((a, b) => b.size - a.size)) list.append(h('label', { class: 'item' },
@@ -740,7 +763,7 @@ async function diskPage(page, mode) {
       h('b', {}, d.rules[rule] || rule), h('span', { class: 'muted' }, `${items.length} items`), items[0]?.action === 'archive' ? pill('published', 'to archive') : null,
       h('span', { class: 'size' }), h('span', { class: 'dim' }, icon('chev')));
     head.onclick = () => { list.hidden = !list.hidden; };
-    page.append(h('div', { class: 'rule' }, head, list));
+    detailList.append(h('div', { class: 'rule' }, head, list));
   }
   if (asked) {
     const sel = d.candidates.filter(isAsked), films = new Set(sel.map(c => c.project || c.projectName)).size, freed = sel.reduce((s, c) => s + FREED(c), 0);
@@ -749,9 +772,10 @@ async function diskPage(page, mode) {
       h('div', { class: 'row' }, h('b', {}, sel.length ? headline({ freed, projects: films }) : 'No render leftovers right now.'), h('span', { class: 'spacer' }), sel.length ? askedBtn : null),
       sel.length ? h('div', { class: 'sub' }, `Selected below: ${ruleLine(per, lo?.labels)}. They go to the ${trashName()}; the films, their code and sound stay. Untick anything you want to keep.`) : null));
   }
-  bar.append(info, h('span', { class: 'spacer' }), btn);
+  page.append(finished,retentionBox);
+  bar.classList.add('hub-cleanup-sticky');bar.append(icon('broom'),info, h('span', { class: 'spacer' }), btn);
   $('#main').append(bar); upd();
-  return () => { bar.remove(); stopFinished(); stopRetention(); };
+  return () => { bar.remove(); stopFinished(); stopRetention(); productionTrash.destroy(); };
 }
 // Explicit 7/14-day review; no automatic source deletion. The archive destination is
 // separate from the normal versions archive, and only a verified cross-volume move frees space.
@@ -790,16 +814,16 @@ function retentionPanel(box){
       arr.length?h('table',{class:'t'},h('tr',{},h('th',{},'Select'),h('th',{},'Folder'),h('th',{},'Age'),h('th',{class:'num'},'Recoverable')),
         arr.map(r=>h('tr',{},h('td',{},h('input',{type:'checkbox',checked:picked.has(r.id),'aria-label':'Archive '+r.title,onchange:e=>{e.target.checked?picked.add(r.id):picked.delete(r.id);update();}})),
           h('td',{},h('span',{title:r.path},r.title)),h('td',{},r.days+' days'),h('td',{class:'num'},GB(r.freed))))):h('div',{class:'sub'},'No eligible folders.'));
-    box.replaceChildren(h('div',{class:'row fin-title'},h('h2',{},'Storage retention'),h('span',{class:'spacer'}),h('button',{onclick:()=>load(true)},'Refresh'),btn),
-      h('p',{class:'sub'},'7 days: old generated build folders. 14 days: explicitly finished films with a final video and no recent source changes. Shared libraries and dependencies are protected.'),
+    box.replaceChildren(...[h('div',{class:'row fin-title'},h('h2',{},'Storage retention'),h('span',{class:'spacer'}),h('button',{onclick:()=>load(true)},'Refresh'),btn),
+      h('p',{class:'sub'},'Archive, not delete: old generated builds (7+ days) and explicitly finished film sources (14+ days). A verified copy moves to another drive; final videos and film metadata stay here. Restore sources before editing again.'),
       h('div',{class:'panel'},h('div',{class:'row'},h('span',{class:'muted'},'Archive to:'),h('b',{style:{overflowWrap:'anywhere'}},d.archiveRoot),h('span',{class:'spacer'}),
         h('button',{onclick:async()=>{try{const r=await api('/api/pick-folder',{method:'POST',body:{start:d.archiveRoot,title:'Choose another drive for archived sources'}});if(r.path){destination=r.path;picked.clear();load(true);}}catch(e){toast(e.message,true);}}},'Change folder')),
         h('div',{class:'sub'},d.crossVolume?'Archive on another drive. '+(d.availableBytes==null?'':GB(d.availableBytes)+' free there.'): 'Choose an archive folder on another drive to recover disk space.')),
-      rows('Old build / packaging folders (7+ days)',builds),rows('Finished film sources (14+ days)',films),
-      d.protectedFilms.length?h('details',{class:'panel',style:{marginTop:'12px'}},h('summary',{},d.protectedFilms.length+' protected films (not selectable)'),d.protectedFilms.map(r=>h('p',{class:'sub'},r.title+' — '+r.reason))):null,
+      rows('Old build / packaging folders (7+ days)',builds),rows('Finished film sources eligible for archive (14+ days)',films),
+      d.protectedFilms.length?h('details',{class:'panel',style:{marginTop:'12px'}},h('summary',{},d.protectedFilms.length+' protected films (not selectable)'),d.protectedFilms.map(r=>h('p',{class:'sub'},r.title+' — '+(r.reason==='Shared library or watched folder.'?'Potential shared-library folder (name or watched folder); protected as a precaution.':r.reason)))):null,
       d.archived.length?h('div',{class:'panel',style:{marginTop:'12px'}},h('b',{},'Archived film sources'),
         d.archived.map(r=>h('div',{class:'row',style:{marginTop:'8px'}},h('div',{},h('b',{},r.title),h('div',{class:'sub'},r.archive+' • '+r.state)),h('span',{class:'spacer'}),
-          h('button',{onclick:async e=>{if(!await confirmBox('Restore film source',h('p',{},'Copy the verified source files back without overwriting newer files. The archive remains as a backup.'),'Restore'))return;e.target.disabled=true;try{await api('/api/retention/restore',{method:'POST',body:{id:r.id}});toast('Film source restored.');load(true);}catch(err){toast(err.message,true);e.target.disabled=false;}}},'Restore')))):null);
+          h('button',{onclick:async e=>{if(!await confirmBox('Restore film source',h('p',{},'Copy the verified source files back without overwriting newer files. The archive remains as a backup.'),'Restore'))return;e.target.disabled=true;try{await api('/api/retention/restore',{method:'POST',body:{id:r.id}});toast('Film source restored.');load(true);}catch(err){toast(err.message,true);e.target.disabled=false;}}},'Restore')))):null].filter(Boolean));
     update();
   }
   load();return()=>{alive=false;serial++;};
@@ -862,9 +886,10 @@ function finishedFilms(box) {
 
 // ---------- Settings
 async function settingsPage(page) {
+  page.classList?.add('hub-page','settings-refresh');
   const [c, gs] = await Promise.all([api('/api/config'), api('/api/guard/settings').catch(() => null)]);
   setSystemCapabilities(c.capabilities);
-  page.append(h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Settings'), h('p', { class: 'sub' }, 'Settings for this computer.'))));
+  page.append(h('div', { class: 'hub-page-heading' }, h('div', {}, h('p',{class:'hub-eyebrow'},'WORKSPACE PREFERENCES'),h('h1', {}, 'Settings'), h('p', { class: 'sub' }, 'Manage this computer, local files and render behavior.'))));
   page.append(h('h2', {}, 'Connect a coding agent'), agentSetupPanel({h, api, toast}), h('h2', {}, 'App updates'), appUpdatePanel({h,api}));
   // ---- render protection (RenderGuard runs in the background; the same panel is on the Renders page)
   if (gs) page.append(h('h2', {}, 'Render protection'), guardPanel(gs, { full: true }));
@@ -950,6 +975,41 @@ async function settingsPage(page) {
       } catch (err) { toast('Could not save: ' + err.message, true); }
     } }, 'Save')),
   );
+  // Reparent the existing sections without rebuilding controls or changing their save behavior.
+  if(page.querySelector){
+    const header=page.firstElementChild, original=[...page.children].slice(1), saveRow=original.pop();
+    const layout=h('div',{class:'settings-layout'}), nav=h('nav',{class:'settings-nav','aria-label':'Settings sections'}), contents=h('div',{class:'settings-content'});
+    const defs=[
+      {id:'agent',title:'Agent & privacy',ico:'crew',names:['Connect a coding agent','Agent name','Agent activity']},
+      {id:'render',title:'Rendering',ico:'renders',names:['Render protection','Render speed','Render queue']},
+      {id:'storage',title:'Workspace & storage',ico:'folder',names:['Workspace','Watched folders','Archive folder','Other folders','Render leftovers','Hidden projects']},
+      {id:'system',title:'App & tools',ico:'settings',names:['App updates','Optional parts on this computer','Tools']}
+    ];
+    const sections=new Map(defs.map(d=>{const host=h('section',{class:'settings-group',id:'settings-'+d.id},h('div',{class:'settings-group-heading'},icon(d.ico),h('h2',{},d.title)));return [d.id,host];}));
+    let current=null;
+    for(const node of original){
+      if(node.tagName==='H2'){
+        const title=node.textContent;
+        const d=defs.find(x=>x.names.some(name=>title===name||title.startsWith(name+' (')))||defs.at(-1);
+        current=h('div',{class:'settings-subsection'},h('h3',{},title));sections.get(d.id).append(current);node.remove();
+      }else if(current)current.append(node);
+    }
+    const navButtons=new Map();
+    const selectNav=id=>{for(const [key,button] of navButtons){button.classList.toggle('on',id===key);if(id===key)button.setAttribute('aria-current','location');else button.removeAttribute('aria-current');}};
+    for(const d of defs){
+      const section=sections.get(d.id);if(section.children.length===1)continue;
+      const button=h('button',{type:'button',onclick:()=>{selectNav(d.id);section.scrollIntoView({block:'start',behavior:'smooth'});}},icon(d.ico),d.title);
+      navButtons.set(d.id,button);nav.append(button);contents.append(section);
+    }
+    saveRow.classList.add('settings-savebar');saveRow.prepend(h('span',{class:'dim'},'Folder changes and agent name are saved here.'));
+    const saveBtn=saveRow.querySelector('button');if(saveBtn)saveBtn.prepend(icon('save'));
+    page.append(layout);layout.append(nav,contents);contents.append(saveRow);
+    const scrollRoot=page.closest('#main');
+    const refreshNav=()=>{const top=scrollRoot?.getBoundingClientRect().top||0;let selected=defs[0].id;for(const d of defs){const section=sections.get(d.id);if(section.isConnected&&section.getBoundingClientRect().top<=top+90)selected=d.id;}selectNav(selected);};
+    refreshNav();scrollRoot?.addEventListener('scroll',refreshNav,{passive:true});
+    return ()=>scrollRoot?.removeEventListener('scroll',refreshNav);
+  }
+
 }
 
 // One picker serves Settings and the render dialog; desktops without a native picker use a text field.

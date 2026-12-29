@@ -160,6 +160,9 @@ async function describe(project) {
   const versions = readJson(path.join(project.path, '.videohub', 'versions.json'), []);
   // the film's length: render manifest, the saved DUR, or the longest voiced video
   const vByRel = new Map(versions.filter(v => v.file).map(v => [casePath(v.file), v.v || 0]));
+  // A publishing title can contain words such as 'preview', 'web' or 'test'. The registered render kind wins.
+  const namedVersions = new Map(versions.filter(v => v.outputTitle && v.file && ['final','preview'].includes(v.kind)).map(v => [casePath(v.file), v]));
+  for (const o of outs) { const named = namedVersions.get(casePath(o.rel)); if (named && o.info?.ok && o.info.audio) { o.role = named.kind; o.outputTitle = named.outputTitle; } }
   const filmDur = Math.max(0, +readJson(path.join(project.outDir || project.path, 'render', 'manifest.json'))?.dur || 0, +meta.render?.env?.DUR || 0,
     ...outs.filter(o => o.info?.ok && o.info.audio).map(o => o.info.dur || 0));
   markClips(outs, filmDur, new Set(vByRel.keys()));
@@ -187,7 +190,7 @@ async function describe(project) {
     render: ri,
     status, statusAuto: !meta.status, meta,
     sizes,
-    outputs: outs.map(o => ({ path: o.path, rel: o.rel, name: o.name, size: o.size, mtime: o.mtime, role: o.role, coveredBy: o.coveredBy || null, ...(o.info || {}) })),
+    outputs: outs.map(o => ({ path: o.path, rel: o.rel, name: o.name, size: o.size, mtime: o.mtime, role: o.role, coveredBy: o.coveredBy || null, ...(o.outputTitle ? { outputTitle: o.outputTitle } : {}), ...(o.info || {}) })),
     latest: latest ? latest.rel : null,
     filmDur: filmDur || null,
     finalSize: latestFinal?.size || latest?.size || 0,

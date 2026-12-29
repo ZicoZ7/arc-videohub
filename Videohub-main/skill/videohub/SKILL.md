@@ -130,3 +130,8 @@ anything the film's code reads stays.
 ## Reusable assets and editorial metadata
 
 Read the corresponding style guides for optional arc LockIn UI/mascot overlays, Gym 3D Pro and Anatomy Assets. Respect model credits and use fictional preview data. Cut / Split ripple edits affect the whole project timeline (picture, audio, CC). Save optional X drafts with title ideas; write a title-led hook, meaningful idea/process and relevant CTA rather than narrating the visual scenes. Do not post them automatically.
+
+
+## Production batches
+
+Use Production batches to organize local reference videos, notes, hybrid styles, editable films and final results. Read [Production](../../docs/PRODUCTION.md) for the exact workflow and local MCP operations. Never delete source media or render without approval. The owner can speak directly to their agent: “Process Day 1.” Use hub_production to inspect, claim and link the correct item; the existing render queue saves results into that item.

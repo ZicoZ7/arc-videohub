@@ -23,7 +23,7 @@
     const drag = document.createElement('div');
     drag.className = 'vh-caption-drag';
     const icon = document.createElement('img');
-    icon.src = '/icon.svg?v=2';
+    icon.src = '/icon.svg?v=3';
     icon.alt = '';
     const label = document.createElement('span');
     label.className = 'vh-caption-label';

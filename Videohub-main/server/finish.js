@@ -242,7 +242,8 @@ export async function classifyFilm(p, ctx = {}) {
           // which of the two stays: the one named like a version (versions.json and the review player point at it);
           // between two of the same kind, the one whose removal would free nothing (an extra hard link that stays)
           const versioned = f => isVersioned(f.name), frees = f => freedOf(f) > 0;
-          const swap = versioned(on) !== versioned(kn) ? versioned(on) : frees(kn) && !frees(on);
+          // Never swap the newest user-selected publishing filename for a legacy numbered copy.
+          const swap = k.outputTitle ? false : o.outputTitle ? true : versioned(on) !== versioned(kn) ? versioned(on) : frees(kn) && !frees(on);
           if (swap && on.parent === kn.parent && o.role === k.role) { gone = k; stay = o; keep[keep.indexOf(k)] = o; kn = on; }
           say(nodeOf(gone), 'remove', 'copy', `Byte-for-byte copy of ${nodeOf(stay).rel} (same size, same content at the start, middle and end), which stays.`);
         }

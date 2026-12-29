@@ -1,0 +1,18 @@
+[
+  {
+    "name": "snow_spruce",
+    "source": "https://mint.gg/free-3d-models/snow-covered-spruce-tree",
+    "download": "https://cdn.mint.gg/owned-artifacts/f238d6ce1522f4548d4904a1cc26daa889fdf1c6a3aaa1f0fd84eebf3bf11401",
+    "license": "CC0 1.0",
+    "triangles": 18892,
+    "sha256": "d3b58255059d28fa49fe33d0bd980f2b4f1c2f899f9ddbaa3473e560c5b46049"
+  },
+  {
+    "name": "real_chalet",
+    "source": "https://mint.gg/free-3d-models/mountain-chalet",
+    "download": "https://cdn.mint.gg/owned-artifacts/68498549f9b441ba1e7384c770f47c7cabfb0a5016603cfa33aff5e361ef0e48",
+    "license": "CC0 1.0",
+    "triangles": 19268,
+    "sha256": "40cf942dfc1d4aa4cc82eaeb119793122628934fb4cc6b024ca5fb6de9ca2bdf"
+  }
+]

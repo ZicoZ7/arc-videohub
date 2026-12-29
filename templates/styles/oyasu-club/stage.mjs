@@ -1,0 +1,3 @@
+import {mkdirSync,copyFileSync,cpSync} from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
+const src=fileURLToPath(new URL('../character-assets/quaternius-classic/',import.meta.url));
+export function stageOyasuAssets(settings,dest){mkdirSync(dest,{recursive:true});const assets=new Map();for(const s of settings.shots??[])for(const a of s.actors??[]){const model='qclassic-'+a.id,donor='oyasu-'+a.outfit+(a.id.startsWith('female-')?'-female':'');assets.set(model,path.join(src,model+'.glb'));assets.set(donor,path.join(src,'modern-wardrobe',donor+'.glb'));}for(const [id,file] of assets)copyFileSync(file,path.join(dest,id+'.glb'));cpSync(new URL('./pbr/',import.meta.url),path.join(dest,'pbr'),{recursive:true});return assets.size;}

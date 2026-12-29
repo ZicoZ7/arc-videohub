@@ -1,3 +1,4 @@
+import { ic } from '../icons.js';
 import { h, api, toast } from '../app.js';
 import { drawHook, hookIsVisible, HOOK_SIZE, HOOK_TEXT_LIMIT } from './hook-layout.js';
 
@@ -9,7 +10,7 @@ export function createHookText({ projectId, frame, panelHost, onOpen, time, dura
   const canvas = h('canvas', { class: 'hook-picture', hidden: true, 'aria-hidden': 'true' });
   const handle = h('div', { class: 'hook-handle', hidden: true, title: 'Drag to move the hook text' });
   frame.append(canvas, handle);
-  const button = h('button', { class: 'ghost', type: 'button', disabled: true, onclick: () => { onOpen(); update(); } }, 'Hook Text');
+  const button = h('button', { class: 'ghost', type: 'button', disabled: true, onclick: () => { onOpen(); update(); } }, ic('text','Hook Text'));
   const text = h('textarea', { rows: 3, maxLength: HOOK_TEXT_LIMIT, placeholder: 'Type your hook…' });
   const start = h('input', { type: 'number', min: 0, step: 'any', required: true });
   const end = h('input', { type: 'number', min: 0, step: 'any', required: true });

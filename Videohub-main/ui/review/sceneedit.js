@@ -220,7 +220,7 @@ export function createSceneEditor({ src, projectId, frame, panelHost, onOpen, on
     setTimeout(() => { if (!src.paused) src.pause(); }, 3000);
   }
   // ---- transitions (2D films: engine/lib/transitions2d.js): one click picks one for this cut and plays it
-  const TRDIRS = [['left', '←'], ['right', '→'], ['up', '↑'], ['down', '↓']];
+  const TRDIRS = [['left', 'back'], ['right', 'right'], ['up', 'up'], ['down', 'down']];
   const PORTAL = [['#ff8a2a', 'Ember'], ['#4fd2ff', 'Ice'], ['#a98bff', 'Void'], ['#3ddc84', 'Emerald'], ['#ff5c8a', 'Rose'], ['#ffd166', 'Gold']];
   let playTimer = 0;
   function playTr(dur) {
@@ -256,7 +256,7 @@ export function createSceneEditor({ src, projectId, frame, panelHost, onOpen, on
       const dur = tr.dur ?? d.dur ?? 0.5, val = h('span', { class: 'sedit-val' }, dur.toFixed(2) + ' s');
       out.push(h('label', { class: 'sedit-row' }, h('span', { class: 'sedit-lbl' }, 'Duration'),
         h('input', { type: 'range', min: 0.15, max: 2.5, step: 0.05, value: dur, oninput: (e) => { val.textContent = (+e.target.value).toFixed(2) + ' s'; }, onchange: (e) => setTr({ ...tr, dur: +e.target.value }) }), val));
-      if (d.dirs) out.push(h('div', { class: 'sedit-row' }, h('span', { class: 'sedit-lbl' }, 'Direction'), TRDIRS.map(([k, l]) => b(l, k, () => setTr({ ...tr, dir: k }), (tr.dir || 'left') === k ? 'on' : ''))));
+      if (d.dirs) out.push(h('div', { class: 'sedit-row' }, h('span', { class: 'sedit-lbl' }, 'Direction'), TRDIRS.map(([k, l]) => b(icon(l), k, () => setTr({ ...tr, dir: k }), (tr.dir || 'left') === k ? 'on' : ''))));
       if (d.color) out.push(h('div', { class: 'sedit-row' }, h('span', { class: 'sedit-lbl' }, 'Color'), PORTAL.map(([c, l]) => h('button', { class: tr.color === c ? 'on' : '', title: l, style: `background:${c};min-width:28px`, onclick: (e) => { e.stopPropagation(); setTr({ ...tr, color: c }); } }, ''))));
     }
     out.push(h('div', { class: 'sedit-row' },
@@ -317,7 +317,7 @@ export function createSceneEditor({ src, projectId, frame, panelHost, onOpen, on
       body.push(h('div', { class: 'sedit-hint' }, 'Drag: orbit · Shift or right-click: pan · Alt: look around · Wheel: zoom in/out'),
         h('label', { class: 'sedit-row' }, 'Lens (FOV) ', h('input', { type: 'range', min: 12, max: 100, step: 0.5, value: fs?.fov || 50, oninput: (e) => { E.nav('fov', +e.target.value); e.target.nextSibling.textContent = ' ' + (+e.target.value).toFixed(0) + '°'; } }), h('span', {}, ' ' + Math.round(fs?.fov || 50) + '°')),
         h('div', { class: 'sedit-row' },
-          b('✓ Save angle', 'Use this angle as the scene camera (the scene\'s own motion is preserved and added to it)', () => { change(() => E.saveCam(key())); toast('Camera angle saved'); setMode('cam'); }, 'primary'),
+          b(ic('check','Save angle'), 'Use this angle as the scene camera (the scene\'s own motion is preserved and added to it)', () => { change(() => E.saveCam(key())); toast('Camera angle saved'); setMode('cam'); }, 'primary'),
           b('Reset view', 'Reset the free camera to the scene camera', () => { E.freeStop(); E.freeStart(); }),
           here.camera ? b('↺ Clear camera adjustment', 'Remove the camera adjustment for this scene', () => { change(() => E.resetCam(key())); setMode('cam'); }, 'danger') : null));
     } else if (mode === 'obj') {
@@ -329,8 +329,8 @@ export function createSceneEditor({ src, projectId, frame, panelHost, onOpen, on
             h('div', { class: 'dim mono', title: sel.path }, sel.path)),
           h('div', { class: 'sedit-row' }, b(ic('up', 'Larger part'), 'Select the object containing this part', () => selectLevel(1)), b(ic('down', 'Smaller part'), 'Select the part inside it', () => selectLevel(-1))),
           h('div', { class: 'sedit-row' },
-            b('↑', `${step} m up`, () => change(() => E.nudge(key(), sel.path, [0, step, 0]))),
-            b('↓', `${step} m down`, () => change(() => E.nudge(key(), sel.path, [0, -step, 0]))),
+            b(icon('up'), `${step} m up`, () => change(() => E.nudge(key(), sel.path, [0, step, 0]))),
+            b(icon('down'), `${step} m down`, () => change(() => E.nudge(key(), sel.path, [0, -step, 0]))),
             b('Place on surface', 'Move onto a nearby surface below it (or lift it out if slightly embedded)', () => { const d = change(() => E.ground(key(), sel.path)); toast(d == null ? 'No nearby surface below it' : `Placed on surface (${d > 0 ? '+' : ''}${d} m)`); }),
             stepSel),
           h('div', { class: 'sedit-row' },
@@ -387,14 +387,14 @@ export function createSceneEditor({ src, projectId, frame, panelHost, onOpen, on
     }
     panel.innerHTML = '';
     panel.append(
-      h('div', { class: 'sedit-head' }, h('b', {}, 'Edit scene'), mode === 'cut' ? h('span', { class: 'dim' }, 'whole film') : scopeSel, h('span', { class: 'spacer' }), b('✕', 'Close (Esc)', () => close(), 'ghost')),
+      h('div', { class: 'sedit-head' }, h('b', {}, 'Edit scene'), mode === 'cut' ? h('span', { class: 'dim' }, 'whole film') : scopeSel, h('span', { class: 'spacer' }), b(icon('x'), 'Close (Esc)', () => close(), 'ghost')),
       h('div', { class: 'segs sedit-seg' },
         [['cam', 'Camera', 'Camera angle', 'video'], ['obj', 'Object', 'Move / rotate / hide an object', 'box'], ['ovl', 'Screen', 'Screen text and drawings: move / enlarge / hide', 'text'], ['cut', 'Cut', 'Move a scene cut or choose a transition type', 'cut'], ['snd', 'Sound', 'Music / effects / voice levels per scene', 'volume']]
           .filter(([m]) => (m !== 'ovl' || caps().overlays) && (m !== 'snd' || (caps().sound && E.soundSet))).map(([m, l, t, ico]) => b(ic(ico, l), t, () => setMode(m), 'seg' + (mode === m ? ' on' : '')))),
       ...body.filter(Boolean),
       h('div', { class: 'sedit-foot dim' },
         `In this scope: ${here.camera ? 'camera ✓ · ' : ''}${nObj} objects · ${nOv} screen items · ${nAll} scenes adjusted · ${nCut} cuts`,
-        h('span', { class: 'spacer' }), b('↶ Undo', 'Ctrl+Z', () => { if (back()) history?.undone?.(); }, 'ghost'),
+        h('span', { class: 'spacer' }), b(ic('reset','Undo'), 'Ctrl+Z', () => { if (back()) history?.undone?.(); }, 'ghost'),
         h('span', {}, savedAt && Date.now() - savedAt < 4000 ? ' · saved ✓' : '')));
   }
   const describeTweak = (t) => [t.dp && `moved (${t.dp.map((n) => n.toFixed(2)).join(', ')})`, t.ry && `${t.ry}°`, t.s && `×${t.s.toFixed(2)}`, t.hide && 'hidden'].filter(Boolean).join(' · ');

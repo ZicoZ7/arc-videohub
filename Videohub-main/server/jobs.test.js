@@ -5,6 +5,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
+import { normalizeOutputTitle, titleOutputName } from './render-output-name.js';
+import { titleSuggestions, validTitleIdeas } from './title-ideas.js';
 import { refersToHub, isInside } from './util.js';
 import { ENCODERS, LABELS, PROBE_ORDER, encoderEnv } from './encoders.js';
 import { PLAYBACK_SPEEDS, playbackSpeed, versionSpeed } from '../ui/playback-speed.js';
@@ -19,6 +21,7 @@ function harness(platform = {}) {
   const base = path.resolve('.test-tmp', 'queue-fixture');
   const files = new Set(), children = [], timers = [], events = [], log = [];
   let pid = 100, workers = 1, maxParallel = 1, guard = { running: false }, encoder = 'auto';
+  const savedVersions = new Map(), linked = [];
   const projects = new Map(['p1', 'p2'].map(id => [id, { id, name: id, path: path.join(base, id), studio: base, outDir: path.join(base, 'out', id), outputs: [], render: {} }]));
   const spawn = (cmd, args, opts) => {
     const child = new EventEmitter(); child.pid = ++pid; child.cmd = cmd; child.args = args; child.opts = opts;
@@ -34,26 +37,27 @@ function harness(platform = {}) {
       unlinkSync: file => files.delete(file),
       createWriteStream: () => ({ write: value => log.push(String(value)), end() {} }),
       promises: { copyFile: async (a, b) => files.add(b) } },
-    path, spawn, randomUUID, DATA_DIR: path.join(base, 'data'), TOOLS: { node: 'node', ffmpeg: 'ffmpeg', ffprobe: 'ffprobe' },
+    path, spawn, randomUUID, normalizeOutputTitle, titleOutputName, titleSuggestions, validTitleIdeas, transcript: () => ({phrases:[]}), retentionBusy:()=>false, sourceArchived:()=>false, DATA_DIR: path.join(base, 'data'), TOOLS: { node: 'node', ffmpeg: 'ffmpeg', ffprobe: 'ffprobe' },
     renderSpawnOptions: { windowsHide: true },
     findBrowser: () => ({ path: '/tools/browser' }),
     shellCommand: cmd => ({ file: 'cmd.exe', args: ['/d', '/s', '/c', '"' + cmd + '"'], opts: { windowsVerbatimArguments: true } }),
     killTree: async pid => { spawn('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true }); },
     process: { env: {} }, setTimeout: fn => { timers.push(fn); return timers.length; },
-    readJson: (file, fallback) => file.endsWith('project.json') ? { render: { workers } }
+    readJson: (file, fallback) => file.endsWith('versions.json') ? savedVersions.get(file) || [] : file.endsWith('project.json') ? { render: { workers }, titleIdeas: ['The First Title?', 'Why This Works', 'The Final Option'] }
       : file.endsWith('manifest.json') ? { dur: 2, fps: 60, chunkFrames: 120, chunkSec: 2 } : fallback,
-    writeJson() {}, config: () => ({ maxParallelRenders: maxParallel, render: { encoder } }), ENCODERS, LABELS, PROBE_ORDER, encoderEnv, project: id => projects.get(id),
-    PLAYBACK_SPEEDS, playbackSpeed, versionSpeed, readHookText: () => null, usesLegacyRemotionCaptions:()=>false,retentionBusy:()=>false,sourceArchived:()=>false,readTimelineEdit:()=>null,editFacts,buildTrimGraph,liveInfo:async()=>({ok:true,fps:60,dur:2}),
+    writeJson(file,value) { if(file.endsWith('versions.json')) savedVersions.set(file,value); }, config: () => ({ maxParallelRenders: maxParallel, render: { encoder } }), ENCODERS, LABELS, PROBE_ORDER, encoderEnv, project: id => projects.get(id),
+    PLAYBACK_SPEEDS, playbackSpeed, versionSpeed, readHookText: () => null, readTimelineEdit:()=>null,editFacts,buildTrimGraph,liveInfo:async()=>({ok:true,fps:60,dur:2}),
     guardState: () => guard, guardTrack: () => { }, guardUntrack: () => { }, ramHogsNow: async () => [], ramNote: () => null,
     vhDir: p => path.join(p.path, '.videohub'), listNotes: () => [], updateNote() {},
-    linkOutput: () => null, rescanProject: async () => {}, now: () => new Date().toISOString(),
+    renderDestination: () => null, recordRender: () => null,
+    linkOutput: (file,options) => { linked.push({file,options}); return null; }, rescanProject: async () => {}, now: () => new Date().toISOString(),
     pLimit: async (items, n, fn) => Promise.all(items.map(fn)), pickFolderWin() {},
     HUB_DIR: base, audioOf: p => { const f = path.join(p.path, 'audio', 'mix.wav'); return files.has(f) ? f : null; }, refersToHub: s => refersToHub(s, base), isInside,   // the film's own mix, when the test put one there
     ...platform,
   };
-  vm.createContext(ctx); vm.runInContext(code + '\nglobalThis.queue = {create,cancel,approve,get,pump,spawnLogged,runJob,recipe,procs,executing,onJob,routes};', ctx);
+  vm.createContext(ctx); vm.runInContext(code + '\nglobalThis.queue = {create,cancel,approve,get,pump,spawnLogged,runJob,recipe,renderOptions,procs,executing,onJob,routes};', ctx);
   ctx.queue.onJob(event => events.push(event));
-  return { ...ctx.queue, children, events, files, log, projects, timers,
+  return { ...ctx.queue, children, events, files, log, projects, timers, savedVersions, linked,
     setWorkers: value => { workers = value; }, setGuard: value => { guard = value; }, setParallel: value => { maxParallel = value; }, setEncoder: value => { encoder = value; },
     async close(child, output = '', status = 0) {
       if (status === 0) {
@@ -363,7 +367,7 @@ test('CC is captured when the user starts a normal render and burned only when e
   await h.close(h.children.at(-1));
   await h.close(h.children.at(-1), '{"streams":[{"codec_type":"video","width":720,"height":1280,"r_frame_rate":"30/1"},{"codec_type":"audio"}]}');
   const encode = h.children.at(-1);
-  assert.match(encode.args[encode.args.indexOf('-filter_complex') + 1], /ass=filename=captions\.ass/);
+  assert.match(encode.args[encode.args.indexOf('-filter_complex') + 1], /ass=captions\.ass/);
   assert.ok(encode.args.includes('copy'), 'copy the audio unchanged');
   await h.close(encode);
   assert.equal(h.get(job.id).burnedCaptions, true);
@@ -397,10 +401,21 @@ test('saved cut snapshot reaches final mux after captions and before playback sp
  assert.deepEqual(Array.from(job.timelineEdit.removed[0]),[30,60]);
  await h.close(h.children.at(-1));await h.close(h.children.at(-1),'{"streams":[{"codec_type":"video","width":720,"height":1280,"r_frame_rate":"60/1"},{"codec_type":"audio"}]}');
  const encode=h.children.at(-1),graph=encode.args[encode.args.indexOf('-filter_complex')+1];
- assert.match(graph,/ass=filename=captions\.ass\[captioned\];\[captioned\]split=2/);
+ assert.match(graph,/ass=captions\.ass\[captioned\];\[captioned\]split=2/);
  assert.match(graph,/trim=start_frame=0:end_frame=30/);assert.match(graph,/trim=start_frame=60:end_frame=120/);
  assert.match(graph,/atrim=start=0\.000000000:end=0\.500000000/);
  assert.match(graph,/concat=n=2:v=1:a=1\[trimmed\]\[trimmedAudio\]/);
  assert.match(graph,/\[trimmedAudio\]atempo=2\[pacedAudio\]/);
  await h.close(encode);assert.equal(h.get(job.id).state,'done');
+});
+
+test('selected YouTube title is reflected in render choices, final output, version log and global output link', async()=>{
+  const h=harness(),p=h.projects.get('p1'); const options=await h.renderOptions(p);
+  assert.equal(options.titleOptions[0].title,'The First Title?'); assert.equal(options.titleOptions[0].file,'The First Title.mp4');
+  h.files.add(path.join(p.outDir,'Why This Works.mp4'));
+  const job=await h.create({project:'p1',mode:'full',outputTitle:'Why This Works'}); await flush();
+  await h.close(h.children[0],'1/1 chunks to render'); await h.close(h.children.at(-1)); await h.close(h.children.at(-1));
+  const done=h.get(job.id); assert.equal(done.state,'done'); assert.equal(path.basename(done.outputPath),'Why This Works (2).mp4');
+  assert.ok(h.files.has(path.join(p.outDir,'Why This Works.mp4'))); assert.equal(h.linked[0].options.outputTitle,'Why This Works');
+  assert.equal([...h.savedVersions.values()][0][0].outputTitle,'Why This Works'); assert.equal(done.version,1);
 });

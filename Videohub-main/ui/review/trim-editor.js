@@ -1,3 +1,4 @@
+import { ic } from '../icons.js';
 import {h,api,toast} from '../app.js';
 import {emptyEdit,segments,editDuration,splitAt,removeInterval,restoreInterval,keptTimes,removedTimes,boundaryTime,sourceToOutput} from './trim-model.js';
 const tc=t=>{const s=Math.max(0,+t||0),m=Math.floor(s/60);return m+':'+(s%60).toFixed(2).padStart(5,'0')};
@@ -26,7 +27,7 @@ export function createTrimEditor(ctx){
     h('div',{class:'vh-cut-controls'},split,range,del,restore,undo,redo),
     h('div',{class:'vh-cut-section'},stripLabel,sourceStrip,list),extraOutput,
     h('div',{class:'vh-cut-controls'},previewBtn,sourceBtn,reset),h('div',{class:'vh-cut-pos'},position),message));
-  const openBtn=button('Cut / Split',async()=>{ctx.onOpen();if(!edit)await init();render()},'ghost rv2-ed');
+  const openBtn=button(ic('cut','Cut / Split'),async()=>{ctx.onOpen();if(!edit)await init();render()},'ghost rv2-ed');
   openBtn.title='Split video at the playhead, delete selected parts, and preview the shorter film';
   function selectedItem(){return edit&&segments(edit).find(s=>selected===s.a)}
   function setPreview(value){const next=!!value&&!!edit?.removed.length;const changed=next!==preview;preview=next;ctx.setPreview(preview?keptTimes(edit):null);sourceBtn.textContent=preview?'Show original timeline':'Show edited timeline';if(preview){if(selectedItem()?.removed)selected=null;const at=ctx.time(),kept=keptTimes(edit);if(!kept.some(([a,b])=>at>=a&&at<b)){const n=kept.find(([a])=>a>at);ctx.seek(n?n[0]+.5/edit.fps:kept.at(-1)[1]-.5/edit.fps)}}if(changed)ctx.onChange(true)}
@@ -42,7 +43,7 @@ export function createTrimEditor(ctx){
     list.replaceChildren(...shown.map(s=>h('button',{class:'vh-cut-row'+(s.a===selected?' selected':'')+(s.removed?' removed':''),type:'button',onclick:()=>select(s),'aria-pressed':s.a===selected?'true':'false'},h('span',{},tc(at(s.a))+' – '+tc(at(s.b))),h('small',{},s.removed?'Removed':'Kept · '+tc(boundaryTime(edit,s.b)-boundaryTime(edit,s.a))))));
     outputStrip.replaceChildren(...seg.filter(s=>!s.removed).map(s=>h('button',{class:'vh-cut-segment',type:'button',style:{flex:String(Math.max(1,s.b-s.a))},title:'Kept source '+tc(boundaryTime(edit,s.a))+' to '+tc(boundaryTime(edit,s.b)),onclick:()=>select(s)},'•')));
     del.disabled=busy||!item||item.removed;restore.disabled=busy||!item||!item.removed;undo.disabled=busy||!history.length;redo.disabled=busy||!future.length;range.disabled=busy||!ctx.range();reset.disabled=busy||(!edit.removed.length&&!edit.splits.length);previewBtn.disabled=busy||!edit.removed.length;sourceBtn.disabled=busy||!edit.removed.length;
-    openBtn.textContent=edit.removed.length?'Cut / Split · '+tc(d):'Cut / Split';
+    openBtn.replaceChildren(...ic('cut',edit.removed.length?'Cut / Split · '+tc(d):'Cut / Split'));
     update();
   }
   function update(){if(!edit)return;range.disabled=!!pending||!ctx.range();const next='Source '+tc(ctx.time())+' · edited '+tc(sourceToOutput(edit,ctx.time()))+' / '+tc(editDuration(edit));if(position.textContent!==next)position.textContent=next}

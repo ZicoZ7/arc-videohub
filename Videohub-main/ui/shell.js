@@ -22,13 +22,14 @@ const store = {
 // rail entries: only pages that work today
 const NAV = [
   ['projects', '#/', 'films', 'Films', 'All your films'],
+  ['production', '#/production', 'production', 'Production', 'Manage local research, batches and finished videos'],
   ['studio', '/studio.html', 'studio', 'Studio', 'Transcribe media and explore the animation library'],
   ['now', '#/now', 'pulse', 'Now', 'What your agents and renders are doing now'],
   ['skills', '#/skills', 'book', 'Skills', 'The skills your agents use: their files and the films that used them'],
   ['renders', '#/renders', 'renders', 'Renders', 'Render queue and recent outputs'],
   ['disk', '#/disk', 'broom', 'Cleanup', 'Disk space and render leftovers'],
 ];
-const PAGE_TITLE = { projects: 'Films', now: 'Now', skills: 'Skills', renders: 'Renders', outputs: 'Saved videos', disk: 'Cleanup', settings: 'Settings' };
+const PAGE_TITLE = { production: 'Production', projects: 'Films', now: 'Now', skills: 'Skills', renders: 'Renders', outputs: 'Saved videos', disk: 'Cleanup', settings: 'Settings' };
 
 let banner = null, railFilm = null, railSep = null, tbLeft = null, tbTabs = null, tbFilmLinks = null, tbActions = null, film = null, agentPill = null, activity = null;
 // the open film's agent channel (GET /api/project/:id/channel: plan, questions, hub_wait) and who listens to it

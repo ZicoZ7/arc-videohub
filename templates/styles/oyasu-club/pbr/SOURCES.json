@@ -1,0 +1,128 @@
+[
+  {
+    "asset": "https://polyhaven.com/a/snow_01",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_01/snow_01_diff_1k.jpg",
+    "license": "CC0",
+    "md5": "1e1ad483b74fddd3be67cfb638d42460",
+    "file": "snow_01_diffuse.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/snow_01",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_01/snow_01_nor_gl_1k.jpg",
+    "license": "CC0",
+    "md5": "8f703c74553d494f9e0bb4543431dba5",
+    "file": "snow_01_nor_gl.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/snow_01",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_01/snow_01_rough_1k.jpg",
+    "license": "CC0",
+    "md5": "d2b2033f9f4c0eb299cf4e75c2c0289a",
+    "file": "snow_01_rough.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/snow_01",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_01/snow_01_disp_1k.jpg",
+    "license": "CC0",
+    "md5": "2f7f69d7f0738b1971adbb284b8351a6",
+    "file": "snow_01_displacement.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/snow_02",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_diff_1k.jpg",
+    "license": "CC0",
+    "md5": "fc54766c6b36ff298699115a619d440b",
+    "file": "snow_02_diffuse.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/snow_02",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_nor_gl_1k.jpg",
+    "license": "CC0",
+    "md5": "f16b5701f9ad521cdd6af10c1d6d2b48",
+    "file": "snow_02_nor_gl.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/snow_02",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_rough_1k.jpg",
+    "license": "CC0",
+    "md5": "1dbae0269e53dbf80d4fd1c4335f25a2",
+    "file": "snow_02_rough.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/snow_02",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_disp_1k.jpg",
+    "license": "CC0",
+    "md5": "d2133b5c5a7fb3515ae538ceb4e25308",
+    "file": "snow_02_displacement.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/pine_bark",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_diff_1k.jpg",
+    "license": "CC0",
+    "md5": "7bb38cccfc647aeaf2f5b6488c815e75",
+    "file": "pine_bark_diffuse.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/pine_bark",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_nor_gl_1k.jpg",
+    "license": "CC0",
+    "md5": "7b971070fc986e517b5d2795cec0f4e0",
+    "file": "pine_bark_nor_gl.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/pine_bark",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_rough_1k.jpg",
+    "license": "CC0",
+    "md5": "f5ba950ee648056809153e0506f8a2e2",
+    "file": "pine_bark_rough.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/pine_bark",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_disp_1k.jpg",
+    "license": "CC0",
+    "md5": "965ea98b37678a38fc6287c1beb1bc61",
+    "file": "pine_bark_displacement.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/fir_tree_01",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_diff_1k.jpg",
+    "license": "CC0",
+    "md5": "d267b1117a5d6dbbbd620bd997fb498e",
+    "file": "fir_twig_diff.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/fir_tree_01",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_alpha_1k.jpg",
+    "license": "CC0",
+    "md5": "9a681881886a9889f662bcfc2db42a97",
+    "file": "fir_twig_alpha.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/fir_tree_01",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_nor_gl_1k.jpg",
+    "license": "CC0",
+    "md5": "1ef6c0d7c2dc74cc073a8c33f58f3795",
+    "file": "fir_twig_nor_gl.jpg"
+  },
+  {
+    "asset": "https://polyhaven.com/a/bergen",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/bergen_1k.hdr",
+    "license": "CC0",
+    "md5": "9a7fdda0f685654606c6954b7f4dd905",
+    "file": "bergen.hdr"
+  },
+  {
+    "file": "snowy_field.hdr",
+    "asset": "https://polyhaven.com/a/snowy_field",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/snowy_field_1k.hdr",
+    "license": "CC0",
+    "md5": "deb51a490ea44fd1c31fe4ea106088c2"
+  },
+  {
+    "file": "night.hdr",
+    "asset": "https://polyhaven.com/a/kloppenheim_02",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloppenheim_02_1k.hdr",
+    "license": "CC0",
+    "md5": "05e4593de982e73b687b3fdf62ad1769"
+  }
+]

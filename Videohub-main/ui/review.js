@@ -159,9 +159,9 @@ export async function reviewPage(page, id, relArg = '') {
 
   // ---------- layout
   // the film, its Review tab, "Film details" and Render live in the app's top bar (shellFilm below); this row is the editor's own
-  const fileSel = h('select', { onchange: e => { location.hash = `#/review/${id}/${encodeURIComponent(e.target.value)}`; } }, liveMode ? h('option', { value: '~live', selected: true }, '● Live preview (from code, no render)') : null, vids.map(o => h('option', { value: o.rel, selected: o === cur }, `${o.rel} · ${DUR(o.dur)} · ${AGO(o.mtime)}`)));
+  const fileSel = h('select', { onchange: e => { location.hash = `#/review/${id}/${encodeURIComponent(e.target.value)}`; } }, liveMode ? h('option', { value: '~live', selected: true }, 'Live preview') : null, vids.map(o => h('option', { value: o.rel, selected: o === cur }, `${o.rel} · ${DUR(o.dur)} · ${AGO(o.mtime)}`)));
   // the live preview is always one pick away in the file menu (watching a render, the newer code was hard to find)
-  if (!liveMode) api(`/api/project/${id}/live?probe=1`).then(li => { if (li?.ok) fileSel.prepend(h('option', { value: '~live' }, '● Live preview (from code, no render)')); }).catch(() => { });   // live in the file menu
+  if (!liveMode) api(`/api/project/${id}/live?probe=1`).then(li => { if (li?.ok) fileSel.prepend(h('option', { value: '~live' }, 'Live preview')); }).catch(() => { });   // live in the file menu
   const cmpSel = h('select', { onchange: () => setCompare(cmpSel.value) }, h('option', { value: '' }, 'No comparison'), vids.filter(o => o !== cur).map(o => h('option', { value: o.rel }, 'Compare with: ' + o.rel)));
   const modeBtns = [['side', 'Side by side'], ['wipe', 'Wipe'], ['diff', 'Difference']].map(([m, t]) => h('button', { class: 'seg', 'data-m': m, onclick: () => { S.cmpMode = m; applyCompare(); } }, t));
   const modeSeg = h('span', { class: 'segs', hidden: true }, modeBtns);
@@ -190,9 +190,12 @@ export async function reviewPage(page, id, relArg = '') {
   pri(6, liveRefreshBtn); pri(5, cmpSel); pri(5, modeSeg); pri(4, changedBtn);
   pri(2, folderBtn); pri(2, fileBtn); pri(1, proxyPill);
   const edLabel = pri(3, h('span', { class: 'rv2-glabel', hidden: !liveMode }, 'Edit'));
-  const edAnchor = liveRefreshBtn || folderBtn;   // the editors' buttons go between "Edit" and this one
-  const sideToggle = h('button', { class:'ghost rv2-side-toggle', type:'button', 'aria-expanded':'true', onclick:()=>{ if(sideOpen) setSide(false,true); else {setSide(true,true);side.show('notes');} } }, 'Hide notes');
-  const top = h('div', { class: 'rv2-top' }, fileSel, cmpSel, modeSeg, changedBtn, h('span', { class: 'spacer' }), edLabel, liveRefreshBtn, folderBtn, fileBtn, proxyPill, helpBtn, sideToggle, moreBtn);
+  for(const el of [folderBtn,fileBtn,helpBtn])if(el)el.dataset.overflow='';
+  const toolbarSpacer=h('span',{class:'spacer'});
+  const edAnchor = toolbarSpacer;   // the editors' buttons go between "Edit" and this one
+  const sideToggle = h('button', { class:'ghost rv2-side-toggle', type:'button', 'aria-expanded':'true', onclick:()=>{ if(sideOpen) setSide(false,true); else {setSide(true,true);side.show('notes');} } }, ic('panel','Inspector'));
+  fileSel.setAttribute('aria-label','Preview source');
+  const top = h('div', { class: 'rv2-top' }, fileSel, cmpSel, modeSeg, changedBtn, edLabel, toolbarSpacer, liveRefreshBtn, folderBtn, fileBtn, proxyPill, helpBtn, sideToggle, moreBtn);
   const durationBadge=h('span',{class:'review-duration'},cur.dur?DUR(cur.dur):'');
   shellFilm(p, { tab: 'review', live: liveMode, actions: [renderBtn?.el],
     meta: [liveMode ? null : cur.rel, durationBadge, cur.w ? `${cur.w}×${cur.h}` : null, p.notesOpen ? p.notesOpen + (p.notesOpen === 1 ? ' open note' : ' open notes') : null] });
@@ -307,7 +310,7 @@ export async function reviewPage(page, id, relArg = '') {
     } catch (e) {
       if (request === titleRequest && titleBody.isConnected) titleBody.replaceChildren(h('p', { class: 'sub' }, e.message + ' Click YouTube titles to try again.'));
     }
-  } }, 'YouTube titles');
+  } }, ic('doc','Publishing'));
   titleHost.panelHost.append(h('div', { class: 'row rv2-title-tools' }, h('span', { class: 'spacer' }),
     h('button', { class: 'ghost sm', type: 'button', onclick: () => { ++titleRequest; titleHost.onClose(); if (titlesBtn.getClientRects().length) titlesBtn.focus(); else moreBtn.focus(); } }, 'Close titles')), titleBody);
   top.insertBefore(pri(8, titlesBtn), edAnchor);
@@ -317,7 +320,7 @@ export async function reviewPage(page, id, relArg = '') {
   const textInput = h('input', { class: 'textin', hidden: true, placeholder: 'text + Enter' });
   view.append(textInput);
   const quickStamp = h('span', { class: 'qstamp' }), quickText = h('textarea', { rows: 2, placeholder: 'What is wrong here?' });
-  const closeQuick = h('button',{class:'ghost rv2-close',type:'button','aria-label':'Close note draft',title:'Close note draft · keep it in Drafts',onclick:()=>closeDraft()},'×');
+  const closeQuick = h('button',{class:'ghost rv2-close',type:'button','aria-label':'Close note draft',title:'Close note draft · keep it in Drafts',onclick:()=>closeDraft()},icon('x'));
   const quick = h('div', { class: 'quick', hidden: true }, h('div',{class:'qh'},quickStamp,closeQuick), quickText, h('div', { class: 'qf' }, 'Enter save · Esc close draft'));
   view.append(quick);
   const tipChip = (k, t) => h('span', { class: 'tchip' }, h('kbd', {}, k), t);
@@ -363,15 +366,16 @@ export async function reviewPage(page, id, relArg = '') {
   // side panel: Notes / Sounds / Clip; `Send to ${agentName()}` sits under the panes, visible on every tab
   const soundsHost = h('div', { class: 'rv2-sounds' }), clipHost = h('div', { class: 'rv2-clip' });
   const nfoot = notesPanel.el.querySelector('.rv2-nfoot');
-  side = createSidePanel({ tabs: [{ id: 'notes', label: 'Notes', icon: 'note', el: notesPanel.el }, { id: 'sounds', label: 'Sounds', icon: 'music', el: soundsHost }, { id: 'clip', label: 'Selected sound', icon: 'sliders', el: clipHost }], foot: nfoot });
+  side = createSidePanel({ tabs: [{ id: 'notes', label: 'Notes', icon: 'note', el: notesPanel.el }, { id: 'sounds', label: 'Sounds', icon: 'music', el: soundsHost }, { id: 'clip', label: 'Clip', icon: 'sliders', el: clipHost }], foot: nfoot });
   let sideOpen=true, sidePreference=null;
   function setSide(open,manual=false){
     if(manual) sidePreference=open;
     sideOpen=open;
     side.el.hidden=!open;
     rv2.classList.toggle('rv2-side-closed',!open);
-    sideToggle.textContent=open?'Hide notes':'Notes';
-    sideToggle.title=open?'Hide notes and sound panel':'Open notes and sound panel';
+    sideToggle.replaceChildren(...ic('panel','Inspector'));
+    sideToggle.classList.toggle('on',open);
+    sideToggle.title=open?'Hide inspector (notes and sound)':'Show inspector (notes and sound)';
     sideToggle.setAttribute('aria-expanded',String(open));
     if(!open&&side.el.contains(document.activeElement)) sideToggle.focus();
   }
@@ -389,15 +393,16 @@ export async function reviewPage(page, id, relArg = '') {
   };
   const offChan = onFilmChannel(drawWait); drawWait(filmChannel());
   const center = h('div', { class: 'rv2-center' }, waitBar, tipBar, tourBar, view, transport.el);
-  const dock = h('div', { class: 'rv2-dock' }, timeline.el);
+  const dockHeading=h('div',{class:'rv2-dock-title'},icon('layers'),h('strong',{},'Timeline'),h('span',{class:'dim'},'Drag the divider to resize'),h('span',{class:'spacer'}),h('button',{class:'ghost sm',title:'Reset timeline height',onclick:()=>dockSplit.reset()},icon('reset')));
+  const dock = h('div', { class: 'rv2-dock' }, dockHeading,timeline.el);
   // splitters: the dock's height (the picture keeps ≥ 180 px) and the side panel's width
   const dockMax = () => {
     const cs = getComputedStyle(rv2), padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), gap = parseFloat(cs.rowGap) || 0;
     const cg = parseFloat(getComputedStyle(center).rowGap) || 0, extras = [waitBar, tipBar, tourBar, transport.el].filter(e => !e.hidden);
     return rv2.clientHeight - padY - top.offsetHeight - 6 - gap * 3 - extras.reduce((s, e) => s + e.offsetHeight + cg, 0) - 180;
   };
-  const dockSplit = createSplitter({ root: rv2, cssVar: '--dock-h', axis: 'y', key: 'vh-dock-h', def: () => Math.max(200, Math.min(420, Math.round(innerHeight * 0.38))), min: 120, max: dockMax });
-  const sideSplit = createSplitter({ root: rv2, cssVar: '--side-w', axis: 'x', key: 'vh-side-w', def: () => innerWidth < 1500 ? 300 : 340, min: 260, max: () => rv2.classList.contains('rv2-narrow') ? 280 : 560 });
+  const dockSplit = createSplitter({ root: rv2, cssVar: '--dock-h', axis: 'y', key: 'vh-review-dock-v2', def: () => Math.max(215, Math.min(255, Math.round(innerHeight * 0.255))), min: 120, max: dockMax });
+  const sideSplit = createSplitter({ root: rv2, cssVar: '--side-w', axis: 'x', key: 'vh-review-side-v2', def: () => innerWidth < 1500 ? 285 : 310, min: 260, max: () => rv2.classList.contains('rv2-narrow') ? 280 : 560 });
   rv2.append(top, tools, center, sideSplit.el, side.el, dockSplit.el, dock, helpBox);
   page.append(rv2);
   const topFit = fitRow(top, { more: moreBtn, host: rv2 });
@@ -987,6 +992,8 @@ export async function reviewPage(page, id, relArg = '') {
     const editorial=captionProfileName===EDITORIAL_TOP;
     capBar.classList.toggle('editorial-top',editorial);
     capBar.classList.toggle('cinematic-dialogue',captionProfileName==='cinematic-dialogue');
+    capBar.classList.toggle('block-game',captionProfileName==='block-game'||captionProfileName==='block-game-mixed');
+    capBar.classList.toggle('block-pro',captionProfileName.startsWith('block-pro'));capBar.classList.toggle('block-pro-boxing',captionProfileName==='block-pro-boxing');capBar.classList.toggle('block-pro-fantasy',captionProfileName==='block-pro-fantasy');
     if(editorial){
       const cue=captionCueAt(cues,noteTime());
       capBar.hidden=!cue;

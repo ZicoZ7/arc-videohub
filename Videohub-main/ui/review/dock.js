@@ -75,14 +75,16 @@ export function fitRow(row, { more, host }) {
   function refit() {
     raf = 0;
     for (const c of hiddenEls) c.classList.remove('fit-hide');
-    hiddenEls = []; more.hidden = true;
+    hiddenEls = [];
+    for(const c of row.children)if(c!==more&&c.hasAttribute('data-overflow')&&!c.hidden){c.classList.add('fit-hide');hiddenEls.push(c);}
+    more.hidden = !hiddenEls.length;
     if (row.scrollWidth <= row.clientWidth + 1) return;
     more.hidden = false;
     const kids = [...row.children].filter(c => c !== more);
     const order = hideOrder(kids.map((c, idx) => ({ pri: c.dataset.pri != null ? +c.dataset.pri : NaN, idx })));
     for (const i of order) {
       if (row.scrollWidth <= row.clientWidth + 1) break;
-      const c = kids[i]; if (c.hidden) continue;
+      const c = kids[i]; if (c.hidden || hiddenEls.includes(c)) continue;
       c.classList.add('fit-hide'); hiddenEls.push(c);
     }
     if (!hiddenEls.length) more.hidden = true;
@@ -109,7 +111,8 @@ export function fitRow(row, { more, host }) {
       const x = el('button', 'ghost' + (b.classList.contains('on') ? ' on' : ''));
       // a bare symbol (⏮, −, 📌) says little in a list: its title goes next to it
       const t = (b.textContent || '').trim();
-      x.textContent = !t ? (b.title || '…') : [...t].length <= 3 && b.title ? `${t}  ${b.title}` : t;
+      const glyph=b.querySelector('svg');if(glyph)x.append(glyph.cloneNode(true));
+      x.append(document.createTextNode(!t ? (b.title || 'Action') : [...t].length <= 3 && b.title ? b.title : t));
       if (b.title) x.title = b.title; x.disabled = !!b.disabled;
       x.addEventListener('click', () => { pop?.close(); b.click(); });
       return x;

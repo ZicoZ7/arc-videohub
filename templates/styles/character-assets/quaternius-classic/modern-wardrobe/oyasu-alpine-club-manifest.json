@@ -1,0 +1,528 @@
+{
+  "name": "Oyasu Alpine Club",
+  "colors": {
+    "pink": [
+      "#DBA0B5",
+      "#E9E0D1",
+      "Blush Pink + Cream"
+    ],
+    "forest": [
+      "#193C34",
+      "#E96926",
+      "Forest Green + Orange"
+    ],
+    "brown": [
+      "#543A30",
+      "#E9DFCE",
+      "Chocolate + Cream"
+    ],
+    "navy": [
+      "#202C46",
+      "#E0CD78",
+      "Navy + Butter Yellow"
+    ],
+    "grey": [
+      "#BCC3CA",
+      "#B31330",
+      "Heather Grey + Crimson"
+    ],
+    "red": [
+      "#D51A2E",
+      "#1D2944",
+      "Red + Navy"
+    ],
+    "black": [
+      "#292B31",
+      "#E7E0D1",
+      "Black + Cream"
+    ],
+    "ivory": [
+      "#E8E3D8",
+      "#202B44",
+      "Ivory + Navy"
+    ]
+  },
+  "source": "Original crew-neck skinned clothing based on supplied product photos; Quaternius CC0 native rig; reference photos not embedded.",
+  "outfits": [
+    {
+      "id": "oyasu-alpine-club-pink",
+      "bytes": 1799436,
+      "sha256": "e6ddf20a7da5525837f0180af8b50cfba8a834a6a5476706e141937039cb0251",
+      "triangles": 34904,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6282,
+          "triangles": 12132
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#DBA0B5",
+      "trim": "#E9E0D1",
+      "sex": "male",
+      "label": "Blush Pink + Cream"
+    },
+    {
+      "id": "oyasu-alpine-club-pink-female",
+      "bytes": 1798384,
+      "sha256": "73b0e3b870a05daaf3af03eb3fcb284a5835e33032ea563283290a5bc4372a95",
+      "triangles": 34888,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6266,
+          "triangles": 12116
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#DBA0B5",
+      "trim": "#E9E0D1",
+      "sex": "female",
+      "label": "Blush Pink + Cream"
+    },
+    {
+      "id": "oyasu-alpine-club-forest",
+      "bytes": 1799444,
+      "sha256": "f5a3f554ae9132f8f1d4293118bb67b161c5aecdab33af24d5fa8f404c42314b",
+      "triangles": 34904,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6282,
+          "triangles": 12132
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#193C34",
+      "trim": "#E96926",
+      "sex": "male",
+      "label": "Forest Green + Orange"
+    },
+    {
+      "id": "oyasu-alpine-club-forest-female",
+      "bytes": 1798396,
+      "sha256": "d1554da5b8d3322653f1c9937f49aad808f6e098f52a564972d216f1f7e4e310",
+      "triangles": 34888,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6266,
+          "triangles": 12116
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#193C34",
+      "trim": "#E96926",
+      "sex": "female",
+      "label": "Forest Green + Orange"
+    },
+    {
+      "id": "oyasu-alpine-club-brown",
+      "bytes": 1799444,
+      "sha256": "e130627203fd3cc1e24b2363c24421f8de867d87845809da134a584525c76303",
+      "triangles": 34904,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6282,
+          "triangles": 12132
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#543A30",
+      "trim": "#E9DFCE",
+      "sex": "male",
+      "label": "Chocolate + Cream"
+    },
+    {
+      "id": "oyasu-alpine-club-brown-female",
+      "bytes": 1798392,
+      "sha256": "a097a10ce7c8e4e4eed07b6c684c1cffe5a4e7ecbb2c36212318e14256811bce",
+      "triangles": 34888,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6266,
+          "triangles": 12116
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#543A30",
+      "trim": "#E9DFCE",
+      "sex": "female",
+      "label": "Chocolate + Cream"
+    },
+    {
+      "id": "oyasu-alpine-club-navy",
+      "bytes": 1799436,
+      "sha256": "21508c5139e27ac3f6f8831c18e8324a792c8878b11b51d5a1222fd27e0cae84",
+      "triangles": 34904,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6282,
+          "triangles": 12132
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#202C46",
+      "trim": "#E0CD78",
+      "sex": "male",
+      "label": "Navy + Butter Yellow"
+    },
+    {
+      "id": "oyasu-alpine-club-navy-female",
+      "bytes": 1798384,
+      "sha256": "606cbc34bd19f09b169a8f6a5ae162a6ff08d8e27d711ad54886ba232d90a605",
+      "triangles": 34888,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6266,
+          "triangles": 12116
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#202C46",
+      "trim": "#E0CD78",
+      "sex": "female",
+      "label": "Navy + Butter Yellow"
+    },
+    {
+      "id": "oyasu-alpine-club-grey",
+      "bytes": 1799436,
+      "sha256": "60439aae600dc94819d5a3aaab0f6c8f834d2f82ba10043dda6734c5fa10bd7f",
+      "triangles": 34904,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6282,
+          "triangles": 12132
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#BCC3CA",
+      "trim": "#B31330",
+      "sex": "male",
+      "label": "Heather Grey + Crimson"
+    },
+    {
+      "id": "oyasu-alpine-club-grey-female",
+      "bytes": 1798388,
+      "sha256": "d8485328cdcbd2273be1c6ca3fe339b81d2efcc7f1c500404ca86c143cd4551c",
+      "triangles": 34888,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6266,
+          "triangles": 12116
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#BCC3CA",
+      "trim": "#B31330",
+      "sex": "female",
+      "label": "Heather Grey + Crimson"
+    },
+    {
+      "id": "oyasu-alpine-club-red",
+      "bytes": 1799448,
+      "sha256": "74c421be12280c1952043948b61eaa7d599a97810b72f04fad42459affd36085",
+      "triangles": 34904,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6282,
+          "triangles": 12132
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#D51A2E",
+      "trim": "#1D2944",
+      "sex": "male",
+      "label": "Red + Navy"
+    },
+    {
+      "id": "oyasu-alpine-club-red-female",
+      "bytes": 1798396,
+      "sha256": "2d3e5bb084a9462295a04c5cb5ea8568cd5ab00127d9567aa7f4561383146e28",
+      "triangles": 34888,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6266,
+          "triangles": 12116
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#D51A2E",
+      "trim": "#1D2944",
+      "sex": "female",
+      "label": "Red + Navy"
+    },
+    {
+      "id": "oyasu-alpine-club-black",
+      "bytes": 1799444,
+      "sha256": "35b67da11730680fb72362c4d2b0e85a71244d06e3857b99096d88987f762e33",
+      "triangles": 34904,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6282,
+          "triangles": 12132
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#292B31",
+      "trim": "#E7E0D1",
+      "sex": "male",
+      "label": "Black + Cream"
+    },
+    {
+      "id": "oyasu-alpine-club-black-female",
+      "bytes": 1798392,
+      "sha256": "38ba424276c50e6ac47c896a31a5a4d0ec448292a40d369f29f01cec0a3a2ae3",
+      "triangles": 34888,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6266,
+          "triangles": 12116
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#292B31",
+      "trim": "#E7E0D1",
+      "sex": "female",
+      "label": "Black + Cream"
+    },
+    {
+      "id": "oyasu-alpine-club-ivory",
+      "bytes": 1799424,
+      "sha256": "a5548a57d35bfa1df31870cc9a01a67cb0678cf80c505a95e4970d17ab0bfc63",
+      "triangles": 34904,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6282,
+          "triangles": 12132
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#E8E3D8",
+      "trim": "#202B44",
+      "sex": "male",
+      "label": "Ivory + Navy"
+    },
+    {
+      "id": "oyasu-alpine-club-ivory-female",
+      "bytes": 1798376,
+      "sha256": "2118f22b27f9f5eb0c3a6edd1b1cb4b74aec03eac9f63a2c920f11d0d0ecfcd9",
+      "triangles": 34888,
+      "parts": {
+        "top": {
+          "vertices": 11148,
+          "triangles": 20470
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6266,
+          "triangles": 12116
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#E8E3D8",
+      "trim": "#202B44",
+      "sex": "female",
+      "label": "Ivory + Navy"
+    }
+  ]
+}

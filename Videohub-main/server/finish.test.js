@@ -276,3 +276,10 @@ test('finish: a run through the janitor archives a chosen old version (one run a
     const archived = end.results[0].to; assert.ok(archived.startsWith(config().archiveDir)); assert.equal(fs.statSync(archived).size, 5000);
   } finally { Object.assign(config(), saved); index().projects = []; cleanup(base); }
 });
+
+test('finish preserves the latest selected publishing filename instead of its numbered duplicate',async()=>{
+ const base=scratch('publish-title'),film=path.join(base,'film');try{const data=bytes(200000,4);put(film,'film_v2.mp4',data);put(film,'What Happens Next.mp4',data);
+ const p={id:'title',name:'film',title:'Film',path:film,status:'review',latest:'What Happens Next.mp4',outputs:[out(film,'film_v2.mp4','final'),out(film,'What Happens Next.mp4','final',{outputTitle:'What Happens Next'})]};
+ const classified=await classifyFilm(p,{roots:[],skillDirs:[]});assert.equal(kindOf(classified,'What Happens Next.mp4'),'keep');assert.equal(kindOf(classified,'film_v2.mp4'),'remove');
+ }finally{cleanup(base);}
+});

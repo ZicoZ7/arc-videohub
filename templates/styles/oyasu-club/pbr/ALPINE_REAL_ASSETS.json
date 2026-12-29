@@ -1,0 +1,295 @@
+{
+  "models": [
+    {
+      "model": "rock_07",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/rock_07",
+      "sha256": "d2707013e91bef7d19cf64afcf207ee818eb02e23793e094a11fe899ec0d6bd3",
+      "files": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_07/rock_07_1k.gltf",
+          "md5": "2bdb563c126a9d284e60e94951759e2f"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin",
+          "md5": "817b2cfd1626cb06f18a825f87f58ec3"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_arm_1k.jpg",
+          "md5": "530bfd2a510fe6f778bb1198a2395574"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_diff_1k.jpg",
+          "md5": "b68ac1824bb3bd3867641b830ad02099"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_nor_gl_1k.jpg",
+          "md5": "d3a2a0df0db0177c4df8ef644b003652"
+        }
+      ]
+    },
+    {
+      "model": "wooden_picnic_table",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/wooden_picnic_table",
+      "sha256": "a838027c3700c6681b98a6d90fedfbb127ef3f2432190269d92832b53a1c9dd2",
+      "files": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_picnic_table/wooden_picnic_table_1k.gltf",
+          "md5": "6da01f8a75e559f356b494059f7b0eda"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_top_arm_1k.jpg",
+          "md5": "7455dbd1d31d365961ff55b7a2a67186"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_top_nor_gl_1k.jpg",
+          "md5": "cab70a224d5b87bcb6c0595e14565626"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_picnic_table/wooden_picnic_table.bin",
+          "md5": "5d52db76187b9990c328f79612eafe5b"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_bottom_arm_1k.jpg",
+          "md5": "11af6815971a16983c1e70103cd8300e"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_top_diff_1k.jpg",
+          "md5": "5ad2a2cb0ff9f55602ea0ad23096116f"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_bottom_nor_gl_1k.jpg",
+          "md5": "6b9ad57ca60a3dc5bc5e6e57acfd6cc9"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_bottom_diff_1k.jpg",
+          "md5": "496b544a3dded845915431cef92e2f7d"
+        }
+      ]
+    },
+    {
+      "model": "small_wooden_table_01",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/small_wooden_table_01",
+      "sha256": "9f5d46932231cc41c26deaa43b26e8fb5aad0f89c074e87b678019cc433b1333",
+      "files": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/small_wooden_table_01/small_wooden_table_01_1k.gltf",
+          "md5": "716b66952dc473d09a3ac5f48ef50a68"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/small_wooden_table_01/small_wooden_table_01_arm_1k.jpg",
+          "md5": "a208088048520cc6d774316c3b49cd53"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/small_wooden_table_01/small_wooden_table_01.bin",
+          "md5": "d4384b662a532853084edd70adb16ed5"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/small_wooden_table_01/small_wooden_table_01_diff_1k.jpg",
+          "md5": "cc2a3aad1992a1cb09dd407def42d102"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/small_wooden_table_01/small_wooden_table_01_nor_gl_1k.jpg",
+          "md5": "f0165b5497307f371746815d7bd5d526"
+        }
+      ]
+    },
+    {
+      "model": "sofa_02",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/sofa_02",
+      "sha256": "db2bdf259b54a229cd8da123f6003bd46a2dbd36d846e39f80d53b2835d8bad6",
+      "files": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+          "md5": "ec2590dc8433a523d0fe9e507766c16f"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_diff_1k.jpg",
+          "md5": "0452c7d8dd3ef414d5ed3055085028a1"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_arm_1k.jpg",
+          "md5": "78799d978a1117ba83dbffed9af0fa33"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_nor_gl_1k.jpg",
+          "md5": "968528a369bced172d34275dba5aebf1"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/sofa_02/sofa_02.bin",
+          "md5": "024d6f57a7c2ee7915430cd6e1c2651e"
+        }
+      ]
+    },
+    {
+      "model": "wooden_bookshelf_worn",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+      "sha256": "bb8dbc95e6e87e4bf032024e8fe584dc9c391aac80af7a7de997db4f77de5b3f",
+      "files": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_1k.gltf",
+          "md5": "f8bb25dfb3c646e5c4f420d800276928"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_nor_gl_1k.jpg",
+          "md5": "0e6f33c00eec432dd17178a4e5feb4f2"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_bookshelf_worn/wooden_bookshelf_worn.bin",
+          "md5": "3842de1943f58cdafb3a25d384b2400f"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_arm_1k.jpg",
+          "md5": "7252efe4bd18f6dfdc014a9f4ccdf065"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_diff_1k.jpg",
+          "md5": "8f92c92e6473010e7df9b11f32d1234a"
+        }
+      ]
+    },
+    {
+      "model": "barrel_stove",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/barrel_stove",
+      "sha256": "25d3a6122a88499202f5bbef824ea2e12dd150260edf383a8f7a35548f98237c",
+      "files": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/barrel_stove/barrel_stove_1k.gltf",
+          "md5": "a8d7092ddb16690f467e282e5615645f"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_stove/barrel_stove_diff_1k.jpg",
+          "md5": "3f20af89cf63352537c3c875dbc61f1e"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_stove/barrel_stove_nor_gl_1k.jpg",
+          "md5": "500cf0890066f4223d324131d5672d1c"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_stove/barrel_stove_arm_1k.jpg",
+          "md5": "17ee54647d1f2e9b4e43fe700c17fad0"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/barrel_stove/barrel_stove.bin",
+          "md5": "6f152ba1f02c40efc326247416d18a51"
+        }
+      ]
+    },
+    {
+      "model": "painted_wooden_bench",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/painted_wooden_bench",
+      "sha256": "01366dba8fbdea38c2945ba6eaf91486f268785d6e849913d1df579651df05ef",
+      "files": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+          "md5": "784a49250144aa5299a93c1f3b6968d7"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+          "md5": "60c7d0f34f52b1003345d318e35f468d"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+          "md5": "08b74bebcff262c14beae35a4f7b3405"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+          "md5": "754ecc7f47b1e5d032e45e22334954f1"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+          "md5": "ed331b50f955852f007313c1a75c2e2d"
+        }
+      ]
+    },
+    {
+      "model": "wooden_crate_01",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/wooden_crate_01",
+      "sha256": "7708c30c6839976fd3394285827d570f0300e002e96f628ebd15c7380d8e58e0",
+      "files": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_crate_01/wooden_crate_01_1k.gltf",
+          "md5": "33df4d2ae00186d4b64e878466c9e22e"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_diff_1k.jpg",
+          "md5": "266e0462d06e77c5745f66e89820544f"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_nor_gl_1k.jpg",
+          "md5": "e31626a1fcf6f7062c2ffd9fc982b942"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_crate_01/wooden_crate_01.bin",
+          "md5": "8318f76b0c24b5538ce23051dbcb79a0"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_arm_1k.jpg",
+          "md5": "67c4aeb1154af98f95516b21ef62291c"
+        }
+      ]
+    },
+    {
+      "model": "portable_cassette_player",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/portable_cassette_player",
+      "sha256": "dab59ace34a77526f3017e629cfe22107ef2e74b62ad1a415bfc5f2f9cb24e34",
+      "files": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_cassette_player/portable_cassette_player_1k.gltf",
+          "md5": "e609ba3e35c85984515c94fa22c58a61"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_cassette_player/portable_cassette_player_nor_gl_1k.jpg",
+          "md5": "48df539728df6b09fd4ef5117cce2e27"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_cassette_player/portable_cassette_player_diff_1k.jpg",
+          "md5": "323349def54ee5749dc320a74fe65021"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_cassette_player/portable_cassette_player_arm_1k.jpg",
+          "md5": "35f36cda3bb1c57c4b92606982edb06e"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/portable_cassette_player/portable_cassette_player.bin",
+          "md5": "7e74f60140745a98db2058cb0abe5ff9"
+        }
+      ]
+    }
+  ],
+  "terrain": {
+    "tiles": [
+      {
+        "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2134/1455.png",
+        "sha256": "95958a5a9c1e3f6220a674c5f8815d3034d1a68a26a7dc832cfd49f5abd9fd46"
+      },
+      {
+        "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2135/1455.png",
+        "sha256": "32b76154fc8bfbad1f64623989ec4046cd408e8b0ce4ea506c592271624ae00f"
+      },
+      {
+        "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2134/1456.png",
+        "sha256": "3685b5aa99874b3be6770a6542ee924bf7b902c8545a5e324f0e081d52bb1f1e"
+      },
+      {
+        "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2135/1456.png",
+        "sha256": "93be2b9f0830075cc9fe7f2d763a2afe5fcba9b961ea851b35344395fbb233f1"
+      }
+    ],
+    "rangeMeters": [
+      1660.018798828125,
+      4439.17578125
+    ],
+    "mapping": "257 x 257 sampled from 2x2 Web Mercator terrarium tiles, relative elevation terrain scaled for cinematic landscape; not geographic navigation",
+    "sources": "https://registry.opendata.aws/terrain-tiles/",
+    "attribution": "Mapzen Terrain Tiles, accessed 2026-12-29. Produced using Copernicus data and information funded by the European Union - EU-DEM layers. SRTM / GMTED2010 data courtesy U.S. Geological Survey. https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+  }
+}

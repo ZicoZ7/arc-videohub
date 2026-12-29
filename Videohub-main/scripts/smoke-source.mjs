@@ -76,6 +76,9 @@ try {
   assert.equal((await call('/api/studio/gym-explainer/webgl/absent.html')).status,404);
   const studio = await call('/api/studio/status').then(r=>r.json());
   assert.equal(studio.edition,'community'); assert.ok(studio.styles.includes('crew-skills'));
+  assert.equal(studio.styles.length,20);for(const id of ['roblox-inspired','roblox-inspired-pro','oyasu-club'])assert.ok(studio.styles.includes(id),id);
+  assert.equal((await call('/api/studio/oyasu-club/audio/ref1')).status,404);
+  assert.equal((await call('/api/production')).status,200);
   const actors = await call('/api/studio/character-assets').then(r=>r.json());
   for(const id of ['arc3d-classic','qclassic-male-hoodie','quaternius-female','vitruvian-male']) assert.ok(actors.find(a=>a.id===id)?.available,id);
   for(const rel of ['/api/studio/crew-skills/scene.mjs','/api/studio/arc-lockin-assets/showcase-plan.mjs','/api/studio/gym-explainer/webgl/stage-palette.mjs','/api/retention']) assert.equal((await call(rel)).status,200,rel);

@@ -103,13 +103,13 @@ export function createTransport(ctx) {
   const speedSel = el('select', { title: 'Speed ([ / ])', 'data-pri': 6, onchange: () => ctx.setRate(+speedSel.value) }, (ctx.speeds || [1]).map(s => el('option', { value: s, selected: s === 1 }, s + '×')));
   const badge = el('span', { class: 'tp-shuttle', hidden: true, 'data-pri': 9, title: 'J / L: rewind / fast forward · K: stop' });
   // range (I/O): from one frame to another, typed or picked; loop it, or attach it to a note
-  const rIn = bt('⟦ Range start', 'Start a range at this frame (I). Add a note, lower the music, or loop the selected range.', () => ctx.setIn(ctx.frame()), 7, 'tbtn kf');
-  const rOut = bt('Range end ⟧', 'End the range at this frame (O)', () => ctx.setOut(ctx.frame()), 7, 'tbtn kf');
+  const rIn = bt(ic('rangein','In'), 'Start a range at this frame (I). Add a note, lower the music, or loop the selected range.', () => ctx.setIn(ctx.frame()), 7, 'tbtn kf');
+  const rOut = bt(ic('rangeout','Out'), 'End the range at this frame (O)', () => ctx.setOut(ctx.frame()), 7, 'tbtn kf');
   const rInfo = el('button', { class: 'rinfo', 'data-pri': 8, title: 'Click to enter frame numbers', onclick: () => editRange() });
   const rA = el('input', { class: 'fin', inputmode: 'numeric', title: 'start frame (or 1:02.5)' }), rB = el('input', { class: 'fin', inputmode: 'numeric', title: 'end frame (or 1:04)' });
-  const rEdit = el('span', { class: 'redit', 'data-pri': 8, hidden: true }, 'frame', rA, '→', rB, bt('OK', 'Apply range (Enter)', () => applyRange(), null));
+  const rEdit = el('span', { class: 'redit', 'data-pri': 8, hidden: true }, 'frame', rA, icon('right'), rB, bt('OK', 'Apply range (Enter)', () => applyRange(), null));
   const rLoop = bt(icon('loop'), 'Loop the range (\\ · Ctrl+L)', () => ctx.toggleLoop(), 7);
-  const rNote = bt('+ Range note', 'Add a note for the selected range (N)', () => ctx.noteForRange(), 6, 'tbtn rnote');
+  const rNote = bt(ic('plus','Range note'), 'Add a note for the selected range (N)', () => ctx.noteForRange(), 6, 'tbtn rnote');
   const rClear = bt(icon('x'), 'Clear the range', () => ctx.clearRange(), 7, 'tbtn ghost');
   // the range items are separate row children, so a narrow bar drops the least needed ones first (not the whole group)
   const rDelete=ctx.deleteRange?bt('Delete range','Remove the selected frames from the edited video (source stays)',()=>ctx.deleteRange(),8,'tbtn vh-cut-danger'):null;
@@ -127,6 +127,7 @@ export function createTransport(ctx) {
   ccBtn.hidden = true;
   const muteBtn = bt(icon('volume'), 'Sound (U)', () => { ctx.setMuted(!ctx.muted()); update(); }, 8, 'tbtn ghost');
   const vol = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: 1, class: 'vol', title: 'Volume', 'data-pri': 2, oninput: () => { ctx.setVolume(+vol.value); update(); } });
+  for(const el of [zoomGroup,vol])el.dataset.overflow='';
   const more = el('button', { class: 'tbtn ghost rv2-more', title: 'More controls', hidden: true }, icon('more'));
   const row = el('div', { class: 'rv2-transport' },
     bt(icon('skipb'), 'Go to start (Home)', () => ctx.seek(0), 5), bt('−5s', 'Back 5 s (Shift+←)', () => ctx.seek(ctx.now() - 5), 3),
@@ -178,7 +179,7 @@ export function createTransport(ctx) {
   });
   function updRange() {
     const { a, b } = ctx.range(), ok = ctx.rangeOk(), any = a != null || b != null;
-    const txt = ok ? `frame ${a} → ${b} · ${((b - a + 1) / fps()).toFixed(2)} s` : any ? `frame ${a ?? '…'} → ${b ?? '…'}` : 'no range selected';
+    const txt = ok ? `frame ${a} → ${b} · ${((b - a + 1) / fps()).toFixed(2)} s` : any ? `frame ${a ?? '…'} → ${b ?? '…'}` : 'No range';
     if (rInfo.textContent !== txt) rInfo.textContent = txt;
     rInfo.classList.toggle('on', ok);
     setHidden(rLoop, !ok); setHidden(rNote, !ok); if(rDelete)setHidden(rDelete,!ok); setHidden(rClear, !any); rLoop.classList.toggle('on', !!ctx.loopOn());
@@ -222,7 +223,7 @@ export function createTransport(ctx) {
   }
   function setShuttle(s) {
     setHidden(badge, !s);
-    if (s) { const txt = (s > 0 ? '▶▶ ' : '◀◀ ') + Math.abs(s) + '×'; if (badge.textContent !== txt) badge.textContent = txt; }
+    if (s) { const txt = Math.abs(s) + '×'; if(badge.dataset.rate!==String(s)){badge.dataset.rate=String(s);badge.replaceChildren(icon(s>0?'ffw':'rew'),txt);} }
   }
 
   const fit = fitRow(row, { more, host: ctx.host?.() });

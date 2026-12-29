@@ -8,6 +8,7 @@ import './captions.css';
 
 const settings = filmSettings(film);
 if (settings.style === '3d-film') settings.assetsBase = staticFile('film3d/');
+if (settings.style === 'oyasu-club') settings.assetBase = staticFile('oyasu-assets/');
 if (settings.style === '3d-film-pro') settings.assetsBase = staticFile('film3dpro/');
 const {width, height, fps, durationInFrames} = settings;
 const mix = 'audio/mix.wav';

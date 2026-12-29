@@ -1,0 +1,293 @@
+{
+  "name": "Oyasu Snow Day",
+  "colors": {
+    "wine": "#79525F",
+    "black": "#2C3032",
+    "glacier": "#797F84",
+    "blue": "#536C87",
+    "stone": "#656461"
+  },
+  "source": "Original fitted garment geometry based on supplied product photos; Quaternius CC0 native rig; photos not embedded",
+  "outfits": [
+    {
+      "id": "oyasu-snow-day-wine",
+      "bytes": 1779748,
+      "sha256": "5da6da57cbad2128a4e996c9925304518c1750c06034d5859204deaecae44847",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#79525F",
+      "sex": "male"
+    },
+    {
+      "id": "oyasu-snow-day-wine-female",
+      "bytes": 1779860,
+      "sha256": "7e01c0e4c48a62f87bd79924599d2b4211df8cbb39ce0629a098e0b96b23a3a5",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#79525F",
+      "sex": "female"
+    },
+    {
+      "id": "oyasu-snow-day-black",
+      "bytes": 1779752,
+      "sha256": "3e9c3fa61ab8839d6f45a4a706a56619af63c373c3b4170e878610dffee14d1b",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#2C3032",
+      "sex": "male"
+    },
+    {
+      "id": "oyasu-snow-day-black-female",
+      "bytes": 1779864,
+      "sha256": "cbd497833cbd363766ab3413f2aa1c60724e8a7ed3eb4e7c9ccc49bdf000aaaf",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#2C3032",
+      "sex": "female"
+    },
+    {
+      "id": "oyasu-snow-day-glacier",
+      "bytes": 1779744,
+      "sha256": "c3391ec81547512b263c37e6a51a0dcb5fe881bc37917f863c4e9fbbbdc96b93",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#797F84",
+      "sex": "male"
+    },
+    {
+      "id": "oyasu-snow-day-glacier-female",
+      "bytes": 1779856,
+      "sha256": "88449e665442365e37358adc8a5466c718e7ff4602576cbd049c57236a4e504a",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#797F84",
+      "sex": "female"
+    },
+    {
+      "id": "oyasu-snow-day-blue",
+      "bytes": 1779744,
+      "sha256": "13edf18a91be97c623644df36a0bc382ef20fda7b09d1edf2512d5aa0e5e1fdd",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#536C87",
+      "sex": "male"
+    },
+    {
+      "id": "oyasu-snow-day-blue-female",
+      "bytes": 1779856,
+      "sha256": "52373b591a67fe161ebe66e6c498c3d01cfff0ccc6eb85a5ce406380bad453e5",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#536C87",
+      "sex": "female"
+    },
+    {
+      "id": "oyasu-snow-day-stone",
+      "bytes": 1779744,
+      "sha256": "f01a8a082ddd7694651301931961e1e9c96f062bd3b45ac14aedac7e809ddd4b",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#656461",
+      "sex": "male"
+    },
+    {
+      "id": "oyasu-snow-day-stone-female",
+      "bytes": 1779856,
+      "sha256": "bc2b2a93214dc0bd490faea97486847601021fa525ac97c258e0320cb27b9369",
+      "triangles": 35564,
+      "parts": {
+        "top": {
+          "vertices": 10260,
+          "triangles": 20268
+        },
+        "skin": {
+          "vertices": 3606,
+          "triangles": 1790
+        },
+        "pants": {
+          "vertices": 6710,
+          "triangles": 12994
+        },
+        "shoes": {
+          "vertices": 1536,
+          "triangles": 512
+        }
+      },
+      "rig": "exact Classic 62-joint donor bind matrix",
+      "headIncluded": false,
+      "color": "#656461",
+      "sex": "female"
+    }
+  ]
+}

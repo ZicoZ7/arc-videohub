@@ -16,6 +16,7 @@ import { index } from './scan.js';
 import { recyclePaths } from './janitor.js';
 import { vhDir } from './notes.js';
 import { outputsDir } from './ciktilar-dir.js';
+import { renderDestination, recordRender } from './production.js';
 import { DATA_DIR, readJson, writeJson, isInside, norm } from './util.js';
 
 const IDX = path.join(DATA_DIR, 'ciktilar.json');
@@ -56,24 +57,26 @@ export function tidy() {
   return n;
 }
 
-export function linkOutput(file, { title, v, kind, when } = {}) {
+export function linkOutput(file, { title, v, kind, when, outputTitle, production } = {}) {
   try {
     if (!file || !fs.existsSync(file)) return null;
     const I = load(), k = key(file), id = fid(file);
     const prev = I[k];
-    if (prev && fs.existsSync(prev.link) && (prev.mode === 'copy' || fid(prev.link) === id)) return prev.link;   // already there
+    if (prev && (!production || prev.productionItemId === production.itemId) && fs.existsSync(prev.link) && (prev.mode === 'copy' || fid(prev.link) === id)) return prev.link;   // already there
     const ext = path.extname(file) || '.mp4';
     const d = day(when || fs.statSync(file).mtimeMs);
-    const base = `${d} ${clean(title || path.basename(file, ext))}${v ? ' v' + v : ''}${kind === 'preview' ? ' preview' : ''}`;
-    const dir = dayDir(d);
+    const base = (production || outputTitle) ? path.basename(file, ext) : `${d} ${clean(title || path.basename(file, ext))}${v ? ' v' + v : ''}${kind === 'preview' ? ' preview' : ''}`;
+    const dir = production ? production.dir : dayDir(d);
+    if (production && path.basename(dir) !== 'Results') throw new Error('Invalid Production results folder');
+    fs.mkdirSync(dir,{recursive:true});
     let dest = path.join(dir, base + ext);
     for (let n = 2; fs.existsSync(dest); n++) {
-      if (fid(dest) === id) { I[k] = { link: dest, mode: 'link', at: new Date().toISOString() }; save(); return dest; }   // same file, already linked
+      if (fid(dest) === id) { I[k] = { link: dest, mode: 'link', at: new Date().toISOString(), ...(production ? {productionItemId:production.itemId} : {}) }; save(); return dest; }   // same file, already linked
       dest = path.join(dir, `${base} (${n})${ext}`);
     }
     let mode = 'link';
     try { fs.linkSync(file, dest); } catch { fs.copyFileSync(file, dest, fs.constants.COPYFILE_EXCL); mode = 'copy'; }   // another drive: a copy
-    I[k] = { link: dest, mode, at: new Date().toISOString() }; save();
+    I[k] = { link: dest, mode, at: new Date().toISOString(), ...(production ? {productionItemId:production.itemId} : {}) }; save();
     return dest;
   } catch (e) { console.error('outputs:', e.message); return null; }
 }
@@ -88,16 +91,18 @@ export function sync() {
     const o = (p.outputs || []).find((x) => x.rel === p.latest);
     if (!o || o.role !== 'final') continue;
     if (load()[key(o.path)]) continue;
-    let v = null; try { v = (readJson(path.join(vhDir(p), 'versions.json'), []).find((x) => x.file === o.rel) || {}).v || null; } catch { }
+    let v = null, outputTitle; try { const entry = readJson(path.join(vhDir(p), 'versions.json'), []).find((x) => x.file === o.rel) || {}; v = entry.v || null; outputTitle = entry.outputTitle; } catch { }
     if (!v) { const m = /_v(\d+)(?:[_.]|$)/i.exec(o.name); v = m ? +m[1] : null; }
-    if (linkOutput(o.path, { title: p.title || p.name, v, when: o.mtime })) n++;
+    let production=null;try{production=renderDestination(p)}catch{};
+    const linked=linkOutput(o.path,{ title:p.title||p.name,v,when:o.mtime,outputTitle,production });
+    if(linked){n++;if(production)try{recordRender({itemId:production.itemId,projectId:p.id,source:o.path,linked,kind:'final',version:v})}catch(e){console.error('Production collect:',e.message)}}
   }
   return n;
 }
 
 // is this file's other hard link its outputs-folder link (which afterClean sends along when the file goes)?
 export function linkGoes(file) {
-  try { const e = load()[key(file)]; return !!(e && e.mode !== 'copy' && e.link && fs.existsSync(e.link) && fid(e.link) === fid(file)); } catch { return false; }
+  try { const e = load()[key(file)]; return !!(e && !e.productionItemId && e.mode !== 'copy' && e.link && fs.existsSync(e.link) && fid(e.link) === fid(file)); } catch { return false; }
 }
 
 // renders the janitor just recycled or archived: their links follow to the Recycle Bin (never deleted outright)
@@ -106,7 +111,7 @@ export async function afterClean(results) {
   if (!gone.length) return 0;
   const I = load(), links = [];
   for (const [src, e] of Object.entries(I)) {
-    if (fs.existsSync(src) || !fs.existsSync(e.link)) continue;
+    if (e.productionItemId || fs.existsSync(src) || !fs.existsSync(e.link)) continue;
     if (gone.some((g) => key(g) === src || isInside(src, g))) links.push(src);
   }
   if (!links.length) return 0;
@@ -125,6 +130,15 @@ export function stats() {
     if (e.isFile()) add(path.join(dir, e.name));
     else if (e.isDirectory() && DAY_RE.test(e.name)) { let sub = []; try { sub = fs.readdirSync(path.join(dir, e.name)); } catch { } for (const s of sub) add(path.join(dir, e.name, s)); }   // day folders
   }
+  const productionRoot=path.join(dir,'Production');
+  try { for(const b of fs.readdirSync(productionRoot,{withFileTypes:true}).filter(e=>e.isDirectory())){
+    const bp=path.join(productionRoot,b.name);
+    for(const item of fs.readdirSync(bp,{withFileTypes:true}).filter(e=>e.isDirectory())){
+      const result=path.join(bp,item.name,'Results');
+      if(!isInside(result,productionRoot))continue;
+      try{for(const f of fs.readdirSync(result,{withFileTypes:true}).filter(e=>e.isFile()))add(path.join(result,f.name));}catch{}
+    }
+  }}catch{}
   return { dir, count, total, extra };
 }
 

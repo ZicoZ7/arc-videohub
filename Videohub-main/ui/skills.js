@@ -26,16 +26,26 @@ const chip = (agent, full = false) => h('span', { class: 'ag-chip', title: AGENT
 
 export async function skillsPage(page, agentArg = null, nameArg = null) {
   page.classList.add('skills-page');
-  let data = null, q = '', sel = null, detail = null, file = 'SKILL.md', alive = true;
+  let data = null, q = '', agentFilter = '', sel = null, detail = null, file = 'SKILL.md', alive = true;
   const closed = new Set(), texts = new Map();
-  const search = h('input', { type: 'search', placeholder: 'Search skills', 'aria-label': 'Search skills', oninput: e => { q = e.target.value; drawList(); } });
-  const count = h('span', { class: 'count' });
-  page.append(h('div', { class: 'page-head' },
-    h('div', {}, h('h1', {}, 'Skills', count), h('p', { class: 'sub' }, 'How each look is made. Agents read these files; here you can see them. Read-only.')),
-    h('span', { class: 'spacer' }),
-    h('label', { class: 'search' }, icon('search'), search)));
-  const list = h('div', { class: 'skill-list', role: 'list' }), view = h('div', { class: 'skill-detail' });
-  page.append(h('div', { class: 'skills-layout' }, list, view));
+  const search = h('input', { type: 'search', placeholder: 'Find a skill', 'aria-label': 'Find a skill', oninput: e => { q = e.target.value; drawList(); } });
+  const agent = h('select', { 'aria-label': 'Filter skills by agent', onchange: e => { agentFilter = e.target.value; drawList(); } },
+    h('option', {value:''}, 'All agents'), AGENT_ORDER.map(a => h('option', {value:a}, AGENT_TITLE[a].replace(/ \(.*\)$/, ''))));
+  const count = h('span', { class: 'sk-count', 'aria-live':'polite' });
+  const listCount = h('small', { class: 'dim', 'aria-live':'polite' });
+  const libraryTitle = h('h2', {}, icon('book'), 'Skill library');
+  const list = h('div', { class: 'skill-list', role: 'list', 'aria-label':'Available skills' });
+  const catalog = h('aside', { class: 'skills-catalog' },
+    h('div', {class:'sk-library-head'}, libraryTitle, listCount),
+    h('div', {class:'sk-library-tools'}, h('label', { class:'search' }, icon('search'), search), agent),
+    list);
+  const view = h('section', { class: 'skill-detail', 'aria-label':'Skill details' });
+  page.append(h('div', { class: 'sk-page-head' },
+    h('div', {}, h('p', {class:'sk-eyebrow'}, 'STUDIO LIBRARY'), h('h1', {}, 'Skills', count),
+      h('p', { class: 'sub' }, 'Explore your agents’ instructions, supporting files, and where they are used.')),
+    h('span', {class:'sk-local'}, icon('shield'), 'Local · Read-only')));
+  page.append(h('div', { class: 'skills-layout' }, catalog, view));
+
 
   async function loadList() {
     try { data = await api('/api/skills'); } catch (e) { list.replaceChildren(h('div', { class: 'empty' }, 'Could not read the skill folders: ' + e.message)); return; }
@@ -50,10 +60,11 @@ export async function skillsPage(page, agentArg = null, nameArg = null) {
     drawList();
     list.querySelector('.sk-item.on')?.scrollIntoView({ block: 'nearest' });
     if (sel && !detail) await loadDetail();
+    else if (!sel) view.replaceChildren(h('div',{class:'sk-no-selection'}, icon('book'), h('strong',{},'No skill selected'), h('p',{class:'dim'},'Installed skills will appear in the library.')));
   }
   function rowsShown() {
     const s = q.trim().toLowerCase();
-    return (data?.skills || []).filter(r => !s || r.name.toLowerCase().includes(s) || (r.description || '').toLowerCase().includes(s));
+    return (data?.skills || []).filter(r => (!agentFilter || r.agents.some(a => a.agent === agentFilter)) && (!s || r.name.toLowerCase().includes(s) || (r.description || '').toLowerCase().includes(s)));
   }
   function filmsText(r) {
     const u = data.usage;
@@ -64,35 +75,39 @@ export async function skillsPage(page, agentArg = null, nameArg = null) {
   function drawList() {
     if (!data) return;
     const rows = rowsShown();
-    count.textContent = String(data.skills.length);
+    count.textContent = data.skills.length + ' installed';
+    listCount.textContent = rows.length === data.skills.length ? rows.length + ' skills' : rows.length + ' of ' + data.skills.length;
     list.replaceChildren(...rows.map(r => {
-      const on = sel && r.name === sel.name;
-      return h('button', { class: 'sk-item' + (on ? ' on' : ''), role: 'listitem', 'aria-current': on ? 'true' : null, onclick: () => select(r.name, r.agents[0].agent) },
-        h('div', { class: 'sk-top' }, h('span', { class: 'sk-name' }, r.name), r.inUse.length ? h('span', { class: 'badge approved', title: r.inUse.map(x => `${x.agentName}: ${x.title}`).join('\n') }, icon('spark'), 'In use now') : null),
+      const on = sel && r.name === sel.name && (!agentFilter || sel.agent === agentFilter);
+      return h('button', { class: 'sk-item' + (on ? ' on' : ''), role: 'listitem', 'aria-current': on ? 'true' : null, onclick: () => select(r.name, agentFilter || r.agents[0].agent) },
+        h('div', { class: 'sk-top' }, h('span', {class:'sk-item-icon'}, icon('bolt')), h('span', { class: 'sk-name', title:r.name }, r.name), r.inUse.length ? h('span', { class: 'badge approved', title: r.inUse.map(x => `${x.agentName}: ${x.title}`).join('\n') }, icon('pulse'), 'In use') : null),
         r.description ? h('div', { class: 'sk-desc' }, r.description) : null,
         h('div', { class: 'sk-meta' },
           h('span', { class: 'sk-agents', 'aria-label': 'Agents: ' + r.agents.map(a => AGENT_TITLE[a.agent]).join(', ') }, r.agents.map(a => chip(a.agent))),
-          r.differs ? h('span', { class: 'sk-differs', title: 'The SKILL.md of these copies are not the same' }, 'differ') : null,
+          r.differs ? h('span', { class: 'sk-differs', title: 'The SKILL.md of these copies are not the same' }, icon('swap'), 'Different copies') : null,
           filmsText(r), h('span', { class: 'spacer' }), r.usage ? h('span', { title: r.usage.last ? 'Last used ' + new Date(r.usage.last).toLocaleString('en-US') : 'Not used in a session VideoHub can read' }, r.usage.last ? ago(r.usage.last) : 'not used') : null));
     }));
-    if (!rows.length) list.append(h('div', { class: 'n-empty' }, icon('search'), data.skills.length ? `No skill matches “${q}”.` : 'No skills found.', data.skills.length ? null : rootsNote()));
+    if (!rows.length) list.append(h('div', { class: 'n-empty' }, icon('search'), data.skills.length ? (q ? `No skill matches “${q}”.` : 'No skills for this agent.') : 'No skills found.', data.skills.length ? null : rootsNote()));
   }
   function rootsNote() {
     return h('div', { class: 'roots-note' }, 'VideoHub looks in:', (data.roots || []).map(r => h('div', { class: 'mono' }, `${r.label}: ${r.short}${r.exists ? '' : ' (not there)'}`)));
   }
   async function select(name, agent) {
-    if (sel && sel.name === name && sel.agent === agent) return;
+    if (sel && sel.name === name && sel.agent === agent) { if (matchMedia('(max-width: 760px)').matches) view.scrollIntoView({block:'start'}); return; }
     sel = { name, agent }; file = 'SKILL.md'; detail = null;
     history.replaceState(null, '', href(agent, name));
     drawList(); view.scrollTop = 0;
     await loadDetail();
+    if (alive && matchMedia('(max-width: 760px)').matches) view.scrollIntoView({block:'start'});
   }
   async function loadDetail() {
     const want = sel;
     view.replaceChildren(h('div', { class: 'sd-loading dim' }, icon('spin', { cls: 'spin' }), 'Opening ', want.name, '…'));
-    try { detail = await api('/api/skills/' + encodeURIComponent(want.agent) + '/' + encodeURIComponent(want.name)); }
+    let found;
+    try { found = await api('/api/skills/' + encodeURIComponent(want.agent) + '/' + encodeURIComponent(want.name)); }
     catch (e) { if (sel === want) view.replaceChildren(h('div', { class: 'empty' }, 'Could not open this skill: ' + e.message)); return; }
     if (!alive || sel !== want) return;
+    detail = found;
     drawDetail();
     await showFile(file);
   }
@@ -106,15 +121,16 @@ export async function skillsPage(page, agentArg = null, nameArg = null) {
       : chip(c.agent, true)));
     const usedText = !us.enabled ? 'off' : !u ? 'counting…' : String(u.filmsCount);
     view.replaceChildren(
+      h('div', {class:'sd-mobile-nav'}, h('button', {class:'ghost sm', onclick:()=>catalog.scrollIntoView({block:'start'})}, icon('back'), 'Skill library')),
       h('div', { class: 'sd-head' },
         h('div', { class: 'sd-title' },
           h('span', { class: 'sd-icon' }, icon('bolt')),
-          h('div', { class: 'sd-name' }, h('h2', {}, d.name, d.version ? h('span', { class: 'ver' }, 'v' + d.version) : null,
+          h('div', { class: 'sd-name' }, h('div', {class:'sd-kicker'}, 'CURRENT SKILL'), h('h2', {}, d.name, d.version ? h('span', { class: 'ver' }, 'v' + d.version) : null,
             inUse.length ? h('span', { class: 'badge approved', title: inUse.map(x => `${x.agentName}: ${x.title}`).join('\n') }, icon('spark'), 'In use now · ' + [...new Set(inUse.map(x => x.agentName))].join(', ')) : null),
           d.description ? h('p', { title: d.description }, d.description) : null),
-          h('span', { class: 'spacer' }),
-          h('button', { class: 'sm', title: d.dir, onclick: () => openSkill('folder') }, icon('reveal', { cls: 'il' }), 'Open folder'),
-          h('button', { class: 'sm', title: 'Open SKILL.md with its default app', onclick: () => openSkill('editor') }, icon('code', { cls: 'il' }), 'Open in editor')),
+          h('div',{class:'sd-actions'},
+            h('button', { class: 'sm', title: d.dir, onclick: () => openSkill('folder') }, icon('folder'), 'Open folder'),
+            h('button', { class: 'sm', title: 'Open SKILL.md with its default app', onclick: () => openSkill('editor') }, icon('code'), 'Open in editor'))),
         h('div', { class: 'sd-meta' },
           h('div', {}, h('span', {}, 'Agents'), agentsBox),
           h('div', {}, h('span', {}, 'Films'), h('b', { title: u ? `${u.uses} use${u.uses === 1 ? '' : 's'} in ${u.sessions} session${u.sessions === 1 ? '' : 's'}${u.outside ? `, ${u.outside} outside any film` : ''}` : '' }, usedText)),
@@ -123,11 +139,13 @@ export async function skillsPage(page, agentArg = null, nameArg = null) {
         d.differs ? h('div', { class: 'sd-differs' }, icon('info'), `The SKILL.md in ${copies.map(c => AGENT_TITLE[c.agent].replace(/ \(.*\)$/, '')).join(', ')} are not the same; this is ${AGENT_TITLE[d.agent].replace(/ \(.*\)$/, '')}’s copy.`) : null),
       h('div', { class: 'sd-body' },
         h('div', { class: 'sd-left' },
-          h('h4', {}, 'Files', h('span', {}, `${d.files}${d.treeCapped ? '+' : ''} · ${GB(d.size)}`)),
-          h('div', { class: 'tree', role: 'tree' }, tree()),
-          d.treeCapped ? h('div', { class: 'dim tree-cap' }, 'Large folder: only the first 2,000 entries are listed.') : null,
-          h('h4', {}, 'Used in', u?.filmsCount ? h('span', {}, String(u.filmsCount)) : null),
-          usedIn()),
+          h('section', {class:'sd-side-panel'},
+            h('h4', {}, h('span', {class:'sd-side-label'}, icon('folder'), 'Files'), h('span', {}, `${d.files}${d.treeCapped ? '+' : ''} · ${GB(d.size)}`)),
+            h('div', { class: 'tree', role: 'tree' }, tree()),
+            d.treeCapped ? h('div', { class: 'dim tree-cap' }, 'Large folder: only the first 2,000 entries are listed.') : null),
+          h('section', {class:'sd-side-panel'},
+            h('h4', {}, h('span',{class:'sd-side-label'}, icon('films'), 'Used in'), u?.filmsCount ? h('span', {}, String(u.filmsCount)) : null),
+            usedIn())),
         h('div', { class: 'sd-viewer' }, viewerHead, viewerBody)));
   }
   function usedIn() {
@@ -171,25 +189,26 @@ export async function skillsPage(page, agentArg = null, nameArg = null) {
   function drawDetailKeepFile() { const y = view.scrollTop; drawDetail(); view.scrollTop = y; showFile(file, false); }
   async function showFile(rel, scroll = true) {
     file = rel;
+    const want = detail;
     view.querySelectorAll('.tr-row[title]').forEach(b => { const on = b.title === rel; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-    const entry = detail.tree.find(e => e.rel === rel);
-    const k = detail.agent + '/' + detail.name + '/' + rel;
+    const entry = want.tree.find(e => e.rel === rel);
+    const k = want.agent + '/' + want.name + '/' + rel;
     viewerHead.replaceChildren(icon(/\.md$/i.test(rel) ? 'doc' : 'file'), h('span', { class: 'mono fv-path' }, rel), h('span', { class: 'spacer' }), entry ? h('span', { class: 'fv-size' }, GB(entry.size || 0)) : null, h('span', { class: 'fv-ro' }, icon('eye'), 'Read-only'));
     if (!entry) { viewerBody.replaceChildren(h('div', { class: 'dim' }, 'This skill has no ', rel, '.')); return; }
     let f = texts.get(k);
     if (!f) {
       viewerBody.replaceChildren(h('div', { class: 'dim' }, icon('spin', { cls: 'spin' }), ' Loading…'));
-      try { f = await api('/api/skills/' + encodeURIComponent(detail.agent) + '/' + encodeURIComponent(detail.name) + '/file?path=' + encodeURIComponent(rel)); texts.set(k, f); }
-      catch (e) { if (file === rel) viewerBody.replaceChildren(h('div', { class: 'empty' }, 'Could not read this file: ' + e.message)); return; }
+      try { f = await api('/api/skills/' + encodeURIComponent(want.agent) + '/' + encodeURIComponent(want.name) + '/file?path=' + encodeURIComponent(rel)); texts.set(k, f); }
+      catch (e) { if (file === rel && detail === want) viewerBody.replaceChildren(h('div', { class: 'empty' }, 'Could not read this file: ' + e.message)); return; }
     }
-    if (file !== rel || !alive) return;
+    if (file !== rel || detail !== want || !alive) return;
     if (f.kind === 'text' && /\.(md|markdown)$/i.test(rel)) viewerBody.replaceChildren(renderMarkdown(f.text));
     else if (f.kind === 'text') viewerBody.replaceChildren(h('pre', { class: 'plain' }, f.text));
     else {
       const what = IMAGE_EXT.test(f.name) ? ['image', 'Image'] : MODEL_EXT.test(f.name) ? ['box', '3D model'] : ['file', f.ext ? f.ext.toUpperCase() + ' file' : 'File'];
       viewerBody.replaceChildren(h('div', { class: 'bin-card' }, h('div', { class: 'bin-ic' }, icon(what[0])), h('div', {}, h('b', {}, f.name), h('span', {}, `${what[1]} · ${GB(f.size)}`), h('span', {}, f.reason || 'Not shown as text.'))));
     }
-    if (scroll) viewerBody.scrollTop = 0;
+    if (scroll) { viewerBody.scrollTop = 0; if (rel !== 'SKILL.md' && matchMedia('(max-width: 760px)').matches) viewerHead.scrollIntoView({block:'start'}); }
   }
   async function openSkill(what) {
     try { await api('/api/skills/' + encodeURIComponent(detail.agent) + '/' + encodeURIComponent(detail.name) + '/open', { method: 'POST', body: { what } }); }

@@ -19,9 +19,18 @@ export async function verifyCaptionExports(origin, workspace) {
   cmd('ffmpeg',['-nostdin','-v','error','-y','-f','lavfi','-i','sine=frequency=440:duration=2','-c:a','pcm_s16le',path.join(dir,'audio','mix.wav')]);
   const {projects}=await (await call('/api/projects?refresh=1')).json(),p=projects.find(p=>p.title==='QA export '+orientation);assert.ok(p);
   const trRoute='/api/project/'+p.id+'/transcript',tr=await (await call(trRoute)).json();assert.equal(tr.exportCaptions,true);
+  let productionItem,batchId;
+  if(orientation==='portrait'){
+    const batch=await (await call('/api/production/batches',post({title:'QA Day 1',style:'Paper Systems + PS2 Athlete',brief:'Synthetic QA only'}))).json();
+    const duplicate=await (await call('/api/production/batches',post({title:'QA Day 1'}))).json();assert.notEqual(batch.id,duplicate.id);batchId=batch.id;
+    const reference=path.join(workspace,'qa-reference.mp4');cmd('ffmpeg',['-nostdin','-v','error','-y','-f','lavfi','-i','color=c=blue:s=180x320:d=1','-c:v','libx264','-pix_fmt','yuv420p',reference]);
+    const imported=await (await call('/api/production/batches/'+batch.id+'/import',post({paths:[reference]}))).json();assert.equal(imported.accepted.length,1);assert.ok(fs.existsSync(reference));productionItem=imported.accepted[0];
+    await call('/api/production/items/'+productionItem,{...post({style:'Explainer Pro + Arc 3D',brief:'Use optional notes; keep this reference.'}),method:'PATCH'});
+    await call('/api/production/items/'+productionItem+'/link',post({project:p.id}));
+  }
   const render=async cc=>{
    await call(trRoute,post({burnIn:cc}));
-   const queued=await (await call('/api/jobs',post({project:p.id,mode:'full',workers:1,burnCaptions:cc,env:{VIDEOHUB_ENCODER:'x264'}}))).json();
+   const queued=await (await call('/api/jobs',post({project:p.id,mode:'full',workers:1,burnCaptions:cc,...(productionItem?{outputTitle:cc?'QA Portrait Captions On':'QA Portrait Captions Off'}:{}),env:{VIDEOHUB_ENCODER:'x264'}}))).json();
    let j;
    for(let i=0;i<23;i++){j=await (await call('/api/jobs/'+queued.id+'?wait=5')).json();if(['done','failed','cancelled'].includes(j.state))break;await delay(100);}
    assert.equal(j?.state,'done',JSON.stringify({error:j?.error,state:j?.state}));assert.equal(j.burnedCaptions===true,cc);
@@ -35,7 +44,14 @@ export async function verifyCaptionExports(origin, workspace) {
    const detail=await (await call('/api/project/'+p.id)).json();assert.equal(detail.latest,j.output);
    const bytes=Buffer.from(await (await call('/media?p='+encodeURIComponent(out))).arrayBuffer());assert.deepEqual(bytes,fs.readFileSync(out),'Served file must be the newest render');
   };
-  if(orientation==='portrait'){await render(true);await render(false);}else await render(true);
+  if(orientation==='portrait'){await render(true);await render(false);
+    const board=await (await call('/api/production')).json(),item=board.batches.find(b=>b.id===batchId).items.find(i=>i.id===productionItem);
+    assert.equal(item.style,'Explainer Pro + Arc 3D');assert.equal(item.references.length,1);assert.equal(item.results.length,2);assert.equal(item.done,false);assert.equal(item.status,'finished');
+    assert.deepEqual(item.results.map(x=>x.name).sort(),['QA Portrait Captions Off.mp4','QA Portrait Captions On.mp4']);
+    for(const asset of item.results){assert.ok(fs.existsSync(asset.path));assert.ok(path.resolve(asset.path).startsWith(path.resolve(item.folder)+path.sep));}
+    await call('/api/production/items/'+productionItem,{...post({done:true}),method:'PATCH'});const updated=await (await call('/api/production')).json();assert.equal(updated.batches.find(b=>b.id===batchId).items.find(i=>i.id===productionItem).status,'done');
+    console.log('PASS: installed Production board, duplicate-name IDs, mixed style, local references, two real titled renders in one item, and manual Done.');
+  }else await render(true);
  }
  console.log('PASS: installed render queue; portrait CC on/off, landscape sizing, clear closing banner, and exact newest MP4 bytes.');
 }

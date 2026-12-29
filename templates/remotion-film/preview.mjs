@@ -29,8 +29,9 @@ if (style === '3d-film') {
 <style>html,body{margin:0;height:100%;background:#3c4854}canvas{display:block;width:100%;height:100%;object-fit:contain}</style>
 <canvas width="640" height="480"></canvas><script type="module" src="./cast.js"></script></html>\n`);
 }
+if (style==='oyasu-club') await cp('public/oyasu-assets','live/oyasu-assets',{recursive:true});
 if (style==='3d-film-pro') await cp('public/film3dpro','live/film3dpro',{recursive:true});
-if (['3d-film','3d-film-pro','wojak','wojak-pro','vice-city-pro','glass-edit','glass-edit-workflow','pixel-explain','pixel-explain-layout','vox','vox-greenwich','vox-people'].includes(style)) {
+if (style==='diagram-motion'||style.startsWith('diagram-motion-')||['oyasu-club','3d-film','3d-film-pro','wojak','wojak-pro','vice-city-pro','glass-edit','glass-edit-workflow','pixel-explain','pixel-explain-layout','vox','vox-greenwich','vox-people'].includes(style)) {
   let frame = 0;
   const shotList = shots?.length ? shots : [{name:title,frames:durationInFrames}];
   await writeJson('shots.json', shotList.map(({name, frames}, index) => {

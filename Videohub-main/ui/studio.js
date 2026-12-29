@@ -19,10 +19,6 @@ const json = async (url) => {
   if(!response.ok) throw new Error((await response.json().catch(()=>({}))).error || 'VideoHub is unavailable.');
   return response.json();
 };
-const linuxRenderSetup=element('linux-render-setup');
-if(linuxRenderSetup) json('/api/config').then(({capabilities,integrations})=>{
-  linuxRenderSetup.hidden = capabilities?.platform !== 'linux' || !!integrations?.browser;
-}).catch(()=>{ /* The app is still usable if diagnostics could not load. */ });
 const statusPromise=json('/api/studio/status').then(status=>{
   for(const f of status.films) element('film').append(option(f.id,f.title||f.name));
   if(status.edition==='community'&&Array.isArray(status.styles)){
@@ -33,6 +29,10 @@ const statusPromise=json('/api/studio/status').then(status=>{
   return status;
 }).catch(()=>({films:[],demo:null,sounds:[]}));
 async function studioLibrary(style, withScenes = false) {
+  if(['basic','vice-city'].includes(style)&&withScenes){
+    const {libraryIndex}=await import('/style-previews/diorama-preview.js?v=diorama-v14');
+    return {ok:true,url:'/diorama-library.html?style='+encodeURIComponent(style),w:540,h:960,scenes:libraryIndex(style)};
+  }
   const {films}=await statusPromise;
   const project=films.find(f=>f.name===style+'-library');
   if(project){
@@ -686,7 +686,7 @@ async function initCast(){
     const filmCast=initFilmCast();
     const rocketCast=initRocketboxCast();
     const referenceStyles=new Map();
-    const usesLocalCast=value=>['wojak','wojak-pro','vice-city-pro'].includes(value);
+    const usesLocalCast=value=>['basic','vice-city','wojak','wojak-pro','vice-city-pro'].includes(value);
     const isPro=value=>['wojak-pro','vice-city-pro'].includes(value);
     const localArt=()=>referenceStyles.get(style.value);
     let lastToonStyle;
@@ -832,14 +832,18 @@ async function initCast(){
         element('toon-cast-controls').inert=true;
         element('toon-cast-poses').inert=true;
         try {
+          if(['basic','vice-city'].includes(selectedStyle)){
+            const mod=await import('/style-previews/diorama-preview.js?v=diorama-v14');
+            referenceStyles.set(selectedStyle,{cast:mod.dioramaCastFor(selectedStyle),animals:mod.animals,paintCharacter:mod.paintDioramaCast});
+          }else{
           const {ok,url}=await studioLibrary(selectedStyle);
           if(!ok) throw new Error('The library preview is unavailable.');
           const art=await import(new URL('wojak-cast.js',new URL(url,location.origin)));
           await art.prepareCast?.();
           referenceStyles.set(selectedStyle,art);
+          }
         } catch(error) {
-          style.value='vice-city';
-          await applyStyle();
+          if(selectedStyle!=='vice-city'){style.value='vice-city';await applyStyle();}
           element('cast-error').textContent='Could not load the selected cast library. '+error.message;
           return;
         } finally {
@@ -1016,7 +1020,7 @@ async function initLocations(){
   async function loadSets(){
     const ticket=++libraryRequest;
     const title=style.options[style.selectedIndex].text;
-    const hasProps=['3d-film','wojak','wojak-pro','vice-city-pro'].includes(style.value);
+    const hasProps=['basic','vice-city','3d-film','wojak','wojak-pro','vice-city-pro'].includes(style.value);
     element('sets-browse-label').hidden=!hasProps;
     cancelAnimationFrame(raf);
     play.disabled=look.disabled=location.disabled=prop.disabled=browse.disabled=true;

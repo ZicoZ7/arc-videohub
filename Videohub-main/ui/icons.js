@@ -4,6 +4,8 @@
 const NS = 'http://www.w3.org/2000/svg';
 const F = 'fill="currentColor" stroke="none"';
 const P = {
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  production: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h5M7 16h5M15 15l1.5 1.5L19 14"/>',
   films: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   crew: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19M15 5a3 3 0 0 1 0 6M16.5 13.5a4.5 4.5 0 0 1 4 4V19"/>',
   studio: '<path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5zM4 8l8 4.5L20 8M12 12.5v8"/>',
@@ -30,6 +32,10 @@ const P = {
   chevup: '<path d="M7 14.5l5-5 5 5"/>',
   chevr: '<path d="M9.5 7l5 5-5 5"/>',
   chevl: '<path d="M14.5 7l-5 5 5 5"/>',
+  right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15M17.5 9h1M17.5 12h1"/>',
+  rangein: '<path d="M5 5v14M8 12h11M15 8l4 4-4 4"/>',
+  rangeout: '<path d="M19 5v14M5 12h11M9 8l-4 4 4 4"/>',
   back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
@@ -133,6 +139,6 @@ export function agentIcon(agent, size = 16) {
 // the VideoHub mark (ui/icon.svg)
 export function logo(size = 34) {
   const img = document.createElement('img');
-  img.src = '/icon.svg?v=2'; img.width = img.height = size; img.alt = '';
+  img.src = '/icon.svg?v=3'; img.width = img.height = size; img.alt = '';
   return img;
 }

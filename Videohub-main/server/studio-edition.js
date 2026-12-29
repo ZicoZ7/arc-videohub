@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 
-const styles=new Set(['basic','vice-city','3d-film','wojak','wojak-pro','vice-city-pro','glass-edit','pixel-explain','vox','explainer-pro','ps2','3d-film-pro','diagram-motion','gym-explainer','paper-systems','arc-lockin-assets','crew-skills']);
+const styles=new Set(['basic','vice-city','3d-film','wojak','wojak-pro','vice-city-pro','glass-edit','pixel-explain','vox','explainer-pro','ps2','3d-film-pro','diagram-motion','gym-explainer','paper-systems','arc-lockin-assets','crew-skills','roblox-inspired','roblox-inspired-pro','oyasu-club']);
 
 export function readStudioEdition(repo) {
   try {

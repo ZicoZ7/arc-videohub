@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Basic / Skin Basic dimensional library</title><style>html,body{margin:0;background:#10121a;overflow:hidden}canvas{width:100vw;height:100vh;object-fit:contain;display:block}</style></head><body><canvas width="540" height="960"></canvas><script type="module">
+import {createDioramaScene,libraryShots,libraryIndex} from '/style-previews/diorama-preview.js?v=diorama-v14';
+const style=new URLSearchParams(location.search).get('style')==='vice-city'?'vice-city':'basic',shots=libraryShots(style),canvas=document.querySelector('canvas');const scene=createDioramaScene(canvas,{width:540,height:960,fps:30,shots},style);await scene.ready;
+window.renderOut=t=>scene.drawFrame(Math.floor(t*30));window.VH_SET_LOOK=(mode)=>scene.setLook(mode);window.VH_SCENES=libraryIndex(style);window.READY=true;window.renderOut(0);
+window.addEventListener('pagehide',()=>scene.dispose(),{once:true});
+</script></body></html>

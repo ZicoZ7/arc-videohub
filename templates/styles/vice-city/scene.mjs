@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createBasicDiorama,createViceDiorama} from './diorama-scene.mjs';
 import {BASIC_CHARACTER_FRAME, CHARACTER_FRAME, characterSvg} from './cast.mjs';
 import {animals, animalSvg} from './animals.mjs';
 import {beatEffectsAt, cameraMotionAt} from './performance.mjs';
@@ -182,11 +183,11 @@ function stage(id,preset,durationInFrames,fps,surfaces,castBody,style,shotDefs=[
 }
 
 export function createViceScene(canvas, settings) {
-  return createLibraryScene(canvas,settings,'vice-city');
+  return settings?.legacyFlat?createLibraryScene(canvas,settings,'vice-city'):createViceDiorama(canvas,settings);
 }
 
 export function createBasicScene(canvas, settings) {
-  return createLibraryScene(canvas,settings,'basic');
+  return settings?.legacyFlat?createLibraryScene(canvas,settings,'basic'):createBasicDiorama(canvas,settings);
 }
 
 function createLibraryScene(canvas, {width,height,durationInFrames,fps=30,location,tour,preset,effects=[],castBody={},shots=[]},style){

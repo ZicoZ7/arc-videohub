@@ -12,7 +12,7 @@ function router(hash, over = {}) {
   const location = { hash, replace(h) { calls.push('replace ' + h); this.hash = h; } };
   const page = name => async () => { calls.push(name); return () => cleaned.push(name); };
   const ctx = { location, agentReady: Promise.resolve(), shellRoute() { }, $: () => ({ innerHTML: '', append() { } }), h: () => ({ append() { } }) };
-  for (const n of ['nowPage', 'skillsPage', 'filesPage', 'planPage', 'outputsPage', 'projectsPage', 'projectPage', 'reviewPage', 'rendersPage', 'diskPage', 'settingsPage']) ctx[n] = page(n);
+  for (const n of ['productionPage', 'nowPage', 'skillsPage', 'filesPage', 'planPage', 'outputsPage', 'projectsPage', 'projectPage', 'reviewPage', 'rendersPage', 'diskPage', 'settingsPage']) ctx[n] = page(n);
   Object.assign(ctx, typeof over === 'function' ? over(ctx, page) : over);
   vm.createContext(ctx); vm.runInContext(routerCode + '\nglobalThis.go = render;', ctx);
   return { go: (...a) => ctx.go(...a), calls, cleaned, location };
@@ -42,3 +42,5 @@ test('the rail and the UI have no Thumbnail Studio left', () => {
   const files = fs.readdirSync(ui, { recursive: true }).filter(f => /\.(js|css|html)$/.test(f) && !/\.test\.js$/.test(f));
   for (const f of files) assert.doesNotMatch(fs.readFileSync(new URL(f.replaceAll('\\', '/'), ui), 'utf8'), /thumbstudio|hub_thumb|thumbnail studio/i, f);
 });
+
+test('Production opens its own page and cleans up when leaving',async()=>{const r=router('#/production');await r.go();assert.deepEqual(r.calls,['productionPage']);r.location.hash='#/';await r.go();assert.deepEqual(r.cleaned,['productionPage']);assert.deepEqual(r.calls,['productionPage','projectsPage']);});

@@ -43,11 +43,15 @@ For video work, read SKILL.md and STYLE-DOCS.json, then follow the shared produc
 
 </details>
 
+## Production
+
+Organize reference videos into visual local batches, add optional style notes, speak directly to your coding agent, and collect rendered films automatically in the matching item. Use the reviewed Production Trash to restore or remove entries safely. See [Production workflow](Videohub-main/docs/PRODUCTION.md).
+
 ## Styles
 
-**Main Styles.** Includes 17 built-in styles including Explainer Pro, 3D Film Pro, PS2, Paper Systems, Gym Explainer (3D Basic and Pro), and the optional arc LockIn Assets library. Anatomical models, reusable 2D and 3D characters, fitted wardrobes, optional animated presenters, Crew Skills and synthetic health/fitness/UI previews are supplied locally with credits. Cleanup offers an explicit verified archive review; it never automatically deletes source files.
+**Main Styles.** Includes 20 built-in style lanes, including Roblox-inspired Basic and Pro, Oyasu Club, Skin Basic, Explainer Pro, 3D Film Pro, PS2, Paper Systems, Gym Explainer (3D Basic and Pro), and the optional arc LockIn Assets library. Anatomical models, reusable 2D and 3D characters, fitted wardrobes, optional animated presenters, Crew Skills and synthetic health/fitness/UI previews are supplied locally with credits. Cleanup offers an explicit verified archive review; it never automatically deletes source files.
 
-![VideoHub Main Styles showing earlier built-in styles](docs/screenshots/main-styles.png)
+![VideoHub Main Styles showing the redesigned studio](docs/screenshots/main-styles.png)
 
 <details>
 <summary>See the optional Alternative Styles catalog</summary>

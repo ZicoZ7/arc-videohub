@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, writeFile, rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {characterFile,reusableModels,setupCharacterAssets,quaterniusAttachmentFile,vitruvianVariantFile,vitruvianEyeFile,vitruvianCardHairFile,fittedQuaterniusWardrobeFile,fittedVitruvianWardrobeFile,fittedModernWardrobeFile} from './character-assets.js';
+import {characterFile,reusableModels,setupCharacterAssets,quaterniusAttachmentFile,vitruvianVariantFile,vitruvianEyeFile,vitruvianCardHairFile,fittedQuaterniusWardrobeFile,fittedVitruvianWardrobeFile,fittedModernWardrobeFile,fittedModernWardrobes} from './character-assets.js';
 
 test('shared assets expose only specific catalog model files and honest availability',async()=>{
  const root=await mkdtemp(path.join(os.tmpdir(),'character-assets-'));
@@ -147,4 +147,27 @@ test('high-rise garment only appears with matching coverage and explicit body pr
  try{const put=async(rel)=>{const p=path.join(root,'templates','styles','character-assets','vitruvian','wardrobe',rel);await mkdir(path.dirname(p),{recursive:true});await writeFile(p,Buffer.alloc(11));};const routes=new Map();setupCharacterAssets((method,url,fn)=>routes.set(method+' '+url,fn),root);const get=routes.get('GET /api/studio/character-assets');
  await put('female-highrise-shorts.glb');assert.ok(!(await get()).find(x=>x.id==='vitruvian-female').outfits.some(x=>x.id==='female-highrise-shorts'));await put('female-highrise-shorts-coverage.json');await put('female-performance-tank.glb');assert.ok(!(await get()).find(x=>x.id==='vitruvian-female').outfits.some(x=>x.id==='female-highrise-outfit'));await put('female-highrise-outfit-coverage.json');const female=(await get()).find(x=>x.id==='vitruvian-female').outfits[0];assert.equal(female.id,'female-highrise-outfit');assert.ok(female.preferred&&female.applyMask);assert.deepEqual(female.presets,['athletic','lean','average']);assert.ok(female.coverageUrl);assert.ok(!(await get()).find(x=>x.id==='vitruvian-male').outfits.some(x=>x.id==='female-highrise-shorts'));
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('Oyasu Snow Day presents five compatible colorways on Arc and both Classic body rigs',async()=>{
+ const root=await mkdtemp(path.join(os.tmpdir(),'snow-day-'));try{const put=async(rel)=>{const p=path.join(root,'templates','styles','character-assets',rel);await mkdir(path.dirname(p),{recursive:true});await writeFile(p,Buffer.alloc(11));};
+ await put('arc-3d-depth-glasses/classic.glb');await put('quaternius-classic/qclassic-male-hoodie.glb');await put('quaternius-classic/qclassic-female-casual.glb');
+ const colors=['wine','black','glacier','blue','stone'];for(const col of colors)for(const suffix of ['', '-female'])await put('quaternius-classic/modern-wardrobe/oyasu-snow-day-'+col+suffix+'.glb');
+ const routes=new Map();setupCharacterAssets((method,url,fn)=>routes.set(method+' '+url,fn),root);const cat=await routes.get('GET /api/studio/character-assets')();for(const id of ['arc3d-classic','qclassic-male-hoodie','qclassic-female-casual']){const snow=cat.find(m=>m.id===id).outfits.filter(o=>o.id.startsWith('oyasu-snow-day-'));assert.deepEqual(snow.map(o=>o.id),colors.map(c=>'oyasu-snow-day-'+c+(id.includes('female')?'-female':'')));assert.ok(snow.every(o=>o.name.startsWith('Oyasu Snow Day')));assert.ok(snow.every(o=>o.arc===(id==='arc3d-classic')));}
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('Oyasu Alpine Club presents eight compatible colorways on Arc and both Classic body rigs',async()=>{
+ const root=await mkdtemp(path.join(os.tmpdir(),'alpine-club-'));try{const put=async(rel)=>{const p=path.join(root,'templates','styles','character-assets',rel);await mkdir(path.dirname(p),{recursive:true});await writeFile(p,Buffer.alloc(11));};
+ await put('arc-3d-depth-glasses/classic.glb');await put('quaternius-classic/qclassic-male-hoodie.glb');await put('quaternius-classic/qclassic-female-casual.glb');
+ const colors=['pink','forest','brown','navy','grey','red','black','ivory'];for(const col of colors)for(const suffix of ['', '-female'])await put('quaternius-classic/modern-wardrobe/oyasu-alpine-club-'+col+suffix+'.glb');
+ const routes=new Map();setupCharacterAssets((method,url,fn)=>routes.set(method+' '+url,fn),root);const cat=await routes.get('GET /api/studio/character-assets')();for(const id of ['arc3d-classic','qclassic-male-hoodie','qclassic-female-casual']){const snow=cat.find(m=>m.id===id).outfits.filter(o=>o.id.startsWith('oyasu-alpine-club-'));assert.deepEqual(snow.map(o=>o.id),colors.map(c=>'oyasu-alpine-club-'+c+(id.includes('female')?'-female':'')));assert.ok(snow.every(o=>o.name.startsWith('Oyasu Alpine Club')));assert.ok(snow.every(o=>o.arc===(id==='arc3d-classic')));}
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('all blue camo wardrobe variants retain Arc branding and stable IDs',()=>{
+ assert.equal(fittedModernWardrobes['classic-modern-blue'].name,'Arc Blue Camo (No Logo)');
+ assert.equal(fittedModernWardrobes['classic-arc-blue'].name,'Arc Blue Camo (Logo)');
+ assert.equal(fittedModernWardrobes['classic-arc-blue-hood'].name,'Arc Blue Camo (Hood Up)');
+ assert.equal(reusableModels.find(x=>x.id==='arc3d-classic').arcDefaultOutfit,'classic-arc-blue');
 });

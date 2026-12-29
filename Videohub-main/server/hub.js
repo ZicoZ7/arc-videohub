@@ -19,6 +19,7 @@ import * as example from './example.js';
 import * as notesApi from './notes.js';
 import * as channel from './channel.js';
 import * as jobs from './jobs.js';
+import * as production from './production.js';
 import * as media from './media.js';
 import * as live from './live.js';
 import { readTimelineEdit, saveTimelineEdit, editFacts } from './timeline-edit.js';
@@ -160,6 +161,47 @@ const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' 
 
 const studio = setupStudio(route, {repo:path.dirname(HUB_DIR), workspace:baseDir, projects:() => index().projects, readBody});
 
+route('GET', '/api/production', () => production.board(index().projects,jobs.list()));
+route('POST', '/api/production/trash', async req => production.setTrashed(await readBody(req),index().projects,jobs.list()));
+route('POST', '/api/production/restore', async req => production.setTrashed(await readBody(req),index().projects,jobs.list(),true));
+route('GET','/api/production/trash',()=>production.trashOverview(index().projects,jobs.list()));
+route('POST','/api/production/trash/preview',async req=>{
+  const body=await readBody(req);return production.previewPurge(body.keys,index().projects,jobs.list());
+});
+route('POST','/api/production/trash/purge',async req=>{
+  if(!req.headers.origin)throw Object.assign(new Error('Confirm from Production Trash or Cleanup.'),{code:403});
+  const body=await readBody(req);
+  if(jobs.busy()||(guardState().renders||[]).length||cleanStatus()?.state==='running'||retentionBusy()||production.purgeBusy())
+    throw Object.assign(new Error('Wait for renders or another cleanup to finish before clearing Production Trash.'),{code:409});
+  holdRetention();
+  try{return await production.purgeTrash(body.keys,body.fingerprint,index().projects,jobs.list());}
+  finally{releaseRetention();invalidate();}
+});
+
+route('POST', '/api/production/batches', async req => production.createBatch(await readBody(req)));
+route('PATCH', '/api/production/batches/:batch', async (req,url,{batch}) => production.updateBatch(batch,await readBody(req)));
+route('POST', '/api/production/batches/:batch/items', async (req,url,{batch}) => production.addItem(batch,await readBody(req)));
+route('POST', '/api/production/batches/:batch/import', async (req,url,{batch}) => production.importLocal(batch,await readBody(req)));
+route('POST', '/api/production/batches/:batch/upload', (req,url,{batch}) => production.uploadReference(batch,url.searchParams.get('item'),req,url));
+route('PATCH', '/api/production/items/:item', async (req,url,{item}) => production.updateItem(item,await readBody(req)));
+route('POST', '/api/production/items/:item/link', async (req,url,{item}) => {
+  const body=await readBody(req); const p=project(body.project);
+  const linked=production.linkProject(item,p); await rescanProject(p.id).catch(()=>{}); return linked;
+});
+route('POST', '/api/production/items/:item/result', async (req,url,{item}) => production.importResult(item,(await readBody(req)).path));
+route('GET', '/api/production/media/:item/:asset', (req,url,{item,asset},res)=>serveFile(req,res,production.assetFor(item,asset)));
+route('POST', '/api/production/items/:item/open', async (req,url,{item})=>{
+  const dir=production.itemFolder(item); if(!process.env.VIDEOHUB_NO_WINDOW)await reveal(dir,{activate:true});return {path:dir};
+});
+route('POST', '/api/production/batches/:batch/open', async (req,url,{batch})=>{
+  const dir=production.batchFolder(batch);if(!process.env.VIDEOHUB_NO_WINDOW)await reveal(dir,{activate:true});return {path:dir};
+});
+route('POST', '/api/production/items/:item/render', async (req,url,{item})=>{
+  const b=await readBody(req),p=project(b.project),owner=production.productionForProject(p);
+  if(!p||owner?.item.id!==item)throw Object.assign(new Error('Choose a film linked to this item.'),{code:400});
+  const options=await jobs.renderOptions(p);
+  return jobs.create({project:p.id,mode:'full',outputTitle:b.outputTitle||options.titleOptions?.[0]?.title});
+});
 const mediaSetup = createFfmpegSetup({data:DATA_DIR,tools:TOOLS});
 route('GET', '/api/media-setup', () => mediaSetup.status());
 route('POST', '/api/media-setup', req => {
@@ -464,7 +506,7 @@ route('POST', '/api/project/:id/delete-folder', async (req, url, { id }) => {
   }
   if (jobs.list().some(j => j.project === id && ['queued', 'running'].includes(j.state))) throw Object.assign(new Error('This project is rendering or queued; try again when it is done.'), { code: 409 });
   const why = busyWhy(p); if (why) throw Object.assign(new Error('Cannot delete right now: ' + why + '.'), { code: 409 });
-  if (cleanStatus()?.state === 'running') throw Object.assign(new Error('A cleanup is running; try again when it is done.'), { code: 409 });
+  if (cleanStatus()?.state === 'running'||production.purgeBusy()) throw Object.assign(new Error('A cleanup is running; try again when it is done.'), { code: 409 });
   const res = await recyclePaths(targets.map(t => ({ path: t, size: p.group ? 0 : (p.sizes?.total || 0) })));
   const bad = res.filter(r => !r.ok);
   if (bad.length < res.length) dropProject(id);
@@ -485,7 +527,7 @@ route('GET', '/api/disk', async () => {
   return { rules: RULES, candidates: c, totals, projects: summary(c), busy: busyProjects(), clean: cleanStatus(), archiveDir: config().archiveDir, archiveOk: fs.existsSync(path.parse(config().archiveDir).root) };
 });
 // a cleaning run goes in the background (one at a time); progress and the result come as SSE 'clean'
-route('POST', '/api/disk/clean', async (req) => { const { ids } = await readBody(req); return startClean(ids); });
+route('POST', '/api/disk/clean', async (req) => { if(production.purgeBusy())throw Object.assign(new Error('Production Trash is being cleared.'),{code:409}); const { ids } = await readBody(req); return startClean(ids); });
 // slow-save reports from the review player (data\perf.jsonl, last ~500 lines kept) with free RAM and renders at that moment
 route('POST', '/api/perf', async (req) => {
   const b = await readBody(req), f = path.join(DATA_DIR, 'perf.jsonl'), g = guardState();
@@ -536,7 +578,7 @@ route('POST','/api/retention/restore',async(req)=>{
 });
 // ---------- render leftovers: VideoHub looks by itself and asks (server/leftovers.js; the banner is ui/leftovers.js).
 // Nothing moves before the user clicks "Clean now" (or cleans from the Cleanup page after "Review").
-configureJanitor({ linkGoes: ciktilar.linkGoes, skillDirs: () => skillRoots().map(r => r.dir) });   // honest freed sizes, never-list
+configureJanitor({ linkGoes: ciktilar.linkGoes, skillDirs: () => skillRoots().map(r => r.dir), otherCleanupBusy:production.purgeBusy });   // honest freed sizes, never-list
 const sizeText = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : Math.round(b / 1048576) + ' MB';
 const leftovers = createLeftovers({
   candidates: fresh => findCandidates(!!fresh), rules: PROMPT_RULES, startClean, config, readJson, writeJson, file: path.join(DATA_DIR, 'leftover-prompt.json'),
@@ -725,7 +767,7 @@ async function alwaysOn() {
 }
 setInterval(async () => {
   const g = guardState();
-  if (clients.size || studio.busy() || channel.waitCount() || jobs.busy() || cleanStatus()?.state === 'running' || notesApi.busyPictures() || media.makingCopies() || index().scanning || (!GUARD_OFF && g.running && (g.renders || []).length)) { lastUse = Date.now(); return; }
+  if (clients.size || studio.busy() || channel.waitCount() || jobs.busy() || production.purgeBusy() || cleanStatus()?.state === 'running' || notesApi.busyPictures() || media.makingCopies() || index().scanning || (!GUARD_OFF && g.running && (g.renders || []).length)) { lastUse = Date.now(); return; }
   if (mediaSetup.busy() || appUpdater.busy() || Date.now() - lastUse < IDLE_MS || await alwaysOn()) return;
   console.log('VideoHub: not in use, closing together with the render protection.');
   if (!GUARD_OFF) await quitGuard().catch(() => { });

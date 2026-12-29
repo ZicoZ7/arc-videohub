@@ -49,7 +49,20 @@ const findBrowser = () => {
 function detached(file,args,opts={}) { if(env.VIDEOHUB_NO_WINDOW) return Promise.resolve(); return new Promise((resolve,reject)=>{try { const c=spawn(file,args,{detached:true,stdio:'ignore',windowsHide:true,...opts}); c.once('error',reject); c.once('spawn',()=>{c.unref();resolve();}); }catch(e){reject(e);} }); }
 function openUrlWindow(url) { const exe=findBrowser().path; return exe ? detached(exe,['--app='+url],{windowsHide:false}) : detached('cmd',['/c','start','',url]); }
 function fileOpenPlan(target,{select=false}={}) { return { command:'explorer.exe',args:[select?'/select,"'+target+'"':'"'+target+'"'],opts:{windowsVerbatimArguments:true} }; }
-function reveal(target,{select=false}={}) { const p=fileOpenPlan(target,{select}); return detached(p.command,p.args,p.opts); }
+function reveal(target,{select=false,activate=false}={}) {
+  const p=fileOpenPlan(target,{select});
+  if(!activate||select||env.VIDEOHUB_NO_WINDOW)return detached(p.command,p.args,{...p.opts,windowsHide:false});
+  // Explorer may already have the folder open behind the hub. Ask the shell to
+  // activate that exact folder rather than opening duplicate windows.
+  const script=[
+    '$target = [IO.Path]::GetFullPath($env:VIDEOHUB_REVEAL_FOLDER)',
+    '$shell = New-Object -ComObject Shell.Application',
+    '$wsh = New-Object -ComObject WScript.Shell',
+    'foreach ($w in @($shell.Windows())) { try { $url = [uri]$w.LocationURL; if ($url.IsFile -and [IO.Path]::GetFullPath($url.LocalPath) -eq $target) { if ($wsh.AppActivate([string]$w.LocationName)) { Write-Output "activated"; break } } } catch {} }'
+  ].join('; ');
+  const focus=async()=>{try{const r=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],{env:{...env,VIDEOHUB_REVEAL_FOLDER:target},timeout:3000});return r.code===0&&r.stdout.trim()==='activated';}catch{return false;}};
+  return (async()=>{if(await focus())return;await detached(p.command,p.args,{...p.opts,windowsHide:false});await delay(300);await focus();})();
+}
 const openPath = target => reveal(target);
 const q = (s) => "'" + String(s ?? '').replace(/'/g, "''") + "'";
 function pickFolder({ start, title = 'Choose folder' } = {}) {
@@ -86,7 +99,7 @@ function recycleStream(items, onItem) {
   return new Promise(resolve => {
     if (!items.length) return resolve();
     const listFile = path.join(DATA_DIR, `recycle-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}.json`);
-    writeJson(listFile, items.map(i => ({ path: i.path, size: i.size || 0, ...(i.shortcut ? { shortcut: i.shortcut } : {}) })));
+    writeJson(listFile, items.map(i => ({ path: i.path, size: i.size || 0, ...(i.shortcut ? { shortcut: i.shortcut } : {}), ...(i.fileOnly ? { fileOnly:true, ownedRoot:i.ownedRoot } : {}) })));
     const ps = `
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName Microsoft.VisualBasic
@@ -109,7 +122,23 @@ foreach ($i in @($items)) {
         $file = Get-Item -LiteralPath ([string]$i.path) -Force
         if ($file.LastWriteTimeUtc.Ticks.ToString() -ne [string]$i.shortcut.stamp -or $file.Length -ne $i.shortcut.size -or $current.TargetPath -ine [string]$i.shortcut.target -or $current.Arguments -cne [string]$i.shortcut.arguments -or $current.WorkingDirectory -ine [string]$i.shortcut.workingDirectory) { throw 'Shortcut changed; left untouched.' }
       }
+      if ($i.fileOnly) {
+        # Production Trash only authorizes regular files, never a directory or
+        # reparse point (even if the file changed after the review).
+        $target = [IO.Path]::GetFullPath([string]$i.path)
+        $root = [IO.Path]::GetFullPath([string]$i.ownedRoot).TrimEnd([IO.Path]::DirectorySeparatorChar)
+        if (-not $target.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Not an owned Production path.' }
+        $f = Get-Item -LiteralPath $target -Force
+        if ($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Length -ne [int64]$i.size) { throw 'Production file changed.' }
+        $dir = [IO.Path]::GetDirectoryName($target)
+        while ($dir -and $dir.Length -ge $root.Length) {
+          if ([IO.File]::GetAttributes($dir) -band [IO.FileAttributes]::ReparsePoint) { throw 'Production folder redirected.' }
+          if ($dir -ieq $root) { break }
+          $dir = [IO.Path]::GetDirectoryName($dir)
+        }
+      }
       if ([IO.Directory]::Exists([string]$i.path)) {
+        if ($i.fileOnly) { throw 'Production only authorizes a regular file.' }
         [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory([string]$i.path, [Microsoft.VisualBasic.FileIO.UIOption]::OnlyErrorDialogs, [Microsoft.VisualBasic.FileIO.RecycleOption]::SendToRecycleBin, [Microsoft.VisualBasic.FileIO.UICancelOption]::ThrowException)
       } else {
         [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile([string]$i.path, [Microsoft.VisualBasic.FileIO.UIOption]::OnlyErrorDialogs, [Microsoft.VisualBasic.FileIO.RecycleOption]::SendToRecycleBin, [Microsoft.VisualBasic.FileIO.UICancelOption]::ThrowException)
@@ -132,7 +161,7 @@ foreach ($i in @($items)) {
     catch (e) { err = e.message; finish(); return; }
     p.on('error', e => { err = e.message; finish(); });
     // a stuck shell operation must not hold the run forever: 5 min without a result line ends it
-    const arm = () => { clearTimeout(timer); timer = setTimeout(() => { err = 'PowerShell stopped (timeout).'; try { p.kill(); } catch { } finish(); }, 5 * 60e3); };
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => { err = 'Windows did not complete the Recycle Bin operation; the entry is kept. Try again when the system is available.'; try { p.kill(); } catch { } finish(); }, items.every(i=>i.fileOnly)?30e3:5*60e3); };
     arm();
     p.stdout.on('data', d => {
       if (finished) return;
@@ -450,7 +479,17 @@ function createUnixPlatform({ osName: OS, env, home, temp, fs, os, path, spawn, 
   }
   async function trash(paths) {
     const out = [];
-    for (const item of paths) { const target = typeof item === 'string' ? item : item.path; try { await trashOne(target); out.push({ path: target, ok: true, error: null }); } catch (e) { out.push({ path: target, ok: false, error: e.message }); } }
+    for (const item of paths) { const target = typeof item === 'string' ? item : item.path; try {
+      if(typeof item==='object'&&item.fileOnly){
+        const st=fs.lstatSync(target),parent=path.resolve(item.ownedRoot||''),resolved=path.resolve(target);
+        if(!st.isFile()||st.isSymbolicLink()||st.size!==item.size||!resolved.startsWith(parent+path.sep))throw new Error('Production file changed or is outside its folder.');
+        for(let dir=path.dirname(resolved);dir.length>=parent.length;dir=path.dirname(dir)){
+          if(fs.lstatSync(dir).isSymbolicLink())throw new Error('Production folder redirected.');
+          if(dir===parent)break;
+        }
+      }
+      await trashOne(target); out.push({ path: target, ok: true, error: null });
+    } catch (e) { out.push({ path: target, ok: false, error: e.message }); } }
     return out;
   }
   async function recycleStream(items, onItem) { for (const item of items) { const [r] = await trash([item]); onItem(item, r.ok ? 0 : -3, r.error); } }

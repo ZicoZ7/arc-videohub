@@ -6,16 +6,23 @@ import {glassEditDemo,glassEditWorkflow} from '../templates/styles/glass-edit/ti
 import {glassEditMix} from '../templates/styles/glass-edit/sound.mjs';
 import {pixelExplainDemo,pixelExplainLayout} from '../templates/styles/pixel-explain/timing.mjs';
 import {pixelExplainMix} from '../templates/styles/pixel-explain/sound.mjs';
-import {voxFiles,voxGreenwich,voxPeople} from '../templates/styles/vox/timing.mjs';
+import {voxCollage,voxCyanotype,voxFunicular,voxFiles,voxGreenwich,voxPeople} from '../templates/styles/vox/timing.mjs';
 import {voxMix} from '../templates/styles/vox/sound.mjs';
 import {explainerProDemo} from '../templates/styles/explainer-pro/timing.mjs';
 import {explainerProMix} from '../templates/styles/explainer-pro/sound.mjs';
 
+import {oyasuStarter,oyasuStudies,oyasuSilence} from '../templates/styles/oyasu-club/starter.mjs';
+import {stageOyasuAssets} from '../templates/styles/oyasu-club/stage.mjs';
+import {blockGameStarter,blockGameSilence} from '../templates/styles/roblox-inspired/starter.mjs';
+import {proStarter,proSilence} from '../templates/styles/roblox-inspired-pro/starter.mjs';
+import {storyCasts as proStoryCasts} from '../templates/styles/roblox-inspired-pro/story-cast.mjs';
+import {storyCasts as basicStoryCasts} from '../templates/styles/roblox-inspired/story-cast.mjs';
 import {stageFilmPro} from '../templates/styles/3d-film-pro/stage.mjs';
 import {filmProShots,filmProSilence,filmProSettings} from '../templates/styles/3d-film-pro/study.mjs';
 
 const args = process.argv.slice(2);
-const [filmsDirectory, slug, profile, style = 'basic'] = args;
+const [filmsDirectory, slug, profile, styleRequest = 'basic'] = args;
+const style=styleRequest==='skin-basic'?'vice-city':styleRequest;
 const custom = style.length <= 64 ? customStyleId(style) : null;
 if (args.length > 4 || !filmsDirectory || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug ?? '') || !Object.hasOwn(profiles, profile) || (!Object.hasOwn(styles, style) && !custom)) {
   throw new Error(`Usage: node scripts/new-film.mjs <VideoHub films directory> <film-slug> <${Object.keys(profiles).join('|')}> [${Object.keys(styles).join('|')}|custom:<workspace-style-id>]`);
@@ -80,8 +87,8 @@ for (const asset of ['captions.js','captions.css']) {
 const styleDirectory = join(filmDirectory, 'src', 'style');
 const glassDefaults = {'glass-edit':glassEditDemo,'glass-edit-workflow':glassEditWorkflow}[style];
 const pixelDefaults = {'pixel-explain':pixelExplainDemo,'pixel-explain-layout':pixelExplainLayout}[style];
-const voxDefaults = {vox:voxFiles,'vox-greenwich':voxGreenwich,'vox-people':voxPeople}[style];
-const motionStarter = diagramStarter ?? (style === 'explainer-pro' ? {id:'explainer-pro',entry:'createExplainerProScene',settings:explainerProDemo,mix:explainerProMix} : glassDefaults ? {id:'glass-edit', entry:'createGlassEditScene', settings:glassDefaults, mix:glassEditMix} :
+const voxDefaults = {vox:voxCollage,'vox-cyanotype':voxCyanotype,'vox-funicular':voxFunicular,'vox-files':voxFiles,'vox-greenwich':voxGreenwich,'vox-people':voxPeople}[style];
+const motionStarter = diagramStarter ?? (style === 'oyasu-club' ? {id:'oyasu-club',entry:'createOyasuClubScene',settings:oyasuStudies[process.env.OYASU_STUDY]??oyasuStarter,mix:oyasuSilence} : style === 'roblox-inspired-pro' ? {id:'roblox-inspired-pro',entry:'createRobloxProScene',settings:proStarter,mix:proSilence} : style === 'roblox-inspired' ? {id:'roblox-inspired',entry:'createRobloxInspiredScene',settings:blockGameStarter,mix:blockGameSilence} : style === 'explainer-pro' ? {id:'explainer-pro',entry:'createExplainerProScene',settings:explainerProDemo,mix:explainerProMix} : glassDefaults ? {id:'glass-edit', entry:'createGlassEditScene', settings:glassDefaults, mix:glassEditMix} :
   pixelDefaults ? {id:'pixel-explain', entry:'createPixelExplainScene', settings:pixelDefaults, mix:pixelExplainMix} :
   voxDefaults ? {id:'vox', entry:'createVoxScene', settings:voxDefaults, mix:voxMix} : null);
 const entry = motionStarter?.entry ??
@@ -92,10 +99,11 @@ if (customDirectory) {
   try { statSync(assets); cpSync(assets,join(filmDirectory,'public'),{recursive:true,verbatimSymlinks:true}); }
   catch(error) { if(error.code !== 'ENOENT') throw error; }
 } else if (motionStarter) {
-  cpSync(new URL('../templates/styles/' + motionStarter.id + '/', import.meta.url), styleDirectory, {recursive:true});
+  cpSync(new URL('../templates/styles/' + motionStarter.id + '/', import.meta.url), styleDirectory, {recursive:true,filter:source=>style!=='oyasu-club'||!/[\\/]pbr(?:[\\/]|$)/.test(source)});
   const audio=join(filmDirectory,'public','audio');
   mkdirSync(audio,{recursive:true});
   writeFileSync(join(audio,'mix.wav'),motionStarter.mix(motionStarter.settings.study));
+  if(style==='oyasu-club')stageOyasuAssets(motionStarter.settings,join(filmDirectory,'public','oyasu-assets'));
 } else if (style === '3d-film-pro') {
   stageFilmPro(styleDirectory,join(filmDirectory,'public','film3dpro'));
   mkdirSync(join(filmDirectory,'public','audio'),{recursive:true});
@@ -126,13 +134,15 @@ if (customDirectory) {
   }
 } else {
   mkdirSync(styleDirectory);
-  for (const asset of ['cast.mjs','support.mjs','performance.mjs','animals.mjs','sets.mjs','scene.mjs','sfx.mjs','neighborhood.mjs','districts.mjs','surfaces.mjs','dressing.mjs','weather.mjs','home.mjs','jazz-age.mjs','boardwalk.mjs','luggage.mjs','deco-hotel.mjs','blocking.mjs','basic-world.mjs','jazz_foley.py','river-bridge.mjs','hiring-suite.mjs','mirage-auditorium.mjs','portrait-sprites.mjs']) {
+  for (const asset of ['cast.mjs','support.mjs','performance.mjs','animals.mjs','sets.mjs','scene.mjs','sfx.mjs','neighborhood.mjs','districts.mjs','surfaces.mjs','dressing.mjs','weather.mjs','home.mjs','jazz-age.mjs','boardwalk.mjs','luggage.mjs','deco-hotel.mjs','blocking.mjs','basic-world.mjs','jazz_foley.py','river-bridge.mjs','hiring-suite.mjs','mirage-auditorium.mjs','portrait-sprites.mjs','diorama-actor.mjs','diorama-world.mjs','diorama-materials.mjs','diorama-scene.mjs']) {
     cpSync(new URL('../templates/styles/vice-city/' + asset, import.meta.url), join(styleDirectory, asset));
   }
 }
+if(['basic','vice-city'].includes(style)){mkdirSync(join(filmDirectory,'src','roblox-inspired-pro'),{recursive:true});for(const file of ['pbr-data.mjs','PBR-SOURCES.json'])cpSync(new URL('../templates/styles/roblox-inspired-pro/'+file,import.meta.url),join(filmDirectory,'src','roblox-inspired-pro',file));}
 if (!custom) writeFileSync(join(filmDirectory, 'src', 'scene.js'), `export {${entry} as createScene} from './${['wojak-pro','vice-city-pro'].includes(style)?style:'style'}/${motionStarter?.module ?? 'scene.mjs'}';\n`);
 const configPath = join(filmDirectory, 'film.json');
 const film = JSON.parse(readFileSync(configPath, 'utf8'));
-const styleDefaults = motionStarter?.settings ?? (style==='3d-film-pro'?{shots:filmProShots,durationInFrames:filmProSettings.durationInFrames}:{});
-writeFileSync(configPath, `${JSON.stringify({...film, ...styleDefaults, title: slug, profile, style}, null, 2)}\n`);
+const styleDefaults = motionStarter?.settings ?? (style==='3d-film-pro'?{shots:filmProShots,durationInFrames:filmProSettings.durationInFrames}:['basic','vice-city'].includes(style)?{durationInFrames:900}:{});
+const roleDefaults=style==='roblox-inspired-pro'?{cast:proStoryCasts[styleDefaults.study]??{}}:style==='roblox-inspired'?{cast:basicStoryCasts[styleDefaults.study]??{}}:{};
+writeFileSync(configPath, `${JSON.stringify({...film, ...styleDefaults,...roleDefaults, title: slug, profile, style}, null, 2)}\n`);
 console.log(filmDirectory);

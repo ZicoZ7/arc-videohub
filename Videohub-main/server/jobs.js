@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { linkOutput } from './ciktilar.js';
+import { renderDestination, recordRender } from './production.js';
 import { pickFolder as pickFolderWin } from './pickfolder.js';
 import { config } from './config.js';
 import { project, rescanProject } from './scan.js';
@@ -19,8 +20,11 @@ import { ENCODERS, LABELS, PROBE_ORDER, encoderEnv } from './encoders.js';
 import { killTree, shellCommand, renderSpawnOptions, findBrowser } from './platform.js';
 import { PLAYBACK_SPEEDS, playbackSpeed, versionSpeed } from '../ui/playback-speed.js';
 import { readHookText } from './hook-text.js';
-import { exportCaptionCues, captionAss, usesLegacyRemotionCaptions } from './export-captions.js';
+import { exportCaptionCues, captionAss } from './export-captions.js';
 import { retentionBusy, sourceArchived } from './retention.js';
+import { normalizeOutputTitle, titleOutputName } from './render-output-name.js';
+import { titleSuggestions, validTitleIdeas } from './title-ideas.js';
+import { transcript } from './transcript.js';
 
 const FILE = path.join(DATA_DIR, 'jobs.json');
 let jobs = readJson(FILE, []);
@@ -95,15 +99,12 @@ export async function create(body) {
   if (!Number.isInteger(workers) || workers < 1 || workers > (p.studio ? 4 : 8)) throw Object.assign(new Error('Invalid number of render workers.'), { code: 400 });
   const job = { id: 'j' + Date.now().toString(36) + '-' + randomUUID().slice(0, 8), project: p.id, projectName: p.title || p.name, path: p.path, mode, state: 'queued', createdAt: now(), session: body.session || null, notes: body.notes || [], env: { ...rc.env, ...(body.env || {}) }, workers, playbackSpeed: speed, progress: 0 };
   if(activeEdit)job.timelineEdit=activeEdit;
+  if (mode !== 'command' && body.outputTitle != null) job.outputTitle = normalizeOutputTitle(body.outputTitle);
   if (mode !== 'command') {
     if (body.burnCaptions !== undefined && typeof body.burnCaptions !== 'boolean') throw Object.assign(new Error('Invalid CC setting.'), { code: 400 });
     job.env.VIDEOHUB_MANAGED_CC = '1';
     const savedCC = readJson(path.join(vhDir(p), 'project.json'), {})?.transcript?.burnIn;
-    const enableCC = body.burnCaptions ?? savedCC ?? false;
-    if (savedCC === true && usesLegacyRemotionCaptions(p, rc.script)) {
-      if (!enableCC) throw Object.assign(new Error('Save CC off in Edit before rendering this older film.'), { code: 409 });
-      job.legacyBurnedCaptions = true;
-    } else if (enableCC) {
+    if (body.burnCaptions ?? savedCC ?? false) {
       job.captionCues = exportCaptionCues(p, rc.env.DUR,job.timelineEdit);
       if (!job.captionCues.length&&(!job.timelineEdit||!exportCaptionCues(p,rc.env.DUR).length)) throw Object.assign(new Error('CC is on, but no timed captions are available for this film.'), { code: 400 });
     }
@@ -142,6 +143,7 @@ export async function create(body) {
     throw Object.assign(new Error('This project already has a render queued or running.'), { code: 409 });
   }
   if(retentionBusy()||sourceArchived(p.path))throw Object.assign(new Error('Archive active; restore the film first.'),{code:409});
+  try { const production = renderDestination(p); if (production) job.production = production; } catch(e) { job.productionError=e.message; }
   jobs.push(job); emit('queued', job); if (job.needsApproval) emit('approval', job); pump();
   return { ...job, position: jobs.filter(j => j.state === 'queued').length };
 }
@@ -279,7 +281,7 @@ async function runJob(job) {
   const env = { FFMPEG: TOOLS.ffmpeg, FFPROBE: TOOLS.ffprobe, VIDEOHUB_ENCODER_ORDER: PROBE_ORDER.join(','), ...process.env, ...(browser ? { VIDEOHUB_BROWSER: browser } : {}), ...(job.workers ? { WK: String(job.workers) } : {}), ...encoderEnv(job.env, config().render?.encoder), ...job.env, VIDEOHUB_JOB: job.id, VIDEOHUB_DIR: HUB_DIR };
   if (!browser && !Object.hasOwn(job.env, 'VIDEOHUB_BROWSER')) delete env.VIDEOHUB_BROWSER;
   const versions = readJson(path.join(vhDir(p), 'versions.json'), []);
-  const vN = Math.max(versions.reduce((m, v) => Math.max(m, v.v || 0), 0), maxNameVersion(p)) + 1;
+  const vN = Math.max(versions.reduce((m, v) => Math.max(m, v.v || 0), 0), maxNameVersion(p, versions)) + 1;
 
   if (job.mode === 'command') {
     setPhase(job, 'render');
@@ -315,7 +317,7 @@ async function runJob(job) {
     const pv = ['render/preview/video.mp4', 'render/preview.mp4'].map(f => path.join(p.path, f)).find(f => fs.existsSync(f));
     if (!pv) throw new Error('No preview output found (render/preview/video.mp4). This project may not support PREVIEW=1.');
     setPhase(job, 'audio');
-    await register(p, job, await assembleOutput(p, pv, path.join(p.path, `${baseOf(p)}_preview_v${vN}.mp4`), rc, job), vN, null, 'preview');
+    await register(p, job, await assembleOutput(p, pv, outputFile(p, job, vN, true), rc, job), vN, null, 'preview');
     return finish(p, job);
   }
   // check every chunk, then build the film again from all of them
@@ -335,7 +337,7 @@ async function runJob(job) {
   assertActive(job);
   if (r.code !== 0) throw new Error('Joining the chunks failed: ' + r.stderr.slice(0, 300));
   setPhase(job, 'audio');
-  const out = await assembleOutput(p, video, path.join(rdir(p), `${baseOf(p)}_v${vN}.mp4`), rc, job);
+  const out = await assembleOutput(p, video, outputFile(p, job, vN), rc, job);
   setPhase(job, 'register');
   await register(p, job, out, vN, job.changedRanges || null);
   return finish(p, job);
@@ -343,15 +345,22 @@ async function runJob(job) {
 
 // the highest _vN in the film's video names; a film without numbers counts as v1, so its first queue render is v2 — a project
 // with no film yet starts at v1
-function maxNameVersion(p) { const films = p.outputs.filter(o => ['final', 'web', 'preview'].includes(o.role)); return films.reduce((m, o) => { const x = o.name.match(/_v(\d+)/i); return x ? Math.max(m, +x[1]) : m; }, films.length ? 1 : 0); }
+function maxNameVersion(p, versions = []) { const named = new Set(versions.filter(v => v.outputTitle).map(v => v.file)); const films = p.outputs.filter(o => !named.has(o.rel) && ['final', 'web', 'preview'].includes(o.role)); return films.reduce((m, o) => { const x = o.name.match(/_v(\d+)/i); return x ? Math.max(m, +x[1]) : m; }, films.length ? 1 : 0); }
 // the project's last film (scan.js: test clips never count), else the newest final / web copy
 const lastFilm = p => p.outputs.find(o => o.rel === p.latest && (o.role === 'final' || o.role === 'web'))
   || p.outputs.filter(o => o.role === 'final').sort((a, b) => b.mtime - a.mtime)[0] || null;
 function baseOf(p) {
-  const f = lastFilm(p) || p.outputs.find(o => o.role === 'web');
+  const selected = new Set(readJson(path.join(vhDir(p), 'versions.json'), []).filter(v => v.outputTitle).map(v => v.file));
+  const latest = lastFilm(p);
+  const f = latest && !selected.has(latest.rel) ? latest : p.outputs.filter(o => ['final','web'].includes(o.role) && !selected.has(o.rel)).sort((a,b) => b.mtime-a.mtime)[0];
   let b = f ? f.name.replace(/\.[^.]+$/, '') : p.name;
   for (let i = 0; i < 4; i++) b = b.replace(/[_\- ](v\d+|web|1080p|2160p|preview)$/i, '');
   return b;
+}
+function outputFile(p, job, vN, preview = false) {
+  const dir = preview ? p.path : rdir(p);
+  if (!job.outputTitle) return freeName(path.join(dir, `${baseOf(p)}${preview ? '_preview' : ''}_v${vN}.mp4`));
+  return path.join(dir, titleOutputName(job.outputTitle, { preview, exists: name => fs.existsSync(path.join(dir, name)) }));
 }
 function tempoFilters(rate) {
   const filters = [];
@@ -398,7 +407,7 @@ async function assembleOutput(p, video, out, rc, job) {
     }
     if (captions?.length) {
       fs.writeFileSync(captionFile, captionAss(captions, stream.width, stream.height), { flag: 'wx' });
-      filters.push(picture + 'ass=filename=captions.ass[captioned]');
+      filters.push(picture + 'ass=captions.ass[captioned]');
       picture = '[captioned]';
     }
     let mappedAudio=null;
@@ -501,12 +510,24 @@ async function register(p, job, file, vN, changedRanges, kind = 'final') {
     changedRanges = merge([...(changedRanges || []), ...hookRanges]);
   }
   const entry = { v: vN, file: relOf(p, file), kind, created: now(), job: job.id, mode: job.mode, session: job.session, parent: prevFinal?.rel || null, changedRanges, chunks: job.chunks || null, notes: job.notes || [], note: job.note || null };
+  if (job.outputTitle) entry.outputTitle = job.outputTitle;
   if (job.hookText) entry.hookText = job.hookText;
-  if (job.burnedCaptions || job.legacyBurnedCaptions) entry.burnedCaptions = true;
+  if (job.burnedCaptions) entry.burnedCaptions = true;
   if(job.timelineEdit)entry.timelineEdit=job.timelineEdit;
   if (job.playbackSpeed && job.playbackSpeed !== 1) entry.playbackSpeed = job.playbackSpeed;
   versions.push(entry); writeJson(vf, versions);
-  job.linkedTo = linkOutput(file, { title: p.title || p.name, v: vN, kind });   // the global outputs folder: a hard link, no extra space
+  // Production uses the same collector, in the item's permanent Results folder.
+  // Keep the project render in place for notes, versions and partial renders.
+  let production = null;
+  if (kind === 'final') {
+    try { production = renderDestination(p); } catch (e) { job.productionError = e.message; }
+  }
+  job.linkedTo = linkOutput(file, { title: p.title || p.name, v: vN, kind, outputTitle: job.outputTitle, production });
+  if (production) {
+    job.production = production;
+    try { if (!job.linkedTo) throw new Error('Could not collect the final video in its Results folder.'); recordRender({ itemId:production.itemId,projectId:p.id,source:file,linked:job.linkedTo,kind,jobId:job.id,version:vN }); }
+    catch (e) { job.productionError = e.message; }
+  }
   job.output = entry.file; job.outputPath = file; job.version = vN;
   for (const id of job.notes || []) try { updateNote(p, id, { fixedIn: entry.file }, 'videohub'); } catch { }
   // A real bug: v2's notes were fixed in v3 but nobody marked them, stayed "open", and the next request handed them
@@ -573,7 +594,17 @@ export async function wait(id, maxSec = 540) {
 // render settings a project supports, read from what its render script reads (process.env.X): PREVIEW (half size,
 // 30 fps), FPS, workers (WK or the script's first argument), the encoder (VIDEOHUB_ENCODER); a 3D studio scene: Chrome
 // copies + encoder (make.mjs)
-export async function renderOptions(p) { const o = await renderOptions0(p); o.info = await renderInfo(p).catch(() => ({})); return o; }
+export async function renderOptions(p) {
+  const o = await renderOptions0(p); o.info = await renderInfo(p).catch(() => ({}));
+  const saved = readJson(path.join(vhDir(p), 'project.json'), {})?.titleIdeas;
+  let phrases;
+  if (!validTitleIdeas(saved) && !p.group) { try { phrases = transcript(p).phrases; } catch {} }
+  const { titles, source } = titleSuggestions({ saved, title: p.title || p.name, phrases });
+  o.titleOptions = titles.map(title => ({ title, file: path.basename(outputFile(p, { outputTitle: title }, o.info.next?.v || 1)), preview: path.basename(outputFile(p, { outputTitle: title }, o.info.next?.v || 1, true)) }));
+  o.titleSource = source;
+  try { o.production = renderDestination(p); } catch (e) { o.productionError = e.message; }
+  return o;
+}
 // what the next render will be: size, fps, length, file name and folder, and time/size from earlier renders
 async function renderInfo(p) {
   const rc = await recipe(p);
@@ -581,11 +612,11 @@ async function renderInfo(p) {
   const versions = readJson(path.join(vhDir(p), 'versions.json'), []);
   let w = out?.w || null, h = out?.h || null, dur = +rc.env.DUR || (out?.dur ? out.dur * versionSpeed(versions, out.rel) : null);
   if (!w || !dur) { try { const li = await (await import('./live.js')).liveInfo(p); if (li.ok) { w = w || li.w; h = h || li.h; dur = dur || li.dur; } } catch { } }
-  const vN = Math.max(versions.reduce((m, v) => Math.max(m, v.v || 0), 0), maxNameVersion(p)) + 1;
+  const vN = Math.max(versions.reduce((m, v) => Math.max(m, v.v || 0), 0), maxNameVersion(p, versions)) + 1;
   const done = jobs.filter(j => j.project === p.id && j.state === 'done' && j.durationSec).reverse();
   const lastFull = done.find(j => j.mode === 'full'), lastPart = done.find(j => j.mode === 'partial' && j.chunks?.length);
   return { w, h, fps: out?.fps || rc.fps, dur, edit:editFacts(readTimelineEdit(p)), chunkSec: rc.chunkSec || null, dir: rdir(p),
-    next: { v: vN, file: `${baseOf(p)}_v${vN}.mp4`, preview: `${baseOf(p)}_preview_v${vN}.mp4`, previewDir: p.path },
+    next: { v: vN, file: path.basename(outputFile(p, {}, vN)), preview: path.basename(outputFile(p, {}, vN, true)), previewDir: p.path },
     bytesPerSec: out?.size && out?.dur ? out.size / out.dur : null, fullSec: lastFull?.durationSec || null, fullFps: lastFull ? +(lastFull.env?.FPS || rc.fps) : null,
     partSecPerChunk: lastPart ? lastPart.durationSec / lastPart.chunks.length : null };
 }
@@ -615,7 +646,7 @@ export function routes(route, readBody) {
     if (typeof b.file !== 'string' || !b.file) throw Object.assign(new Error('file is required'), { code: 400 });
     const file = path.resolve(p.path, b.file);
     if (!isInside(file, p.path) && !(p.studio && p.outDir && isInside(file, p.outDir))) throw Object.assign(new Error('The file must be inside the project folder'), { code: 400 });
-    const vN = Math.max(versions.reduce((m, v) => Math.max(m, v.v || 0), 0), maxNameVersion(p)) + 1;
+    const vN = Math.max(versions.reduce((m, v) => Math.max(m, v.v || 0), 0), maxNameVersion(p, versions)) + 1;
     const job = { id: 'manual', mode: 'manual', session: b.session || null, notes: b.notes || [], note: b.note || null };
     await register(p, job, file, vN, b.changedRanges || null, b.kind || 'final');
     await rescanProject(id).catch(() => { });

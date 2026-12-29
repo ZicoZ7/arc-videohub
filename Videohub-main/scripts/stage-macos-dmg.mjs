@@ -66,7 +66,7 @@ fs.copyFileSync(path.resolve(process.execPath,'../../LICENSE'),path.join(runtime
 for(const name of ['main.js','installed-runtime.js','hub-link.js']){
   fs.copyFileSync(path.join(root,'Videohub-main','desktop',name),path.join(app,name));
 }
-const version='0.1.15';
+const version='0.1.16';
 const folder=path.join(studio,'Videohub-main');
 fs.writeFileSync(path.join(studio,'VIDEOHUB-RELEASE-VERSION.txt'),version+'\n');
 const dev = JSON.parse(fs.readFileSync(path.join(root,'Videohub-main','desktop','package.json'),'utf8'));
@@ -81,7 +81,7 @@ const config={
   directories:{output:path.join(stage,'out')},
   files:['main.js','installed-runtime.js','hub-link.js','package.json'],
   extraResources:[{from:studio,to:'studio'},{from:path.dirname(runtime),to:'runtime'}],
-  mac:{target:[{target:'dmg',arch:[process.arch]}],identity:'-',hardenedRuntime:false,notarize:false,artifactName:'VideoHub-Studio-${version}-${arch}.dmg'},
+  mac:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),target:[{target:'dmg',arch:[process.arch]}],identity:'-',hardenedRuntime:false,notarize:false,artifactName:'VideoHub-Studio-${version}-${arch}.dmg'},
 };
 fs.writeFileSync(path.join(stage,'electron-builder.json'),JSON.stringify(config,null,2));
 const npm = spawnSync('npm',['ci','--omit=dev','--ignore-scripts','--no-audit','--no-fund'],{cwd:folder,stdio:'inherit'});

@@ -97,6 +97,9 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
   setupStudioDemos(route,repo);
   setupCharacterAssets(route,repo);
   const motionStyles = {
+    'oyasu-club': ['OYASU_CLUB.md', ['scene.mjs','world.mjs','cast.mjs','starter.mjs','wardrobe-attach.mjs','alpine-pbr.mjs','real-assets.mjs','performance.mjs','motion-data.mjs']],
+    'roblox-inspired-pro': ['ROBLOX_INSPIRED_PRO.md',['scene.mjs','rig.mjs','world.mjs','materials.mjs','starter.mjs','cinema.mjs','ui.mjs']],
+    'roblox-inspired': ['ROBLOX_INSPIRED.md', ['scene.mjs','rig.mjs','world.mjs','materials.mjs','starter.mjs','contact.mjs','gamefx.mjs','tidewarden.mjs','coast-detail.mjs']],
     'crew-skills': ['CREW_SKILLS.md',['scene.mjs','breakdown.mjs']],
     'paper-systems': ['PAPER_SYSTEMS.md', []],
     'arc-lockin-assets': ['ARC_LOCKIN_ASSETS.md', ['scene.mjs','assets.mjs','app-art.mjs','chart-catalog.mjs','VT323-Regular.ttf','gps-studies.mjs','home-focus-studies.mjs','arena-studies.mjs','showcase.mjs','showcase-plan.mjs']],
@@ -120,6 +123,31 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
     });
   }
 
+  route('GET','/api/studio/oyasu-club/pbr/:name',async(_req,_url,{name},res)=>{
+    if(!/^[a-z0-9_]+[.](jpg|png|hdr|glb)$/.test(name))throw fail(404,'Unknown alpine material.');
+    const file=path.join(repo,'templates','styles','oyasu-club','pbr',name);
+    try{await access(file)}catch{throw fail(404,'Alpine material unavailable.');}
+    streamFile(res,file,name.endsWith('.glb')?'model/gltf-binary':name.endsWith('.hdr')?'application/octet-stream':name.endsWith('.png')?'image/png':'image/jpeg');
+  });
+  // Encoded owner-local previews, with byte-range seeking and no public reference audio.
+  if(studioEdition.edition!=='community'){
+    const encodedDir=()=>path.join(workspace(),'asset-library','oyasu-club-previews-v11');
+    route('GET','/api/studio/oyasu-club/encoded/status',async()=>({available:(await Promise.all([1,2,3,4,5].map(async i=>{const id='ref'+i;try{const f=await stat(path.join(encodedDir(),id+'.mp4'));return f.size>1024?id:null;}catch{return null;}}))).filter(Boolean)}));
+    route('GET','/api/studio/oyasu-club/encoded/:id',async(req,_url,{id},res)=>{
+      if(!/^ref[1-5]$/.test(id))throw fail(404,'Unknown Oyasu film.');const file=path.join(encodedDir(),id+'.mp4');let size;try{size=(await stat(file)).size;}catch{throw fail(404,'Encoded film is not available.');}
+      let start=0,end=size-1,status=200;const range=req.headers.range;if(range){const match=/^bytes=(\d*)-(\d*)$/.exec(range);if(!match){res.writeHead(416,{'Content-Range':`bytes */${size}`});res.end();return;}if(!match[1]){start=Math.max(0,size-Number(match[2]));}else{start=Number(match[1]);end=match[2]?Math.min(end,Number(match[2])):end;}if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>end||start>=size){res.writeHead(416,{'Content-Range':`bytes */${size}`});res.end();return;}status=206;}
+      res.writeHead(status,{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'no-store','Content-Length':end-start+1,...(status===206?{'Content-Range':`bytes ${start}-${end}/${size}`}:{})});createReadStream(file,{start,end}).on('error',()=>res.destroy()).pipe(res);
+    });
+  }
+
+  // User-provided audio remains in the private workspace. Never bundle reference soundtrack in a release.
+  if(studioEdition.edition!=='community')route('GET','/api/studio/oyasu-club/audio/:id',async(_req,_url,{id},res)=>{
+    if(!/^ref[1-5]$/.test(id))throw fail(404,'Unknown Oyasu soundtrack.');
+    const file=path.join(workspace(),'asset-library','oyasu-club-audio',id+'.wav');
+    try{await access(file)}catch{throw fail(404,'Local user-supplied soundtrack unavailable.');}
+    streamFile(res,file,'audio/wav');
+  });
+
   if (studioEdition.edition !== 'community' || studioEdition.styles.includes('gym-explainer')) {
     const directory = path.join(repo,'templates','styles','gym-explainer','webgl');
     const types = {'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
@@ -132,6 +160,12 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
     };
     route('GET','/api/studio/gym-explainer/webgl/:name',(_req,_url,{name},res)=>bundled(res,'',name));
     route('GET','/api/studio/gym-explainer/webgl/vendor/:name',(_req,_url,{name},res)=>bundled(res,'vendor',name));
+  }
+
+  if(studioEdition.edition==='community'){
+    route('GET','/api/studio/oyasu-club/encoded/status',()=>({available:[]}));
+    route('GET','/api/studio/oyasu-club/encoded/:id',()=>{throw fail(404,'Private showcase media is not bundled.');});
+    route('GET','/api/studio/oyasu-club/audio/:id',()=>{throw fail(404,'Private reference audio is not bundled.');});
   }
 
   // Approved reusable asset libraries; gate and contain files below bundled roots.
@@ -156,6 +190,7 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
     const film = demo && await eligible(demo.id);
     const entries = [
       [demoFolder(repo,'vice-city'), 'sfx-library', 'Built-in'],
+      [path.join(workspace(),'.withdrawn-projects','vice-city-library'),'sfx-library','Built-in'],
       ...(film ? [[film.path, 'sfx-library', 'Built-in']] : []),
       [workspace(), path.join('sounds','studio'), 'Shared library'],
     ];
@@ -192,7 +227,7 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
   route('GET', '/api/studio/library/:name', async (_req, _url, {name}, res) => {
     if (!modules.has(name)) throw fail(404, 'Unknown library module.');
     const source = path.join(assets,name);
-    try { await access(source); } catch { throw fail(503, 'The Vice City library is missing from this installation.'); }
+    try { await access(source); } catch { throw fail(503, 'The Skin Basic library is missing from this installation.'); }
     streamFile(res, source, 'text/javascript; charset=utf-8');
   });
 
@@ -388,7 +423,7 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
     const gain=Number(url.searchParams.get('gain')||'0');
     const effect=url.searchParams.get('effect');
     if(!Number.isFinite(start)||start<0||start>86400||(end!==null&&(!Number.isFinite(end)||end<=start||end>86400))||
-      !Number.isFinite(gain)||gain<-36||gain>12) throw fail(400,'Choose a valid trim range and a gain from −36 to +12 dB.');
+      !Number.isFinite(gain)||gain<-36||gain>12) throw fail(400,'Choose a valid trim range and a gain from -36 to +12 dB.');
     if(effect&&!/^[a-z0-9][a-z0-9-]{0,69}$/.test(effect)) throw fail(400,'Use a name with letters, numbers, and hyphens.');
     return withFile(req,url,async ({input,staging,film,stem})=>{
       const temp=path.join(staging,'sound.wav');
