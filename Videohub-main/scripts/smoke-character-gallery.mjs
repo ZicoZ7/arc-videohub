@@ -19,7 +19,7 @@ export async function verifyCharacterGallery(origin, screenshot) {
     const page=await browser.newPage();
     await page.setViewport({width:1800,height:1050});
     await page.goto(origin+'/studio.html#assets',{waitUntil:'domcontentloaded'});
-    const families=['quaternius-classic','quaternius','vitruvian','gym-explainer-pro','basic','vice-city','wojak','wojak-pro','vice-city-pro','3d-film','ps2','3d-film-pro','roblox-inspired-pro','rounded-3d-pro','roblox-inspired','gym-basic','diagram-2d','diagram-3d','arc','arc-3d'];
+    const families=['quaternius-classic','quaternius','vitruvian','gym-explainer-pro','basic','vice-city','wojak','wojak-pro','vice-city-pro','3d-film','ps2','3d-film-pro','roblox-inspired-pro','rounded-3d-pro','roblox-inspired','roblox-cinematic-anatomy','gym-basic','diagram-2d','diagram-3d','arc','arc-3d'];
     await page.waitForFunction(ids=>ids.every(id=>document.querySelector('#character-asset-cards [data-asset="'+id+'"]:not(:disabled)')), {timeout:30000},families);
     const cards=await page.$$eval('#character-asset-cards [data-asset]',els=>els.map(el=>el.dataset.asset));
     assert.deepEqual(cards,families);
@@ -38,6 +38,22 @@ export async function verifyCharacterGallery(origin, screenshot) {
       },{timeout:40000},id); } catch(error) { const details=await page.evaluate(()=>({feedback:document.getElementById('character-asset-feedback').textContent,model:document.getElementById('character-asset-model').value,options:document.getElementById('character-asset-model').options.length,disabled:document.getElementById('character-asset-play').disabled})); throw Error(id+' preview failed: '+JSON.stringify(details),{cause:error}); }
       console.log('PASS gallery real preview:',id);
     }
-    console.log('PASS all 20 gallery cards, nine recovered family previews and genuine bundled models.');
+    await page.$eval('#character-asset-cards [data-asset="roblox-cinematic-anatomy"]',el=>el.click());
+    await page.waitForFunction(()=>document.querySelector('#character-asset-feedback').textContent.includes('cinematic anatomy')&&document.querySelector('#character-asset-model').options.length===2&&!document.querySelector('#character-asset-play').disabled,{timeout:40000});
+    await page.select('#character-asset-model','cinematic-baker');
+    await page.waitForFunction(()=>document.querySelector('#character-asset-feedback').textContent.includes('Woven apron'),{timeout:40000});
+    console.log('PASS Aura original broad and lean character previews');
+    await page.goto(origin+'/studio.html#styles',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>[...document.querySelectorAll('#main-style-cards button')].some(b=>b.textContent.includes('Roblox-inspired 3D Pro')),{timeout:40000});
+    await page.evaluate(()=>[...document.querySelectorAll('#main-style-cards button')].find(b=>b.textContent.includes('Roblox-inspired 3D Pro')).click());
+    await page.waitForFunction(()=>document.querySelector('#roblox-inspired-pro-preview').open&&!document.querySelector('#roblox-inspired-pro-study').disabled,{timeout:90000});
+    await page.select('#roblox-inspired-pro-study','aura-showcase');
+    await page.waitForFunction(()=>{const v=document.querySelector('#roblox-inspired-pro-encoded');return !v.hidden&&v.readyState>=1&&!document.querySelector('#roblox-inspired-pro-play').disabled;},{timeout:40000});
+    const duration=await page.$eval('#roblox-inspired-pro-encoded',v=>v.duration);assert.ok(duration>32.9&&duration<33.1);
+    await page.click('#roblox-inspired-pro-play');await page.waitForFunction(()=>document.querySelector('#roblox-inspired-pro-encoded').currentTime>1.2,{timeout:15000});
+    await page.click('#roblox-inspired-pro-play');await page.$eval('#roblox-inspired-pro-seek',el=>{el.value=720;el.dispatchEvent(new Event('input',{bubbles:true}));});
+    await page.waitForFunction(()=>Math.abs(document.querySelector('#roblox-inspired-pro-encoded').currentTime-24)<.2&&!document.querySelector('#roblox-inspired-pro-encoded').seeking,{timeout:12000});
+    console.log('PASS installed silent Aura showcase playback and seek');
+    console.log('PASS all 21 gallery cards, nine recovered family previews and genuine bundled models.');
   }finally{await browser.close();}
 }

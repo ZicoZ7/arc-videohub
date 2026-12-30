@@ -38,7 +38,7 @@ For video work, read SKILL.md and STYLE-DOCS.json, then follow the shared produc
 
 ![arc VideoHub Animation Studio](docs/screenshots/animation-studio.png)
 
-**2D & 3D Assets.** Explore the illustrated and rigged character library.
+**2D & 3D Assets.** Explore the illustrated and rigged character library. Roblox 3D Pro · Aura adds two independently sculpted characters, expressions and motion studies. See the [Aura VFX guide](references/ROBLOX_AURA_VFX.md).
 
 ![arc VideoHub character assets](docs/screenshots/character-assets.png)
 

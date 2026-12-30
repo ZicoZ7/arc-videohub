@@ -1,7 +1,7 @@
 {
   "name": "videohub-desktop",
   "productName": "arc VideoHub",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "private": true,
   "description": "Optional desktop window for VideoHub: starts or reuses the local hub and shows it in its own window.",
   "license": "MIT",

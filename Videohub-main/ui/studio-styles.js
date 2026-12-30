@@ -330,7 +330,7 @@ function motionPreview(id, name, studyPreview){
   let localAnatomyStudies={};
   const basicGymOptions=gymModeSelect?[...choose.options].map(o=>[o.value,o.textContent]):[];
   let selectedGymMode=null,basicChoice='bench-split',proChoice=null;
-  let scene,config,animation,soundUrl;const encoded=id==='oyasu-club'?get('encoded'):null;let usingEncoded=false;
+  let scene,config,animation,soundUrl;const encoded=['oyasu-club','roblox-inspired-pro'].includes(id)?get('encoded'):null;let usingEncoded=false;
   const renderClock=id==='roblox-inspired-pro';let playhead=0,lastTick=0;
   function pause(){
     cancelAnimationFrame(animation);
@@ -339,26 +339,26 @@ function motionPreview(id, name, studyPreview){
     play.textContent='Play';
   }
   function tick(now){
-    if(renderClock){playhead=advanceSilentPreview(playhead,now-lastTick,config.fps,Number(seek.max));lastTick=now;}
-    const frame=renderClock?Math.floor(playhead):Math.min(seek.max,Math.floor((usingEncoded?encoded.currentTime:audio.currentTime)*config.fps));
+    if(renderClock&&!usingEncoded){playhead=advanceSilentPreview(playhead,now-lastTick,config.fps,Number(seek.max));lastTick=now;}
+    const frame=renderClock&&!usingEncoded?Math.floor(playhead):Math.min(seek.max,Math.floor((usingEncoded?encoded.currentTime:audio.currentTime)*config.fps));
     if(frame!==seek.valueAsNumber){
       seek.value=frame;
       if(!usingEncoded)scene.drawFrame(frame);
     }
-    if(renderClock?frame>=Number(seek.max):(usingEncoded?encoded.ended:audio.ended)) pause();
+    if(renderClock&&!usingEncoded?frame>=Number(seek.max):(usingEncoded?encoded.ended:audio.ended)) pause();
     else animation=requestAnimationFrame(tick);
   }
   seek.oninput=()=>{
     pause();
     if(usingEncoded)encoded.currentTime=seek.valueAsNumber/config.fps;else audio.currentTime=seek.valueAsNumber/config.fps;
-    if(renderClock)playhead=seek.valueAsNumber;
+    if(renderClock&&!usingEncoded)playhead=seek.valueAsNumber;
     if(!usingEncoded)scene.drawFrame(seek.valueAsNumber);
   };
   play.onclick=async()=>{
     if(animation!==undefined){pause();return;}
     const media=usingEncoded?encoded:audio;if(media.ended||seek.valueAsNumber===Number(seek.max)){media.currentTime=0;seek.value=0;if(!usingEncoded)scene.drawFrame(0);}
     try{
-      if(renderClock){playhead=seek.valueAsNumber;lastTick=performance.now();}else await media.play();
+      if(renderClock&&!usingEncoded){playhead=seek.valueAsNumber;lastTick=performance.now();}else await media.play();
       if(!dialog.open){pause();return;}
       play.textContent='Pause';
       animation=requestAnimationFrame(tick);
@@ -419,7 +419,16 @@ function motionPreview(id, name, studyPreview){
     play.disabled=seek.disabled=mute.disabled=true;if(anatomySexSelect)anatomySexSelect.disabled=true;
     if(choose) choose.disabled=true; if(hairSelect) hairSelect.disabled=true; if(cardModeSelect) cardModeSelect.disabled=true;if(crewThemeSelect)crewThemeSelect.disabled=true;
     try{
-      if(encoded){
+      if(id==='roblox-inspired-pro'&&encoded){
+        if(study==='aura-showcase'){
+          scene?.dispose?.();scene=null;if(soundUrl){URL.revokeObjectURL(soundUrl);soundUrl=null;}audio.removeAttribute('src');
+          usingEncoded=true;canvas.hidden=true;encoded.hidden=false;encoded.muted=true;encoded.src='/style-previews/roblox-aura-showcase.mp4';
+          await new Promise((resolve,reject)=>{const loaded=()=>{clean();resolve();},failed=()=>{clean();reject(Error('Aura showcase could not load.'));},clean=()=>{clearTimeout(timer);encoded.removeEventListener('loadedmetadata',loaded);encoded.removeEventListener('error',failed);};const timer=setTimeout(failed,20000);encoded.addEventListener('loadedmetadata',loaded,{once:true});encoded.addEventListener('error',failed,{once:true});encoded.load();});
+          config={fps:30,durationInFrames:Math.round(encoded.duration*30),uiStudy:study,quality,hair,cardMode,crewTheme,gymMode,sex,background};seek.max=config.durationInFrames-1;seek.value=0;play.disabled=seek.disabled=false;mute.disabled=true;feedback.textContent='Silent showcase · original character animation and effects; private source audio not bundled.';return;
+        }
+        usingEncoded=false;encoded.pause();encoded.removeAttribute('src');encoded.hidden=true;canvas.hidden=false;
+      }
+      if(id==='oyasu-club'&&encoded){
         const status=await request('/api/studio/oyasu-club/encoded/status').catch(()=>({available:[]}));
         if(status.available?.includes(study)){
           const {oyasuStudies}=await import('/style-previews/oyasu-club-preview.js?v=realism-motion-v11');const settings=oyasuStudies[study];

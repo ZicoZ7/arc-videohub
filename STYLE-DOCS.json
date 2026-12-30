@@ -102,7 +102,10 @@
     "roblox-inspired-pro": [
       "references/ROBLOX_INSPIRED_PRO.md",
       "references/ROBLOX_STORY_DIRECTION.md",
-      "templates/styles/roblox-inspired-pro/PBR-SOURCES.json"
+      "templates/styles/roblox-inspired-pro/PBR-SOURCES.json",
+      "references/ROBLOX_AURA_VFX.md",
+      "Videohub-main/skill/aura-reel/SKILL.md",
+      "Videohub-main/skill/aura-reel/references/ROBLOX_AURA_VFX.md"
     ],
     "oyasu-club": [
       "references/OYASU_CLUB.md",
@@ -257,7 +260,7 @@
     },
     {
       "path": "references/ROBLOX_INSPIRED_PRO.md",
-      "sha256": "804dfa957b9d63ea1c105933e394514ff00ee1b6f8a764decffb9916f6049ee4"
+      "sha256": "1d232ef54bf5e5de3af6f33e8fc16c521bb7b1b1d491e91e5c79ab85605af681"
     },
     {
       "path": "references/ROBLOX_STORY_DIRECTION.md",
@@ -414,6 +417,18 @@
     {
       "path": "templates/styles/roblox-inspired-pro/PBR-SOURCES.json",
       "sha256": "18bece4e793f2151ff1ac3c3c5338e19c2eec4562535281e0992b22b0a188405"
+    },
+    {
+      "path": "references/ROBLOX_AURA_VFX.md",
+      "sha256": "2d0d6ac9cd27d11a6e5ea358d75c26dd9422d9e44f8530fb46d912263872dcb0"
+    },
+    {
+      "path": "Videohub-main/skill/aura-reel/SKILL.md",
+      "sha256": "9ec634a64da58fe3b3a290d88c02aaa9a08b65d223bf355ec79c3c1b84a5b395"
+    },
+    {
+      "path": "Videohub-main/skill/aura-reel/references/ROBLOX_AURA_VFX.md",
+      "sha256": "2d0d6ac9cd27d11a6e5ea358d75c26dd9422d9e44f8530fb46d912263872dcb0"
     }
   ],
   "omitted": [

@@ -1,7 +1,7 @@
-name: macOS 0.1.18 preview build and install tests
+name: macOS 0.1.19 preview build and install tests
 on:
   push:
-    branches: [release/v0.1.18]
+    branches: [release/v0.1.19]
 permissions:
   contents: read
 jobs:
@@ -110,7 +110,7 @@ jobs:
           wc -c *.dmg
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: videohub-0.1.18-macos-preview-${{ runner.arch }}
+          name: videohub-0.1.19-macos-preview-${{ runner.arch }}
           path: |
             ${{ env.VIDEOHUB_NATIVE_STAGE }}/out/*.dmg
             ${{ env.VIDEOHUB_NATIVE_STAGE }}/out/SHA256SUMS-*.txt

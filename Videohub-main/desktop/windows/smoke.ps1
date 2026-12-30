@@ -9,12 +9,12 @@ $installer=Join-Path $build ("out/Arc-VideoHub-Setup-$version.exe")
 $expected=(Get-Content "$installer.sha256" -Raw).Trim().Split(' ')[0]
 if((Get-FileHash $installer -Algorithm SHA256).Hash -ine $expected){throw 'Candidate checksum mismatch.'}
 if((Get-AuthenticodeSignature $installer).Status -ne 'NotSigned'){throw 'Expected unsigned candidate.'}
-$oldName='Arc-VideoHub-Setup-0.1.17.exe'
-$release=Invoke-RestMethod 'https://api.github.com/repos/ZicoZ7/arc-videohub/releases/tags/v0.1.17'
+$oldName='Arc-VideoHub-Setup-0.1.18.exe'
+$release=Invoke-RestMethod 'https://api.github.com/repos/ZicoZ7/arc-videohub/releases/tags/v0.1.18'
 $oldAsset=@($release.assets | Where-Object {$_.name -eq $oldName})
-if($oldAsset.Count -ne 1 -or $oldAsset[0].digest -ne 'sha256:f50593b1c982fb736c3abd8befeda19744e0a2e04e5b5273a05124ced0262763' -or [Int64]$oldAsset[0].size -ne 768545107){throw 'Missing previous official artifact checksum.'}
+if($oldAsset.Count -ne 1 -or $oldAsset[0].digest -ne 'sha256:314b86d2520618fa05121926a36235d4c20d0bdf5d0267e2028b82ab008be117' -or [Int64]$oldAsset[0].size -ne 768621330){throw 'Missing previous official artifact checksum.'}
 $previous=Join-Path $build $oldName
-Invoke-WebRequest "https://github.com/ZicoZ7/arc-videohub/releases/download/v0.1.17/$oldName" -OutFile $previous
+Invoke-WebRequest "https://github.com/ZicoZ7/arc-videohub/releases/download/v0.1.18/$oldName" -OutFile $previous
 if((Get-FileHash $previous -Algorithm SHA256).Hash -ine $oldAsset[0].digest.Substring(7)){throw 'Previous official artifact checksum mismatch.'}
 $install=Join-Path $env:LOCALAPPDATA 'Programs/arc VideoHub'
 function Install-Exact($file){
@@ -27,7 +27,7 @@ $profile=Join-Path $env:APPDATA 'VideoHub Studio'
 $sample=Join-Path $profile 'qa-private-project'
 New-Item -ItemType Directory -Path $sample | Out-Null
 $sentinel=Join-Path $sample 'keep.txt'
-'0.1.17 upgrade preservation fixture' | Set-Content $sentinel -Encoding ascii
+'0.1.18 upgrade preservation fixture' | Set-Content $sentinel -Encoding ascii
 $keep=(Get-FileHash $sentinel -Algorithm SHA256).Hash
 Install-Exact $installer
 $candidates=@($install,(Join-Path $env:LOCALAPPDATA 'Programs/VideoHub Studio')) | Where-Object {Test-Path (Join-Path $_ 'arc VideoHub.exe')}
@@ -61,7 +61,7 @@ try {
   if((Invoke-WebRequest 'http://127.0.0.1:7796/studio.html').StatusCode -ne 200){throw 'Installed Studio did not answer.'}
   if((Get-FileHash $installer -Algorithm SHA256).Hash -ine $expected){throw 'Candidate changed after testing.'}
   node Videohub-main/scripts/smoke-caption-exports.mjs http://127.0.0.1:7796
-  Write-Output "Exact unsigned $version installer upgraded 0.1.17 and the installed Studio started: $expected"
+  Write-Output "Exact unsigned $version installer upgraded 0.1.18 and the installed Studio started: $expected"
 } finally {
   if(-not $app.HasExited){Stop-Process -Id $app.Id}
 }

@@ -66,7 +66,7 @@ fs.copyFileSync(path.resolve(process.execPath,'../../LICENSE'),path.join(runtime
 for(const name of ['main.js','installed-runtime.js','hub-link.js']){
   fs.copyFileSync(path.join(root,'Videohub-main','desktop',name),path.join(app,name));
 }
-const version='0.1.18';
+const version='0.1.19';
 const folder=path.join(studio,'Videohub-main');
 fs.writeFileSync(path.join(studio,'VIDEOHUB-RELEASE-VERSION.txt'),version+'\n');
 const dev = JSON.parse(fs.readFileSync(path.join(root,'Videohub-main','desktop','package.json'),'utf8'));

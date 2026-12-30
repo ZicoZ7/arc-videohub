@@ -817,6 +817,8 @@ const server = http.createServer(async (req, res) => {
     // static UI
     let f = path.join(UI, decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
     if (!isInside(f, UI) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(UI, 'index.html');
+    // The bundled silent Aura movie supports normal browser range requests and seeking.
+    if (f === path.join(UI,'style-previews','roblox-aura-showcase.mp4')) return serveFile(req,res,f);
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] ||'application/octet-stream', 'Cache-Control': 'no-store' });
     fs.createReadStream(f).on('error', () => res.destroy()).pipe(res);
   } catch (e) {

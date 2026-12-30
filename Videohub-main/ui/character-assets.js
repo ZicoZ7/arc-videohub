@@ -8,6 +8,7 @@ const nativeFamilies=[
  {id:'ps2',name:'PS2',kind:'3d',detail:'Retro Rocketbox cast',cover:'ps2'},
  {id:'3d-film-pro',name:'3D Film Pro',kind:'3d',detail:'Mid-detail Rocketbox cast',cover:'3d-film-pro'},
 ];
+const cinematicModule=()=>import('/style-previews/roblox-cinematic-anatomy-preview.js?v=1');
 const named=(x)=>x.replace(/(^.|-.)/g,m=>m.toUpperCase());
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>Object.assign(document.createElement(tag),{textContent:text??'',className:cls??''});
@@ -23,7 +24,10 @@ export async function initCharacterAssets(statusPromise,mountNative,unmountNativ
     {id:'rounded-3d-pro',name:'Rounded 3D Pro',kind:'3d',detail:'Six original rounded characters; soft silhouettes, expressive dot faces, independent hair and outfits',mode:'block3d',blockPro:true,castFamily:'rounded',cover:'rounded-3d-pro'}
   );
   if(status.edition!=='community'||status.styles?.includes('roblox-inspired'))groups.push({id:'roblox-inspired',name:'Roblox-inspired 3D',kind:'3d',detail:'Original block cast, swappable outfits, motions and expressions',mode:'block3d',cover:'roblox-inspired'});
-  // Reusable models are approved and bundled in Community as well as owner builds.
+  if(status.edition!=='community'||status.styles?.includes('roblox-inspired-pro')) {
+    groups.push({id:'roblox-cinematic-anatomy',name:'Roblox 3D Pro · Aura',kind:'3d',detail:'Sculpted rounded heads, broad and lean body builds, fitted textured garments and articulated hands',mode:'block3d',blockPro:true,cinematicAnatomy:true,castFamily:'cinematic',cover:'roblox-inspired-pro'});
+  }
+  // Reusable models are bundled in Community as well as owner builds.
   {
     try{const r=await fetch('/api/studio/character-assets');if(!r.ok)throw Error('Asset catalog unavailable');available=await r.json();}catch(e){note.textContent=e.message}
     for(const label of ['Gym Explainer Pro','Vitruvian','Quaternius','Quaternius Classic']){
@@ -65,7 +69,11 @@ export async function initCharacterAssets(statusPromise,mountNative,unmountNativ
     blockInspector?.dispose();blockInspector=null;
     if(selected.mode==='block3d'){
       inspector?.clear();canvas.hidden=true;flat.hidden=false;actions.hidden=false;angle.disabled=zoom.disabled=false;
-      const m=selected.blockPro?await import('/style-previews/roblox-inspired-pro-preview.js?v=pro-character-families-v26'):await import('/style-previews/roblox-inspired-preview.js?v=basic-story-casting-v3');if(epoch!==selEpoch)return;
+      const m=selected.cinematicAnatomy?await cinematicModule():selected.blockPro?await import('/style-previews/roblox-inspired-pro-preview.js?v=pro-character-families-v26'):await import('/style-previews/roblox-inspired-preview.js?v=basic-story-casting-v3');if(epoch!==selEpoch)return;
+      if(selected.cinematicAnatomy){
+        expressionLabel.hidden=focusLabel.hidden=lookLabel.hidden=false;expression.replaceChildren(...m.expressions.map(k=>pick(k,named(k))));clip.replaceChildren(...['idle','walk','run','talk','wave','inspect','hold','startled',...(selector.value==='cinematic-traveler'?['pockets']:[]),'orbit'].map(k=>pick(k,named(k))));lighting.replaceChildren(...[['studio','Studio'],['bright','Bright daylight'],['night','Moonlit thriller'],['autumn','Autumn sunset']].map(([k,v])=>pick(k,v)));
+        blockInspector=m.createBlockCastInspector(flat,selector.value);play.disabled=false;note.textContent=m.cast[selector.value].outfit+' · Original cinematic anatomy · independent sculpt, flexible cloth and articulated fingers';draw();return;
+      }
       blockOutfit=preserve?blockOutfit:'original';wardrobeLabel.hidden=false;wardrobe.replaceChildren(pick('original','Original outfit'),...Object.entries(m.cast).filter(([k,v])=>!m.fitFamily||m.fitFamily(v)===m.fitFamily(m.cast[selector.value])).map(([k,v])=>pick(k,v.name+' · '+v.outfit)));wardrobe.value=blockOutfit;
       expressionLabel.hidden=focusLabel.hidden=lookLabel.hidden=false;expression.replaceChildren(...m.expressions.map(k=>pick(k,named(k))));clip.replaceChildren(...(selected.blockPro?['idle','guard','walk','run','talk','wave','inspect','point','startled','hold','orbit']:['idle','walk','run','talk','wave','inspect','point','startled','hold','orbit']).map(k=>pick(k,named(k))));lighting.replaceChildren(...[['studio','Studio'],['bright','Bright daylight'],['night','Moonlit thriller'],['autumn','Autumn sunset']].map(([k,v])=>pick(k,v)));
       blockInspector=m.createBlockCastInspector(flat,selector.value,blockOutfit);play.disabled=false;note.textContent=selected.castFamily==='rounded'?'Rounded original cast · expressive dot faces · soft articulated bodies · fitted clothing':selected.blockPro?'Premium original cast · story-ready body profiles · fitted clothing · expressive face and physical joints':'Original rigid articulated block anatomy · separate garments · nine expressions · ten poses · original asset, no Roblox meshes.';draw();return;
@@ -126,7 +134,7 @@ export async function initCharacterAssets(statusPromise,mountNative,unmountNativ
       inspector?.clear();panel.hidden=true;unmountNative(false);await mountNative(group.id);return;
     }
         unmountNative(true);panel.hidden=false;selector.replaceChildren();clip.replaceChildren();note.textContent='';variants.replaceChildren();variants.hidden=true;costumeLabel.hidden=group.mode!=='arc';
-    if(group.mode==='block3d'){const m=group.blockPro?await import('/style-previews/roblox-inspired-pro-preview.js?v=pro-character-families-v26'):await import('/style-previews/roblox-inspired-preview.js?v=basic-story-casting-v3');if(selected!==group)return;const entries=blockFamilyEntries(m.cast,group.castFamily);selector.replaceChildren(...entries.map(([k,v])=>pick(k,v.name)));for(const [k,v] of entries){const b=node('button',null,'character-model-tile');b.type='button';b.dataset.model=k;const img=node('img');img.src='/style-previews/character-thumbs/models/'+(group.blockPro?'block-pro-':'block-')+k+'.jpg';img.alt='';img.loading='lazy';img.onerror=()=>img.remove();b.append(img,node('span',v.name));b.onclick=()=>{selector.value=k;selectModel().catch(e=>note.textContent=e.message)};variants.append(b);}variants.hidden=false;}else if(group.mode==='gym-basic'){
+    if(group.mode==='block3d'){const m=group.cinematicAnatomy?await cinematicModule():group.blockPro?await import('/style-previews/roblox-inspired-pro-preview.js?v=pro-character-families-v26'):await import('/style-previews/roblox-inspired-preview.js?v=basic-story-casting-v3');if(selected!==group)return;const entries=group.cinematicAnatomy?Object.entries(m.cast):blockFamilyEntries(m.cast,group.castFamily);selector.replaceChildren(...entries.map(([k,v])=>pick(k,v.name)));for(const [k,v] of entries){const b=node('button',null,'character-model-tile');b.type='button';b.dataset.model=k;const img=node('img');img.src='/style-previews/character-thumbs/models/'+(group.cinematicAnatomy?'':group.blockPro?'block-pro-':'block-')+k+'.jpg';img.alt='';img.loading='lazy';img.onerror=()=>img.remove();b.append(img,node('span',v.name));b.onclick=()=>{selector.value=k;selectModel().catch(e=>note.textContent=e.message)};variants.append(b);}variants.hidden=false;}else if(group.mode==='gym-basic'){
       selector.replaceChildren(pick('male','Male athlete'),pick('female','Female athlete'));
     }else if(group.mode==='diagram'||group.mode==='diagram3d') {
       dModule??=await import('/api/studio/diagram-motion/characters.mjs');if(group.mode==='diagram')dFullModule??=await import('/api/studio/diagram-motion/turntable.mjs');
