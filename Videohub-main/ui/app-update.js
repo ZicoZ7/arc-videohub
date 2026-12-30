@@ -3,7 +3,7 @@ let autoChecked = false;
 export function appUpdatePanel({h,api}) {
   const version=h('p',{class:'sub'},'Reading the installed version.');
   const folder=h('p',{class:'sub'});
-  const publicReleases=h('a',{href:'https://github.com/ZicoZ7/videohub-studio/releases',target:'_blank',rel:'noopener noreferrer',hidden:true},'Open public Windows releases');
+  const publicReleases=h('a',{href:'https://github.com/ZicoZ7/arc-videohub/releases',target:'_blank',rel:'noopener noreferrer',hidden:true},'Open public Windows releases');
   const status=h('p',{class:'sub',role:'status','aria-live':'polite'});
   const meter=h('progress',{max:'100',hidden:true,'aria-label':'Update download progress',style:{width:'100%'}});
   const details=h('div',{},status,meter);

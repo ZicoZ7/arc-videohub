@@ -32,7 +32,7 @@ test('feed failure exposes the official GitHub releases link and permits retry',
   await wait();
   const link=el.kids.find(e=>e.tag==='a');
   assert.equal(link.hidden,false);
-  assert.equal(link.props.href,'https://github.com/ZicoZ7/videohub-studio/releases');
+  assert.equal(link.props.href,'https://github.com/ZicoZ7/arc-videohub/releases');
   assert.equal(buttons(el)[0].disabled,false);
   await buttons(el)[0].listeners.click();
   assert.equal(calls.filter(url=>url.endsWith('?check=1')).length,2);

@@ -77,7 +77,7 @@ assert.match(dev.devDependencies.electron,/^\d+\.\d+\.\d+$/);
 fs.writeFileSync(path.join(app,'package.json'),JSON.stringify({
   name:packageName,version,private:true,
   author:'VideoHub Studio <184011584+ZicoZ7@users.noreply.github.com>',
-  homepage:'https://github.com/ZicoZ7/videohub-studio',
+  homepage:'https://github.com/ZicoZ7/arc-videohub',
   description:'Local-first video studio',license:'MIT',type:'module',main:'main.js',
 },null,2));
 const config={

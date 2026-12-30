@@ -18,7 +18,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$GH_REPO" = ZicoZ7/videohub-studio && "$GITHUB_REF_NAME" = v0.1.12 ]]
+          [[ "$GH_REPO" = ZicoZ7/arc-videohub && "$GITHUB_REF_NAME" = v0.1.12 ]]
           main="$(gh api "repos/$GH_REPO/branches/main" --jq .commit.sha)"
           [[ "$main" = "$GITHUB_SHA" ]]
           function get_run() {

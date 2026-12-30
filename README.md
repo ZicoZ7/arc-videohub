@@ -6,16 +6,16 @@ arc VideoHub is a local-first studio for building, previewing and reviewing vide
 
 Open **Releases** and download the VideoHub Studio installer listed under **Assets**. The automatic GitHub **Source code (zip)** is for developers, not the Windows installer. Close Studio before upgrading. Follow the checksums and platform status in the release notes.
 
-- **Windows x64:** [Download the stable release](https://github.com/ZicoZ7/videohub-studio/releases/latest).
-- **Ubuntu 24.04 x64:** [Download the `.deb` preview or read the install steps](https://github.com/ZicoZ7/videohub-studio/releases/latest). Other Linux distributions aren’t verified.
-- **macOS:** [Download the Apple silicon or Intel preview](https://github.com/ZicoZ7/videohub-studio/releases/latest). It is not notarized and macOS may block it. [Source setup](#set-up-from-source-with-an-ai-coding-agent) is a separate fallback.
+- **Windows x64:** [Download the stable release](https://github.com/ZicoZ7/arc-videohub/releases/latest).
+- **Ubuntu 24.04 x64:** [Download the `.deb` preview or read the install steps](https://github.com/ZicoZ7/arc-videohub/releases/latest). Other Linux distributions aren’t verified.
+- **macOS:** [Download the Apple silicon or Intel preview](https://github.com/ZicoZ7/arc-videohub/releases/latest). It is not notarized and macOS may block it. [Source setup](#set-up-from-source-with-an-ai-coding-agent) is a separate fallback.
 
 ## Set up from source with an AI coding agent
 
 If you’d rather run VideoHub from source, paste this into Codex, Claude Code, or another coding agent that can run commands on your computer. The GitHub **Source code (zip)** is a source archive, not a desktop installer.
 
 ```text
-Set up VideoHub Studio from https://github.com/ZicoZ7/videohub-studio on this computer. Use an empty folder for a clone, or use the copy I already downloaded. Detect my OS and architecture. Read README.md, CONTRIBUTING.md, and Videohub-main/docs/PLATFORMS.md before running commands.
+Set up VideoHub Studio from https://github.com/ZicoZ7/arc-videohub on this computer. Use an empty folder for a clone, or use the copy I already downloaded. Detect my OS and architecture. Read README.md, CONTRIBUTING.md, and Videohub-main/docs/PLATFORMS.md before running commands.
 
 Follow the documented source setup. Check Node.js, FFmpeg/FFprobe, and a supported native browser. Ask me before installing system packages, using admin access, or changing global settings. Keep security protections enabled and leave my existing projects and agent settings alone.
 

@@ -10,11 +10,11 @@ $expected=(Get-Content "$installer.sha256" -Raw).Trim().Split(' ')[0]
 if((Get-FileHash $installer -Algorithm SHA256).Hash -ine $expected){throw 'Candidate checksum mismatch.'}
 if((Get-AuthenticodeSignature $installer).Status -ne 'NotSigned'){throw 'Expected unsigned candidate.'}
 $oldName='VideoHub-Studio-Setup-0.1.15.exe'
-$release=Invoke-RestMethod 'https://api.github.com/repos/ZicoZ7/videohub-studio/releases/tags/v0.1.15'
+$release=Invoke-RestMethod 'https://api.github.com/repos/ZicoZ7/arc-videohub/releases/tags/v0.1.15'
 $oldAsset=@($release.assets | Where-Object {$_.name -eq $oldName})
 if($oldAsset.Count -ne 1 -or $oldAsset[0].digest -ne 'sha256:424dfff11947968a0af158709ea0ab9bcc5ae24ee107153dee1c004d09b4cbc1' -or [Int64]$oldAsset[0].size -ne 696906971){throw 'Missing previous official artifact checksum.'}
 $previous=Join-Path $build $oldName
-Invoke-WebRequest "https://github.com/ZicoZ7/videohub-studio/releases/download/v0.1.15/$oldName" -OutFile $previous
+Invoke-WebRequest "https://github.com/ZicoZ7/arc-videohub/releases/download/v0.1.15/$oldName" -OutFile $previous
 if((Get-FileHash $previous -Algorithm SHA256).Hash -ine $oldAsset[0].digest.Substring(7)){throw 'Previous official artifact checksum mismatch.'}
 $install=Join-Path $env:LOCALAPPDATA 'Programs/VideoHub Studio'
 function Install-Exact($file){
