@@ -1,6 +1,6 @@
-# VideoHub Studio
+# arc VideoHub
 
-VideoHub is a local-first studio for building, previewing and reviewing videos made with code.
+arc VideoHub is a local-first studio for building, previewing and reviewing videos made with code.
 
 ## Download the app
 
@@ -26,22 +26,41 @@ For video work, read SKILL.md and STYLE-DOCS.json, then follow the shared produc
 
 ## Screenshots
 
-**Live film review.** Play a video from code, leave notes on specific frames, and review scenes, captions, and sound on one timeline.
+**Films.** Browse your local project library, live previews, and final videos.
 
-![VideoHub film review: live preview, timeline, and notes](docs/screenshots/film-review.png)
+![arc VideoHub Films library](docs/screenshots/films.png)
 
-<details>
-<summary>Animation Studio and 3D sets</summary>
+**Production.** Visual batch management with playable references and optional Codex notes.
 
-**Animation Studio.** Transcribe recordings and turn speech into word-by-word timing.
+![arc VideoHub Production board](docs/screenshots/production.png)
 
-![VideoHub Animation Studio with media upload and transcription tools](docs/screenshots/animation-studio.png)
+**Animation Studio.** Transcribe recordings and edit word-by-word timing.
 
-**3D sets and sound.** Preview a location and lighting, and browse sound effects.
+![arc VideoHub Animation Studio](docs/screenshots/animation-studio.png)
 
-![VideoHub 3D location preview alongside the sound effects library](docs/screenshots/3d-sets-and-sound.png)
+**2D & 3D Assets.** Explore the illustrated and rigged character library.
 
-</details>
+![arc VideoHub character assets](docs/screenshots/character-assets.png)
+
+**Film editor.** Review live previews, annotations, waveforms and the multitrack timeline.
+
+![arc VideoHub film editor](docs/screenshots/film-review.png)
+
+**Main Styles.** Browse built-in animation styles, including Oyasu Club and Gym Explainer.
+
+![arc VideoHub Main Styles](docs/screenshots/main-styles.png)
+
+**3D sets & sound.** Preview locations and lighting, and browse sound effects.
+
+![arc VideoHub 3D sets and sound](docs/screenshots/3d-sets-and-sound.png)
+
+**Skills.** Browse local AI agent guides and supporting files.
+
+![arc VideoHub Skills library](docs/screenshots/skills.png)
+
+**Renders.** Manage the render queue, speed settings and history.
+
+![arc VideoHub Renders](docs/screenshots/renders.png)
 
 ## Production
 
@@ -51,14 +70,13 @@ Organize reference videos into visual local batches, add optional style notes, s
 
 **Main Styles.** Includes 20 built-in style lanes, including Roblox-inspired Basic and Pro, Oyasu Club, Skin Basic, Explainer Pro, 3D Film Pro, PS2, Paper Systems, Gym Explainer (3D Basic and Pro), and the optional arc LockIn Assets library. Anatomical models, reusable 2D and 3D characters, fitted wardrobes, optional animated presenters, Crew Skills and synthetic health/fitness/UI previews are supplied locally with credits. Cleanup offers an explicit verified archive review; it never automatically deletes source files.
 
-![VideoHub Main Styles showing the redesigned studio](docs/screenshots/main-styles.png)
 
 <details>
 <summary>See the optional Alternative Styles catalog</summary>
 
-The optional catalog is installed separately. Its guides and preview imagery remain subject to the original publishers' terms; the screenshot shows the catalog, not content bundled with this repository.
+The optional catalog is installed separately. Its guides and preview imagery remain subject to the original publishers' terms; the catalog is not bundled with this repository.
 
-![VideoHub Alternative Styles catalog with search and category filters](docs/screenshots/alternative-styles.png)
+See the catalog in Animation Studio when it has been installed.
 
 </details>
 
