@@ -10,7 +10,9 @@ export async function verifyCharacterGallery(origin, screenshot) {
   for(const id of ['qclassic-male-hoodie','qclassic-female-casual','quaternius-male','quaternius-female','vitruvian-male','vitruvian-female','gym-pro-male','gym-pro-female','arc3d-classic']){
     assert.ok(catalog.find(m=>m.id===id)?.available,id+' must have its real GLB');
   }
-  const executablePath=findBrowser().path;
+  // Ubuntu hosted runners may ship an unusable Edge sandbox helper; use the installed Chrome already exercised by the render smoke.
+  const native=findBrowser();
+  const executablePath=process.platform==='linux' ? native.chrome || native.path : native.path;
   assert.ok(executablePath,'Native browser required for installed gallery QA');
   const browser=await puppeteer.launch({executablePath,headless:true,args:['--use-angle=swiftshader','--window-size=1800,1050'],timeout:30000});
   try {
