@@ -1,3 +1,4 @@
+import {verifyCharacterGallery} from './smoke-character-gallery.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 
 export async function verifyCaptionExports(origin, workspace) {
+ await verifyCharacterGallery(origin);
  const post=(body)=>({method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
  const call=async (endpoint, init)=>{const r=await fetch(origin+endpoint,{signal:AbortSignal.timeout(20000),...init}); if(!r.ok) throw Error(endpoint+' '+r.status+': '+(await r.text()).slice(0,400)); return r;};
  const cmd=(exe,args)=>{const r=spawnSync(exe,args,{timeout:20000,windowsHide:true,maxBuffer:10000000});if(r.status!==0)throw Error(exe+': '+(r.stderr?.toString()??r.error));return r.stdout;};

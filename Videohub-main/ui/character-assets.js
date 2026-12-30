@@ -23,7 +23,8 @@ export async function initCharacterAssets(statusPromise,mountNative,unmountNativ
     {id:'rounded-3d-pro',name:'Rounded 3D Pro',kind:'3d',detail:'Six original rounded characters; soft silhouettes, expressive dot faces, independent hair and outfits',mode:'block3d',blockPro:true,castFamily:'rounded',cover:'rounded-3d-pro'}
   );
   if(status.edition!=='community'||status.styles?.includes('roblox-inspired'))groups.push({id:'roblox-inspired',name:'Roblox-inspired 3D',kind:'3d',detail:'Original block cast, swappable outfits, motions and expressions',mode:'block3d',cover:'roblox-inspired'});
-  if(status.edition!=='community') {
+  // Reusable models are approved and bundled in Community as well as owner builds.
+  {
     try{const r=await fetch('/api/studio/character-assets');if(!r.ok)throw Error('Asset catalog unavailable');available=await r.json();}catch(e){note.textContent=e.message}
     for(const label of ['Gym Explainer Pro','Vitruvian','Quaternius','Quaternius Classic']){
             let models=available.filter(m=>m.group===label&&!m.wardrobeFor);
