@@ -71,15 +71,15 @@ fs.writeFileSync(path.join(studio,'VIDEOHUB-RELEASE-VERSION.txt'),version+'\n');
 const dev=JSON.parse(git(['show',revision+':Videohub-main/desktop/package.json']));
 assert.equal(dev.version,version,'Desktop package version must equal the committed release version.');
 assert.match(dev.devDependencies.electron,/^\d+\.\d+\.\d+$/);
-const productName='VideoHub Studio',appId='com.arclockin.videohub.studio.community';
+const productName='arc VideoHub',appId='com.arclockin.videohub.studio.community';
 fs.writeFileSync(path.join(app,'package.json'),JSON.stringify({name:'videohub-studio-community',productName,version,description:'Local video production with editable source files.',author:'arc LockIn Crew',license:'MIT',type:'module',main:'main.js'}));
 const builder=path.join(stage,'..','out');
 const config={
  appId,productName,electronVersion:dev.devDependencies.electron,npmRebuild:false,
  directories:{output:builder},files:['main.js','installed-runtime.js','hub-link.js','package.json'],
  extraResources:[{from:studio,to:'studio'},{from:bundle,to:'runtime'}],
- win:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),artifactName:'VideoHub-Studio-Setup-'+version+'.exe'},
- nsis:{oneClick:false,perMachine:false,allowElevation:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:true,createStartMenuShortcut:true,deleteAppDataOnUninstall:false},
+ win:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),artifactName:'Arc-VideoHub-Setup-'+version+'.exe'},
+ nsis:{shortcutName:'arc VideoHub',uninstallDisplayName:'arc VideoHub ${version}',oneClick:false,perMachine:false,allowElevation:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:true,createStartMenuShortcut:true,deleteAppDataOnUninstall:false},
 };
 fs.writeFileSync(path.join(stage,'electron-builder.json'),JSON.stringify(config,null,2));
 const npm=spawnSync(path.join(nodeDir,'node.exe'),[path.join(npmDir,'bin','npm-cli.js'),'ci','--omit=dev','--ignore-scripts','--no-audit','--no-fund'],{cwd:path.join(studio,'Videohub-main'),stdio:'inherit',windowsHide:true});

@@ -128,12 +128,13 @@ const artifactOrigin='https://assets-2-prod.whop.com';
 const artifactPath=/^\/public\/uploads\/\d{4}-\d{2}-\d{2}\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\/application\.exe$/i;
 const maxInstaller=900 * 1024 * 1024;
 function checkedOffer(item) {
-  const file='VideoHub-Studio-Setup-'+item.version+'.exe';
+  const legacy='VideoHub-Studio-Setup-'+item.version+'.exe';
+  const file='Arc-VideoHub-Setup-'+item.version+'.exe';
   let url;
   try { url=new URL(item.url); } catch {}
   if(!url || typeof item.url!=='string' || url.origin!==artifactOrigin || url.username || url.password
     || url.search || url.hash || !artifactPath.test(url.pathname)
-    || item.filename!==file || !/^[a-f0-9]{64}$/.test(item.sha256 || '') || !Number.isSafeInteger(item.bytes) || item.bytes<3 || item.bytes>maxInstaller) {
+    || (item.filename!==legacy && item.filename!==file) || !/^[a-f0-9]{64}$/.test(item.sha256 || '') || !Number.isSafeInteger(item.bytes) || item.bytes<3 || item.bytes>maxInstaller) {
     throw Error('The official release has an invalid download address, filename or size.');
   }
   return {version:item.version,filename:file,sha256:item.sha256,bytes:item.bytes,url:url.href};

@@ -1,1 +1,1 @@
-export const APP_NAME = 'arc LockIn Crew VideoHub';
+export const APP_NAME = 'arc VideoHub';

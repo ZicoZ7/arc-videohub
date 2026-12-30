@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const platform = process.platform;
-const product = 'VideoHub Studio';
+const product = 'arc VideoHub';
 assert.equal(platform, 'darwin', 'Build on the matching macOS runner');
 assert.ok(['arm64', 'x64'].includes(process.arch));
 assert.equal(process.env.GITHUB_ACTIONS, 'true', 'This script must run on a disposable runner');
@@ -66,13 +66,13 @@ fs.copyFileSync(path.resolve(process.execPath,'../../LICENSE'),path.join(runtime
 for(const name of ['main.js','installed-runtime.js','hub-link.js']){
   fs.copyFileSync(path.join(root,'Videohub-main','desktop',name),path.join(app,name));
 }
-const version='0.1.16';
+const version='0.1.17';
 const folder=path.join(studio,'Videohub-main');
 fs.writeFileSync(path.join(studio,'VIDEOHUB-RELEASE-VERSION.txt'),version+'\n');
 const dev = JSON.parse(fs.readFileSync(path.join(root,'Videohub-main','desktop','package.json'),'utf8'));
 assert.match(dev.devDependencies.electron,/^\d+\.\d+\.\d+$/);
 fs.writeFileSync(path.join(app,'package.json'),JSON.stringify({
-  name:'videohub-studio',version,private:true,author:'arc LockIn Crew',description:'VideoHub Studio macOS preview',license:'MIT',type:'module',main:'main.js',
+  name:'videohub-studio',version,private:true,author:'arc LockIn Crew',description:'arc VideoHub macOS preview',license:'MIT',type:'module',main:'main.js',
 },null,2));
 const config={
   appId:'com.arclockin.videohub.preview',
@@ -81,7 +81,7 @@ const config={
   directories:{output:path.join(stage,'out')},
   files:['main.js','installed-runtime.js','hub-link.js','package.json'],
   extraResources:[{from:studio,to:'studio'},{from:path.dirname(runtime),to:'runtime'}],
-  mac:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),target:[{target:'dmg',arch:[process.arch]}],identity:'-',hardenedRuntime:false,notarize:false,artifactName:'VideoHub-Studio-${version}-${arch}.dmg'},
+  mac:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),target:[{target:'dmg',arch:[process.arch]}],identity:'-',hardenedRuntime:false,notarize:false,artifactName:'Arc-VideoHub-${version}-${arch}.dmg'},
 };
 fs.writeFileSync(path.join(stage,'electron-builder.json'),JSON.stringify(config,null,2));
 const npm = spawnSync('npm',['ci','--omit=dev','--ignore-scripts','--no-audit','--no-fund'],{cwd:folder,stdio:'inherit'});

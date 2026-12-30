@@ -19,7 +19,7 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
 
 // Electron's own files (cache, window place) live in "VideoHub Desktop", apart from the hub's settings folders.
 // --user-data-dir=<folder> points it elsewhere (tests); the single-instance lock belongs to that folder.
-const APP_NAME = installed?.shared ? 'VideoHub Studio' : installed?.member ? 'VideoHub Studio Community' : 'arc LockIn Crew VideoHub';
+const APP_NAME = 'arc VideoHub';
 // Keep native Windows caption actions (including Snap Layouts) and the OS frame.
 // These colors match the CSS title strip underneath the native button overlay.
 const WINDOWS_CAPTION = { color: '#1b1b1b', symbolColor: '#ffce36', height: 35 };
@@ -103,7 +103,7 @@ async function matchRunning(p) {
   const status = await fetch(origin + '/api/app-update', {signal:AbortSignal.timeout(2500)})
     .then(r=>r.ok?r.json():null).catch(()=>null);
   if (status?.current === app.getVersion()) return p;
-  throw new Error('Another version of the VideoHub engine is still running. Let any active render finish and allow the old engine to close before reopening VideoHub Studio.');
+  throw new Error('Another version of the VideoHub engine is still running. Let any active render finish and allow the old engine to close before reopening arc VideoHub.');
 }
 // every page and popup: the hub's address stays inside, web links go to the default browser, nothing else opens
 function guard(wc) {

@@ -12,7 +12,7 @@ assert.equal(process.env.GITHUB_ACTIONS,'true');
 assert.equal(process.platform,'darwin');
 assert.notEqual(process.getuid(),0,'Launch as the regular runner user, not root');
 const [executable, fixture]=process.argv.slice(2);
-const product='VideoHub Studio';
+const product='arc VideoHub';
 assert.ok(executable.endsWith('/'+product+'.app/Contents/MacOS/'+product));
 assert.ok(fs.realpathSync(executable).startsWith(fs.realpathSync(process.env.RUNNER_TEMP)+path.sep));
 assert.ok(fs.statSync(fixture).size>32000);
@@ -49,7 +49,7 @@ try {
   const index=JSON.parse(fs.readFileSync(path.resolve(path.dirname(executable),'../Resources/studio/STYLE-DOCS.json'),'utf8'));
   assert.equal(studio.styles.length,Object.keys(index.styles).length);
   const update=await (await call('/api/app-update')).json();
-  assert.equal(update.current,'0.1.16');
+  assert.equal(update.current,'0.1.17');
   console.log('PASS: DMG app copied to the disposable runner and unprivileged packaged desktop launch; no Chromium sandbox bypass.');
   const t=await (await call('/api/studio/transcribe?name=videohub-speech.wav&lang=en',
     {method:'POST',headers:{'content-type':'application/octet-stream',origin},body:fs.readFileSync(fixture)},150000)).json();

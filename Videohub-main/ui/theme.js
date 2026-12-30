@@ -27,7 +27,7 @@
     icon.alt = '';
     const label = document.createElement('span');
     label.className = 'vh-caption-label';
-    label.textContent = 'arc LockIn Crew VideoHub';
+    label.textContent = 'arc VideoHub';
     drag.append(icon, label);
     strip.append(drag);
     const layout = () => root.toggleAttribute('data-window-overlay', overlay.visible);

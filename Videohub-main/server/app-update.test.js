@@ -91,10 +91,13 @@ test('packaged check accepts strict official asset metadata and does not downloa
     return new Response(JSON.stringify(packagedRelease));
   }});
   assert.equal(r.offer.url,cdn);
+  assert.equal(r.offer.filename,'Arc-VideoHub-Setup-0.1.3.exe');
+  const branded=await checkAppUpdate({...opts,onlineDownloads:true,feed:OFFICIAL_UPDATE_FEED,fetcher:async()=>new Response(JSON.stringify({...packagedRelease,filename:'Arc-VideoHub-Setup-0.1.3.exe'}))});
+  assert.equal(branded.offer.filename,r.offer.filename);
   assert.equal(r.state,'available');
   for (const bad of [{url:cdn.replace('https:','http:')},{url:cdn.replace('assets-2-prod','assets-3-prod')},
     {url:cdn.replace('application.exe','another.exe')},{url:cdn+'?signed=1'},{url:cdn.replace('https://','https://name@')},
-    {bytes:-2},{bytes:1e13},{filename:'Setup.exe'},{arch:'arm64'}]) {
+    {bytes:-2},{bytes:1e13},{filename:'Setup.exe'},{filename:'Arc-VideoHub-Setup-0.1.4.exe'},{arch:'arm64'}]) {
     const answer=await checkAppUpdate({...opts,onlineDownloads:true,feed:OFFICIAL_UPDATE_FEED,
       fetcher:async()=>new Response(JSON.stringify({...packagedRelease,...bad}))});
     assert.ok(['invalid','incompatible'].includes(answer.state),JSON.stringify(bad));
@@ -108,6 +111,7 @@ test('Windows installer bytes are verified and saved without overwriting a diffe
     return new Response(contents);
   },onProgress:p=>states.push(p.phase)});
   assert.deepEqual(states,['downloading','verifying']);
+  assert.equal(path.basename(output.file),'Arc-VideoHub-Setup-0.1.3.exe');
   assert.equal(await fs.readFile(output.file,'utf8'),contents);
   if(process.platform==='win32') assert.match(await fs.readFile(output.file+':Zone.Identifier','utf8'),/ZoneId=3/);
   assert.equal((await downloadVerifiedUpdate({data,offer:packagedRelease,fetcher:()=>assert.fail('reused valid file')})).file,output.file);

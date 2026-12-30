@@ -76,14 +76,14 @@ const dev=JSON.parse(readCommitFile('Videohub-main/desktop/package.json'));
 assert.match(dev.devDependencies.electron,/^\d+\.\d+\.\d+$/);
 fs.writeFileSync(path.join(app,'package.json'),JSON.stringify({
   name:packageName,version,private:true,
-  author:'VideoHub Studio <184011584+ZicoZ7@users.noreply.github.com>',
+  author:'arc VideoHub <184011584+ZicoZ7@users.noreply.github.com>',
   homepage:'https://github.com/ZicoZ7/arc-videohub',
   description:'Local-first video studio',license:'MIT',type:'module',main:'main.js',
 },null,2));
 const config={
   appId:qa?'com.arclockin.videohub.nativeqa':'com.arclockin.videohub',
-  productName:qa?'VideoHub Studio QA':'VideoHub Studio',
-  artifactName:packageName+'-'+version+'-linux-x64.deb',
+  productName:qa?'arc VideoHub QA':'arc VideoHub',
+  artifactName:(qa?packageName:'arc-videohub')+'-'+version+'-linux-x64.deb',
   electronVersion:dev.devDependencies.electron,
   directories:{output:path.join(stage,'out')},
   files:['main.js','installed-runtime.js','hub-link.js','package.json'],

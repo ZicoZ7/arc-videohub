@@ -37,7 +37,7 @@ try {
   $env:CSC_IDENTITY_AUTO_DISCOVERY='false'
   node $builder --win nsis --x64 --publish never --config (Join-Path $stage 'electron-builder.json')
 } finally {Pop-Location}
-$assetName="VideoHub-Studio-Setup-$version.exe"
+$assetName="Arc-VideoHub-Setup-$version.exe"
 $installer=Join-Path $build ('out/'+$assetName)
 $hash=(Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  $assetName" | Set-Content "$installer.sha256" -Encoding ascii

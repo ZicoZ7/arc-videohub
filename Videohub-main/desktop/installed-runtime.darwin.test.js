@@ -3,7 +3,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { installedRuntime } from './installed-runtime.js';
 
-const resources=path.resolve('test-mac','VideoHub Studio.app','Contents','Resources');
+const resources=path.resolve('test-mac','arc VideoHub.app','Contents','Resources');
 const state=path.resolve('test-mac','user-state');
 const node=path.join(resources,'runtime','node','node');
 const whisper=path.join(resources,'runtime','whisper','whisper-cli');

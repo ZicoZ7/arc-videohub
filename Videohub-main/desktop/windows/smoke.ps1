@@ -5,31 +5,39 @@ $root=Resolve-Path (Join-Path $PSScriptRoot '../../..')
 $version=(git -C $root show HEAD:VIDEOHUB-RELEASE-VERSION.txt).Trim()
 if($version -notmatch '^\d+\.\d+\.\d+$'){throw 'Invalid committed release version.'}
 $build=Join-Path $env:RUNNER_TEMP 'videohub-windows'
-$installer=Join-Path $build ("out/VideoHub-Studio-Setup-$version.exe")
+$installer=Join-Path $build ("out/Arc-VideoHub-Setup-$version.exe")
 $expected=(Get-Content "$installer.sha256" -Raw).Trim().Split(' ')[0]
 if((Get-FileHash $installer -Algorithm SHA256).Hash -ine $expected){throw 'Candidate checksum mismatch.'}
 if((Get-AuthenticodeSignature $installer).Status -ne 'NotSigned'){throw 'Expected unsigned candidate.'}
-$oldName='VideoHub-Studio-Setup-0.1.15.exe'
-$release=Invoke-RestMethod 'https://api.github.com/repos/ZicoZ7/arc-videohub/releases/tags/v0.1.15'
+$oldName='VideoHub-Studio-Setup-0.1.16.exe'
+$release=Invoke-RestMethod 'https://api.github.com/repos/ZicoZ7/arc-videohub/releases/tags/v0.1.16'
 $oldAsset=@($release.assets | Where-Object {$_.name -eq $oldName})
-if($oldAsset.Count -ne 1 -or $oldAsset[0].digest -ne 'sha256:424dfff11947968a0af158709ea0ab9bcc5ae24ee107153dee1c004d09b4cbc1' -or [Int64]$oldAsset[0].size -ne 696906971){throw 'Missing previous official artifact checksum.'}
+if($oldAsset.Count -ne 1 -or $oldAsset[0].digest -ne 'sha256:a2e68d9b645746c0f536b4d5577afa247b4394ae0ef37e666f541abc1bfbf540' -or [Int64]$oldAsset[0].size -ne 768544847){throw 'Missing previous official artifact checksum.'}
 $previous=Join-Path $build $oldName
-Invoke-WebRequest "https://github.com/ZicoZ7/arc-videohub/releases/download/v0.1.15/$oldName" -OutFile $previous
+Invoke-WebRequest "https://github.com/ZicoZ7/arc-videohub/releases/download/v0.1.16/$oldName" -OutFile $previous
 if((Get-FileHash $previous -Algorithm SHA256).Hash -ine $oldAsset[0].digest.Substring(7)){throw 'Previous official artifact checksum mismatch.'}
 $install=Join-Path $env:LOCALAPPDATA 'Programs/VideoHub Studio'
 function Install-Exact($file){
   $r=Start-Process -FilePath $file -ArgumentList '/S' -WindowStyle Hidden -PassThru -Wait
   if($r.ExitCode -ne 0){throw "Installer exit: $($r.ExitCode)"}
-  if(-not (Test-Path (Join-Path $install 'VideoHub Studio.exe'))){throw "Expected default per-user installed app path: $install"}
 }
 Install-Exact $previous
+if(-not (Test-Path (Join-Path $install 'VideoHub Studio.exe'))){throw 'Previous installer did not use the expected path.'}
 $profile=Join-Path $env:APPDATA 'VideoHub Studio'
 $sample=Join-Path $profile 'qa-private-project'
 New-Item -ItemType Directory -Path $sample | Out-Null
 $sentinel=Join-Path $sample 'keep.txt'
-'0.1.15 upgrade preservation fixture' | Set-Content $sentinel -Encoding ascii
+'0.1.16 upgrade preservation fixture' | Set-Content $sentinel -Encoding ascii
 $keep=(Get-FileHash $sentinel -Algorithm SHA256).Hash
 Install-Exact $installer
+$candidates=@($install,(Join-Path $env:LOCALAPPDATA 'Programs/arc VideoHub')) | Where-Object {Test-Path (Join-Path $_ 'arc VideoHub.exe')}
+if(@($candidates).Count -ne 1){throw 'Expected exactly one upgraded arc VideoHub executable.'}
+if(Test-Path (Join-Path $install 'VideoHub Studio.exe')){throw 'Old executable still installed after rename.'}
+$install=@($candidates)[0]
+$exe=Join-Path $install 'arc VideoHub.exe'
+if((Get-Item $exe).VersionInfo.ProductName -ne 'arc VideoHub'){throw 'Wrong visible Windows product name.'}
+$apps=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object {$_.DisplayName -match '^(arc VideoHub|VideoHub Studio)(\s|$)'})
+if($apps.Count -ne 1 -or $apps[0].DisplayName -notlike 'arc VideoHub*'){throw 'Brand upgrade created duplicate or old uninstall registration.'}
 if((Get-FileHash $sentinel -Algorithm SHA256).Hash -ne $keep){throw 'Existing project fixture changed during upgrade.'}
 $studio=Join-Path $install 'resources/studio'
 if((Get-Content (Join-Path $studio 'VIDEOHUB-RELEASE-VERSION.txt') -Raw).Trim() -ne $version){throw 'Wrong installed version.'}
@@ -42,7 +50,7 @@ $whisper=Join-Path $install 'resources/runtime/whisper/whisper-cli.exe'
 & $node --version
 & $whisper --help
 $env:VIDEOHUB_PORT='7796'
-$app=Start-Process (Join-Path $install 'VideoHub Studio.exe') -WindowStyle Hidden -PassThru
+$app=Start-Process $exe -WindowStyle Hidden -PassThru
 try {
   $info=$null
   for($i=0;$i -lt 45;$i++){
@@ -53,7 +61,7 @@ try {
   if((Invoke-WebRequest 'http://127.0.0.1:7796/studio.html').StatusCode -ne 200){throw 'Installed Studio did not answer.'}
   if((Get-FileHash $installer -Algorithm SHA256).Hash -ine $expected){throw 'Candidate changed after testing.'}
   node Videohub-main/scripts/smoke-caption-exports.mjs http://127.0.0.1:7796
-  Write-Output "Exact unsigned $version installer upgraded 0.1.15 and the installed Studio started: $expected"
+  Write-Output "Exact unsigned $version installer upgraded 0.1.16 and the installed Studio started: $expected"
 } finally {
   if(-not $app.HasExited){Stop-Process -Id $app.Id}
 }

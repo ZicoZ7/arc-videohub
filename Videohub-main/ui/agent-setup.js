@@ -4,10 +4,10 @@ export function agentSetupPanel({h, api, toast}) {
   const output = h('textarea', {readonly:true, rows:'8', 'aria-label':'VideoHub setup prompt', hidden:true,
     style:{display:'none',width:'100%',boxSizing:'border-box',fontFamily:'monospace',resize:'vertical',marginTop:'10px'}});
   const status = h('p', {class:'sub',role:'status'});
-  const uninstall = h('p', {class:'sub',hidden:true}, 'To uninstall on Windows, go to Settings → Apps → Installed apps → VideoHub Studio → Uninstall. Your projects and settings are kept.');
+  const uninstall = h('p', {class:'sub',hidden:true}, 'To uninstall on Windows, go to Settings → Apps → Installed apps → arc VideoHub → Uninstall. Your projects and settings are kept.');
   let pending;
   const load = () => pending ||= api('/api/agent-setup').catch(err => { pending = null; throw err; });
-  load().then(info => { if (info?.installed) { uninstall.hidden = false; if (info.member) uninstall.textContent = uninstall.textContent.replace('VideoHub Studio', 'VideoHub Studio Community'); } }).catch(() => {});
+  load().then(info => { if (info?.installed) { uninstall.hidden = false; } }).catch(() => {});
   async function copy(agent) {
     try {
       const info = await load();
